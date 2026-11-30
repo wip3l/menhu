@@ -1,0 +1,188 @@
+/* 主题变量(深色主题,配色与 Intelligence-production 原型对齐:深藏蓝底 + 亮蓝主色) */
+:root,
+html.dark {
+  --custom-basic-black: #000000;
+  --custom-basic-white: #ffffff;
+  --custom-bg-color: #0a1424;
+  --custom-bg-color-overlay: #081525;
+  --custom-bg-color-page: #030912;
+  --custom-card-color: #101f33;
+  --custom-border-color: #243b57;
+  --custom-border-color-dark: #2d4a6b;
+  --custom-border-color-darker: #35557c;
+  --custom-border-color-extra-light: #101d30;
+  --custom-border-color-light: #1a2c44;
+  --custom-border-color-lighter: #16273d;
+  --custom-color-danger: #f32f60;
+  --custom-color-danger-light-3: #e14f77;
+  --custom-color-danger-light-5: #c9436a;
+  --custom-color-danger-light-7: #8f3350;
+  --custom-color-danger-light-8: #6d2a41;
+  --custom-color-danger-light-9: #38141f;
+  --custom-color-danger-dark-2: #a82850;
+  --custom-color-error: #f32f60;
+  --custom-color-info: #7e91a8;
+  /* info 的 light-* 阶梯按深色主题口径向页面底色收暗(参考系统沿用浅色阶梯,
+     其 light-9 #bfd6f0 是浅蓝,el-alert(t=info) 会渲染成"浅底浅字"的低对比度色块,
+     情报生产原型只能逐页用 :deep 覆盖)。这里在主题层一次修正:
+     light-N = 向 --custom-bg-color-page(#030912)混合 N*10%。 */
+  --custom-color-info-light-3: #59687b;
+  --custom-color-info-light-5: #404d5d;
+  --custom-color-info-light-7: #28313f;
+  --custom-color-info-light-8: #1c2430;
+  --custom-color-info-light-9: #0f1721;
+  --custom-color-info-dark-2: #93a6bc;
+  --custom-color-primary: #64b8ff;
+  --custom-color-primary-dark-2: #8cc8ff;
+  --custom-color-primary-light-3: #4f93cc;
+  --custom-color-primary-light-5: #3f76a3;
+  --custom-color-primary-light-7: #2f587a;
+  --custom-color-primary-light-8: #224058;
+  --custom-color-primary-light-9: #16283c;
+  --custom-color-success: #1ebb6c;
+  --custom-color-success-light-3: #2dae6d;
+  --custom-color-success-light-5: #3f9d6e;
+  --custom-color-success-light-7: #518c6f;
+  --custom-color-success-light-8: #5d8270;
+  --custom-color-success-light-9: #1c3a2b;
+  --custom-color-success-dark-2: #17a862;
+  --custom-color-warning: #e6b01d;
+  --custom-color-warning-light-3: #e0a63c;
+  --custom-color-warning-light-5: #d49f4f;
+  --custom-color-warning-light-7: #c49a63;
+  --custom-color-warning-light-8: #bb9780;
+  --custom-color-warning-light-9: #3a3016;
+  --custom-color-warning-dark-2: #c99c1a;
+  --custom-fill-color: #132238;
+  --custom-fill-color-blank: transparent;
+  --custom-fill-color-dark: #17283f;
+  --custom-fill-color-darker: #1d3050;
+  --custom-fill-color-extra-light: #0a1424;
+  --custom-fill-color-light: #101e31;
+  --custom-fill-color-lighter: #0d1a2c;
+  --custom-text-color-disabled: #5a6b80;
+  /* placeholder 用作筛选框的占位文字,在 #101e31 卡片底上需要 >= 4.5:1;
+     参考系统的 #6e8098 只有 4.16,这里提到 #8b9cb0(5.97) 与 secondary 同值。 */
+  --custom-text-color-placeholder: #8b9cb0;
+  --custom-text-color-primary: #e2ecf5;
+  --custom-text-color-regular: #c5d4e4;
+  --custom-text-color-secondary: #8b9cb0;
+  --custom-text-color-strong: #ffffff;
+  --nprogress-color: #64b8ff;
+  color-scheme: dark;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+/* ===== 实心按钮 / 实心标签的前景色 =====
+   亮蓝(#64b8ff)与亮绿的底色上压白字只有 2.1~2.5:1,属于可读性事故。
+   深藏蓝底上压深色字反而有 7~8.6:1,因此把"实心色块"文字统一改成深色。 */
+.el-button--primary {
+  --el-button-text-color: #081525;
+  --el-button-hover-text-color: #081525;
+  --el-button-active-text-color: #081525;
+  --el-button-disabled-text-color: rgba(8, 21, 37, 0.6);
+  font-weight: 500;
+}
+.el-button--success {
+  --el-button-text-color: #04150c;
+  --el-button-hover-text-color: #04150c;
+  --el-button-active-text-color: #04150c;
+  font-weight: 500;
+}
+/* el-tag effect="dark":底色由各页的 type 决定,这里统一把文字改成深色,
+   覆盖掉 Element Plus 的白色字(黄/绿底上白字仅 2:1)。 */
+.el-tag.el-tag--dark {
+  --el-tag-text-color: #081525;
+}
+/* 页内直接写 :color 的实心标签(异常类型等):内联色只作为底色,
+   文字改深色,避免"白字压亮黄/亮绿底"看不清。 */
+.el-tag[style*='background-color'],
+.el-tag[style*='background-color'] .el-tag__content {
+  color: #081525;
+}
+
+/* el-tag 浅色版(danger/warning 等)的文字色:--el-color-danger 是 #f32f60,
+   压在 danger-light-9(#38141f)深红底上只有 4.18:1。深色主题里改用浅一档的
+   同类色,保证标记类小字可读。 */
+.el-tag.el-tag--danger:not(.el-tag--dark) {
+  --el-tag-text-color: #ef7777;
+}
+.el-tag.el-tag--error:not(.el-tag--dark) {
+  --el-tag-text-color: #ef7777;
+}
+
+/* el-radio-button 选中态:实心亮蓝底 + 白字同样是 2.1:1,改深色字。
+   注意 Element Plus 的选择器是 .is-active .el-radio-button__original-radio:not(:disabled)
+   + .el-radio-button__inner,层级比单类深,这里按同样层级写才压得住。 */
+.el-radio-button.is-active .el-radio-button__original-radio:not(:disabled) + .el-radio-button__inner {
+  color: #081525;
+  font-weight: 500;
+}
+/* 次要按钮选中态(plain 之外的 default 按钮 hover 也一样) */
+.el-button--default:not(.is-link):not(.is-text):hover {
+  color: var(--custom-color-primary);
+}
+/* 助手面板里的用户气泡:实心亮蓝底,同样改深色字 */
+.assistant-msg.user .msg-bubble {
+  color: #081525;
+}
+
+/* el-alert:Element Plus 用 --el-color-*-light-9 作浅底提示条背景。
+   深色主题下四类提示统一改为"深底 + 冷蓝描边 + 彩色图标",与面板同一视觉语言;
+   否则 warning/error 的 light-9 是深棕/暗红底配同色文字,同样偏灰。 */
+.el-alert {
+  padding: 8px 12px;
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  background: var(--custom-fill-color-lighter);
+}
+.el-alert .el-alert__title {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--custom-text-color-regular);
+}
+.el-alert .el-alert__description {
+  font-size: 12px;
+  color: var(--custom-text-color-secondary);
+}
+.el-alert .el-alert__content {
+  padding: 0;
+}
+.el-alert .el-alert__icon {
+  font-size: 14px;
+  width: 16px;
+  margin-right: 6px;
+}
+.el-alert--info.is-light {
+  background: var(--custom-fill-color-lighter);
+  color: var(--custom-color-info);
+}
+.el-alert--info.is-light .el-alert__description {
+  color: var(--custom-text-color-secondary);
+}
+.el-alert--info.is-light .el-alert__icon {
+  color: var(--custom-color-primary);
+}
+.el-alert--success.is-light {
+  background: var(--custom-color-success-light-9);
+  border-color: var(--custom-color-success-light-7);
+}
+.el-alert--success.is-light .el-alert__icon {
+  color: var(--custom-color-success);
+}
+.el-alert--warning.is-light {
+  background: var(--custom-color-warning-light-9);
+  border-color: var(--custom-color-warning-light-7);
+}
+.el-alert--warning.is-light .el-alert__icon {
+  color: var(--custom-color-warning);
+}
+.el-alert--error.is-light {
+  background: var(--custom-color-danger-light-9);
+  border-color: var(--custom-color-danger-light-7);
+}
+.el-alert--error.is-light .el-alert__icon {
+  color: var(--custom-color-danger);
+}

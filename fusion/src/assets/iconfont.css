@@ -1,0 +1,1593 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 5029623 */
+  src: url('./iconfont.ttf') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-flight-location:before {
+  content: "\eac1";
+}
+
+.icon-system-location:before {
+  content: "\eac2";
+}
+
+.icon-marked-location:before {
+  content: "\eac3";
+}
+
+.icon-landing:before {
+  content: "\eac0";
+}
+
+.icon-a-23:before {
+  content: "\e7c4";
+}
+
+.icon-a-916:before {
+  content: "\e7c5";
+}
+
+.icon-a-11:before {
+  content: "\e7c6";
+}
+
+.icon-a-34:before {
+  content: "\e7c7";
+}
+
+.icon-become-clearer:before {
+  content: "\e7c8";
+}
+
+.icon-brush-thin:before {
+  content: "\e7c9";
+}
+
+.icon-pic-repair:before {
+  content: "\e7ca";
+}
+
+.icon-brush-thick:before {
+  content: "\e7cb";
+}
+
+.icon-brush:before {
+  content: "\e7cc";
+}
+
+.icon-video-generation:before {
+  content: "\e7cd";
+}
+
+.icon-eraser:before {
+  content: "\e7c1";
+}
+
+.icon-remove-watermark:before {
+  content: "\e7c2";
+}
+
+.icon-partial-redraw:before {
+  content: "\e7c3";
+}
+
+.icon-gis-service:before {
+  content: "\eabf";
+}
+
+.icon-shelter:before {
+  content: "\eab7";
+}
+
+.icon-emergency-team:before {
+  content: "\eab8";
+}
+
+.icon-engineering-team:before {
+  content: "\eab9";
+}
+
+.icon-epidemic-prevention:before {
+  content: "\eaba";
+}
+
+.icon-floating-window1:before {
+  content: "\eabb";
+}
+
+.icon-chemical-defense-team:before {
+  content: "\eabc";
+}
+
+.icon-blood-bank:before {
+  content: "\eabd";
+}
+
+.icon-air-raid-shelter:before {
+  content: "\eabe";
+}
+
+.icon-style:before {
+  content: "\eab0";
+}
+
+.icon-mountain:before {
+  content: "\eab1";
+}
+
+.icon-smart-plan:before {
+  content: "\eab2";
+}
+
+.icon-hospital:before {
+  content: "\eab3";
+}
+
+.icon-truck:before {
+  content: "\eab4";
+}
+
+.icon-medical-logistics-team:before {
+  content: "\eab5";
+}
+
+.icon-medical-team:before {
+  content: "\eab6";
+}
+
+.icon-deep-thinking1:before {
+  content: "\eaad";
+}
+
+.icon-cloud-download:before {
+  content: "\eaae";
+}
+
+.icon-floating-window:before {
+  content: "\eaaf";
+}
+
+.icon-like-fill:before {
+  content: "\e7c0";
+}
+
+.icon-help:before {
+  content: "\eaac";
+}
+
+.icon-build-management:before {
+  content: "\eaa9";
+}
+
+.icon-model-integration:before {
+  content: "\eaaa";
+}
+
+.icon-online-test:before {
+  content: "\eaab";
+}
+
+.icon-aircraft-platform:before {
+  content: "\eaa5";
+}
+
+.icon-weapon-equipment:before {
+  content: "\eaa6";
+}
+
+.icon-target-distribution:before {
+  content: "\eaa7";
+}
+
+.icon-base-info:before {
+  content: "\eaa8";
+}
+
+.icon-mil_destroyer:before {
+  content: "\eaa1";
+}
+
+.icon-mil_submarine:before {
+  content: "\eaa2";
+}
+
+.icon-mil_fighter-jet:before {
+  content: "\eaa3";
+}
+
+.icon-mil_comm-cable-lines:before {
+  content: "\eaa4";
+}
+
+.icon-target:before {
+  content: "\eaa0";
+}
+
+.icon-action:before {
+  content: "\ea9b";
+}
+
+.icon-timer:before {
+  content: "\ea9c";
+}
+
+.icon-activity-pattern:before {
+  content: "\ea9d";
+}
+
+.icon-robot:before {
+  content: "\ea9e";
+}
+
+.icon-location1:before {
+  content: "\ea9f";
+}
+
+.icon-use:before {
+  content: "\ea9a";
+}
+
+.icon-batch-records:before {
+  content: "\e7bc";
+}
+
+.icon-add-column:before {
+  content: "\e7bd";
+}
+
+.icon-parameter-identification:before {
+  content: "\e7be";
+}
+
+.icon-knowledge-base:before {
+  content: "\e7bf";
+}
+
+.icon-connection:before {
+  content: "\ea1e";
+}
+
+.icon-data-lineage:before {
+  content: "\ea99";
+}
+
+.icon-knowledge-graph:before {
+  content: "\ea98";
+}
+
+.icon-form-fill:before {
+  content: "\ea97";
+}
+
+.icon-dock-to-right:before {
+  content: "\ea8b";
+}
+
+.icon-file_xml:before {
+  content: "\ea91";
+}
+
+.icon-print:before {
+  content: "\ea95";
+}
+
+.icon-scissor:before {
+  content: "\ea96";
+}
+
+.icon-translate:before {
+  content: "\e7bb";
+}
+
+.icon-like:before {
+  content: "\e7ba";
+}
+
+.icon-web-crawler:before {
+  content: "\ea8a";
+}
+
+.icon-custom-function:before {
+  content: "\ea27";
+}
+
+.icon-variable:before {
+  content: "\ea88";
+}
+
+.icon-data-label:before {
+  content: "\e9b4";
+}
+
+.icon-data-integration:before {
+  content: "\ea14";
+}
+
+.icon-data-collection:before {
+  content: "\ea2c";
+}
+
+.icon-analysis-mining:before {
+  content: "\ea7e";
+}
+
+.icon-apply:before {
+  content: "\ea52";
+}
+
+.icon-mapping:before {
+  content: "\ea89";
+}
+
+.icon-alarm:before {
+  content: "\ea8c";
+}
+
+.icon-user-unit:before {
+  content: "\ea8d";
+}
+
+.icon-data-import:before {
+  content: "\ea8e";
+}
+
+.icon-knowledge-extraction:before {
+  content: "\ea8f";
+}
+
+.icon-knowledge-search:before {
+  content: "\ea90";
+}
+
+.icon-data-interface:before {
+  content: "\ea92";
+}
+
+.icon-strategy:before {
+  content: "\ea93";
+}
+
+.icon-file-management:before {
+  content: "\ea94";
+}
+
+.icon-deep-thinking:before {
+  content: "\e7b9";
+}
+
+.icon-ai-search:before {
+  content: "\e7b8";
+}
+
+.icon-gis_warship:before {
+  content: "\e9e9";
+}
+
+.icon-gis_military-base_square-fill:before {
+  content: "\e9f0";
+}
+
+.icon-gis_plane:before {
+  content: "\ea02";
+}
+
+.icon-gis_ship:before {
+  content: "\ea0d";
+}
+
+.icon-gis_airport_square-fill:before {
+  content: "\ea11";
+}
+
+.icon-gis_fleet_square-fill:before {
+  content: "\ea86";
+}
+
+.icon-gis_fighter:before {
+  content: "\ea87";
+}
+
+.icon-config:before {
+  content: "\e7af";
+}
+
+.icon-document-interpretation:before {
+  content: "\e7b0";
+}
+
+.icon-data-aggregation:before {
+  content: "\e7b1";
+}
+
+.icon-intelligent-analysis:before {
+  content: "\e7b2";
+}
+
+.icon-chat:before {
+  content: "\e7b3";
+}
+
+.icon-data-multimodal:before {
+  content: "\e7b4";
+}
+
+.icon-report:before {
+  content: "\e7b5";
+}
+
+.icon-target-judgment:before {
+  content: "\e7b6";
+}
+
+.icon-trend-forecasting:before {
+  content: "\e7b7";
+}
+
+.icon-metadata:before {
+  content: "\ea7d";
+}
+
+.icon-data-security:before {
+  content: "\ea7f";
+}
+
+.icon-code_repository:before {
+  content: "\ea80";
+}
+
+.icon-data-query:before {
+  content: "\ea81";
+}
+
+.icon-data-loading:before {
+  content: "\ea82";
+}
+
+.icon-data-filling:before {
+  content: "\ea83";
+}
+
+.icon-data-asset:before {
+  content: "\ea84";
+}
+
+.icon-data-source:before {
+  content: "\ea85";
+}
+
+.icon-noumenon:before {
+  content: "\ea6e";
+}
+
+.icon-records:before {
+  content: "\ea6f";
+}
+
+.icon-data-model:before {
+  content: "\ea70";
+}
+
+.icon-spatio-temporal:before {
+  content: "\ea71";
+}
+
+.icon-data-standards:before {
+  content: "\ea72";
+}
+
+.icon-task-management:before {
+  content: "\ea73";
+}
+
+.icon-form:before {
+  content: "\ea74";
+}
+
+.icon-multimodal-search:before {
+  content: "\ea75";
+}
+
+.icon-life-cycle:before {
+  content: "\ea76";
+}
+
+.icon-gis:before {
+  content: "\ea77";
+}
+
+.icon-directory-management:before {
+  content: "\ea78";
+}
+
+.icon-graph:before {
+  content: "\ea79";
+}
+
+.icon-home:before {
+  content: "\ea7a";
+}
+
+.icon-data-quality:before {
+  content: "\ea7b";
+}
+
+.icon-data-service:before {
+  content: "\ea7c";
+}
+
+.icon-tagging-system:before {
+  content: "\e988";
+}
+
+.icon-settings:before {
+  content: "\ea66";
+}
+
+.icon-portal:before {
+  content: "\ea67";
+}
+
+.icon-user-management:before {
+  content: "\ea68";
+}
+
+.icon-system-management:before {
+  content: "\ea69";
+}
+
+.icon-design:before {
+  content: "\ea6a";
+}
+
+.icon-statistic-analysis:before {
+  content: "\ea6b";
+}
+
+.icon-template-management:before {
+  content: "\ea6c";
+}
+
+.icon-approve:before {
+  content: "\ea6d";
+}
+
+.icon-others1:before {
+  content: "\ea65";
+}
+
+.icon-reversed-select:before {
+  content: "\ea64";
+}
+
+.icon-menu:before {
+  content: "\ea63";
+}
+
+.icon-list:before {
+  content: "\ea54";
+}
+
+.icon-military_pontoon-bridge:before {
+  content: "\e98f";
+}
+
+.icon-military_pickup-truck:before {
+  content: "\e99c";
+}
+
+.icon-military_armored-vehicle:before {
+  content: "\e9aa";
+}
+
+.icon-military_submarine:before {
+  content: "\e9db";
+}
+
+.icon-in-time:before {
+  content: "\e9dd";
+}
+
+.icon-auto:before {
+  content: "\ea59";
+}
+
+.icon-back:before {
+  content: "\ea5a";
+}
+
+.icon-arrow:before {
+  content: "\ea5b";
+}
+
+.icon-add-dataset:before {
+  content: "\ea5c";
+}
+
+.icon-airspace:before {
+  content: "\e954";
+}
+
+.icon-add-dialogue:before {
+  content: "\ea5d";
+}
+
+.icon-all:before {
+  content: "\ea5e";
+}
+
+.icon-add-hexagon-fill:before {
+  content: "\ea5f";
+}
+
+.icon-add:before {
+  content: "\ea60";
+}
+
+.icon-add-circle-fill:before {
+  content: "\ea61";
+}
+
+.icon-add_slim:before {
+  content: "\ea62";
+}
+
+.icon-bool:before {
+  content: "\ea49";
+}
+
+.icon-brackets-subtract:before {
+  content: "\ea4a";
+}
+
+.icon-close:before {
+  content: "\ea4b";
+}
+
+.icon-camera:before {
+  content: "\ea4c";
+}
+
+.icon-check-circle-fill:before {
+  content: "\ea4d";
+}
+
+.icon-check-mark:before {
+  content: "\ea4e";
+}
+
+.icon-auto-layout:before {
+  content: "\e956";
+}
+
+.icon-brackets-add:before {
+  content: "\ea4f";
+}
+
+.icon-authority:before {
+  content: "\ea50";
+}
+
+.icon-attribute:before {
+  content: "\ea51";
+}
+
+.icon-area:before {
+  content: "\ea53";
+}
+
+.icon-backward:before {
+  content: "\ea55";
+}
+
+.icon-batch-operation:before {
+  content: "\ea56";
+}
+
+.icon-ascending:before {
+  content: "\ea57";
+}
+
+.icon-api:before {
+  content: "\e955";
+}
+
+.icon-association:before {
+  content: "\ea58";
+}
+
+.icon-dispatch:before {
+  content: "\ea39";
+}
+
+.icon-download-circle-fill:before {
+  content: "\ea3a";
+}
+
+.icon-control:before {
+  content: "\e957";
+}
+
+.icon-dashboard:before {
+  content: "\e959";
+}
+
+.icon-connect-endpoint:before {
+  content: "\e958";
+}
+
+.icon-close-circle-fill:before {
+  content: "\ea3b";
+}
+
+.icon-circle:before {
+  content: "\ea3c";
+}
+
+.icon-connect:before {
+  content: "\ea3d";
+}
+
+.icon-cluster:before {
+  content: "\ea3e";
+}
+
+.icon-date-time:before {
+  content: "\ea3f";
+}
+
+.icon-compare:before {
+  content: "\ea40";
+}
+
+.icon-dark-mode:before {
+  content: "\ea41";
+}
+
+.icon-dataset:before {
+  content: "\ea42";
+}
+
+.icon-copy:before {
+  content: "\ea43";
+}
+
+.icon-compress:before {
+  content: "\ea44";
+}
+
+.icon-clear:before {
+  content: "\ea45";
+}
+
+.icon-carousel-pic:before {
+  content: "\ea46";
+}
+
+.icon-database:before {
+  content: "\ea47";
+}
+
+.icon-caret:before {
+  content: "\ea48";
+}
+
+.icon-god-eyes:before {
+  content: "\ea26";
+}
+
+.icon-drag:before {
+  content: "\ea28";
+}
+
+.icon-enter:before {
+  content: "\ea29";
+}
+
+.icon-fix:before {
+  content: "\ea2a";
+}
+
+.icon-dot:before {
+  content: "\ea2b";
+}
+
+.icon-display:before {
+  content: "\ea2d";
+}
+
+.icon-file:before {
+  content: "\ea2e";
+}
+
+.icon-folder:before {
+  content: "\ea2f";
+}
+
+.icon-expand:before {
+  content: "\ea30";
+}
+
+.icon-entity:before {
+  content: "\ea31";
+}
+
+.icon-draw:before {
+  content: "\ea32";
+}
+
+.icon-descending:before {
+  content: "\ea33";
+}
+
+.icon-filter:before {
+  content: "\ea34";
+}
+
+.icon-exception:before {
+  content: "\ea35";
+}
+
+.icon-end:before {
+  content: "\ea36";
+}
+
+.icon-date:before {
+  content: "\ea37";
+}
+
+.icon-dropdown:before {
+  content: "\ea38";
+}
+
+.icon-function:before {
+  content: "\ea15";
+}
+
+.icon-details:before {
+  content: "\ea16";
+}
+
+.icon-delete:before {
+  content: "\ea17";
+}
+
+.icon-full-chain:before {
+  content: "\ea18";
+}
+
+.icon-export:before {
+  content: "\ea19";
+}
+
+.icon-duplicate:before {
+  content: "\ea1a";
+}
+
+.icon-double-arrow:before {
+  content: "\ea1b";
+}
+
+.icon-example:before {
+  content: "\ea1c";
+}
+
+.icon-event:before {
+  content: "\ea1d";
+}
+
+.icon-download:before {
+  content: "\ea1f";
+}
+
+.icon-endpoint:before {
+  content: "\ea20";
+}
+
+.icon-description:before {
+  content: "\ea21";
+}
+
+.icon-edit:before {
+  content: "\ea22";
+}
+
+.icon-dictionary:before {
+  content: "\ea23";
+}
+
+.icon-double-headed-arrow:before {
+  content: "\ea24";
+}
+
+.icon-fusion:before {
+  content: "\ea25";
+}
+
+.icon-military_uav:before {
+  content: "\ea03";
+}
+
+.icon-object:before {
+  content: "\ea04";
+}
+
+.icon-log:before {
+  content: "\ea05";
+}
+
+.icon-network_wifi:before {
+  content: "\ea06";
+}
+
+.icon-location:before {
+  content: "\ea07";
+}
+
+.icon-military_tank:before {
+  content: "\ea08";
+}
+
+.icon-military_military-base:before {
+  content: "\ea09";
+}
+
+.icon-indent:before {
+  content: "\ea0a";
+}
+
+.icon-military_bomber:before {
+  content: "\ea0b";
+}
+
+.icon-land-area:before {
+  content: "\ea0c";
+}
+
+.icon-military_missile:before {
+  content: "\ea0e";
+}
+
+.icon-leaf-entity:before {
+  content: "\ea0f";
+}
+
+.icon-land:before {
+  content: "\ea10";
+}
+
+.icon-military_officer:before {
+  content: "\ea12";
+}
+
+.icon-frame-select:before {
+  content: "\e95b";
+}
+
+.icon-inspect:before {
+  content: "\ea13";
+}
+
+.icon-focus:before {
+  content: "\e95a";
+}
+
+.icon-multiline-text:before {
+  content: "\e9ef";
+}
+
+.icon-push:before {
+  content: "\e9f1";
+}
+
+.icon-military_radar:before {
+  content: "\e9f2";
+}
+
+.icon-hourglass:before {
+  content: "\e9f3";
+}
+
+.icon-logic:before {
+  content: "\e9f4";
+}
+
+.icon-military_fleet:before {
+  content: "\e9f5";
+}
+
+.icon-headphones:before {
+  content: "\e9f6";
+}
+
+.icon-intersect:before {
+  content: "\e9f7";
+}
+
+.icon-military-installation:before {
+  content: "\e9f8";
+}
+
+.icon-import:before {
+  content: "\e9f9";
+}
+
+.icon-military_helicopter:before {
+  content: "\e9fa";
+}
+
+.icon-military_combat-team:before {
+  content: "\e9fb";
+}
+
+.icon-line-expansion:before {
+  content: "\e9fc";
+}
+
+.icon-military_transport-plane:before {
+  content: "\e9fd";
+}
+
+.icon-languages:before {
+  content: "\e9fe";
+}
+
+.icon-logout:before {
+  content: "\e9ff";
+}
+
+.icon-network_server:before {
+  content: "\ea00";
+}
+
+.icon-password:before {
+  content: "\ea01";
+}
+
+.icon-message:before {
+  content: "\e9d9";
+}
+
+.icon-intelligence:before {
+  content: "\e9da";
+}
+
+.icon-network_firewall:before {
+  content: "\e9dc";
+}
+
+.icon-ready-to-stop:before {
+  content: "\e9de";
+}
+
+.icon-null-value:before {
+  content: "\e9df";
+}
+
+.icon-loading:before {
+  content: "\e9e0";
+}
+
+.icon-military_warship:before {
+  content: "\e9e1";
+}
+
+.icon-read-message:before {
+  content: "\e9e2";
+}
+
+.icon-line:before {
+  content: "\e9e3";
+}
+
+.icon-python:before {
+  content: "\e9e4";
+}
+
+.icon-mobile:before {
+  content: "\e9e5";
+}
+
+.icon-input:before {
+  content: "\e9e6";
+}
+
+.icon-military_intercontinental-missile:before {
+  content: "\e9e7";
+}
+
+.icon-influence:before {
+  content: "\e9e8";
+}
+
+.icon-light-mode:before {
+  content: "\e9ea";
+}
+
+.icon-military_support:before {
+  content: "\e9eb";
+}
+
+.icon-output:before {
+  content: "\e9ec";
+}
+
+.icon-military_army:before {
+  content: "\e9ed";
+}
+
+.icon-military_missile-vehicle:before {
+  content: "\e9ee";
+}
+
+.icon-heatmap:before {
+  content: "\e9c4";
+}
+
+.icon-network_web-gateway:before {
+  content: "\e9c5";
+}
+
+.icon-multimedia:before {
+  content: "\e9c6";
+}
+
+.icon-ruler:before {
+  content: "\e9c7";
+}
+
+.icon-military_outer-space:before {
+  content: "\e9c8";
+}
+
+.icon-overwater:before {
+  content: "\e9c9";
+}
+
+.icon-parameter-set:before {
+  content: "\e9ca";
+}
+
+.icon-map:before {
+  content: "\e9cb";
+}
+
+.icon-pic:before {
+  content: "\e9cc";
+}
+
+.icon-gis_ocean-current:before {
+  content: "\e9cd";
+}
+
+.icon-network_switch:before {
+  content: "\e9ce";
+}
+
+.icon-loop-off:before {
+  content: "\e9cf";
+}
+
+.icon-new_folder:before {
+  content: "\e9d0";
+}
+
+.icon-online:before {
+  content: "\e9d1";
+}
+
+.icon-pushpin:before {
+  content: "\e9d2";
+}
+
+.icon-rich-text:before {
+  content: "\e9d3";
+}
+
+.icon-numbers:before {
+  content: "\e9d4";
+}
+
+.icon-pause-circle-fill:before {
+  content: "\e9d5";
+}
+
+.icon-key:before {
+  content: "\e9d6";
+}
+
+.icon-network_repeater:before {
+  content: "\e9d7";
+}
+
+.icon-military_midair:before {
+  content: "\e9d8";
+}
+
+.icon-loop:before {
+  content: "\e9b6";
+}
+
+.icon-network_network-interface-card:before {
+  content: "\e9b7";
+}
+
+.icon-network_gateway:before {
+  content: "\e9b8";
+}
+
+.icon-search:before {
+  content: "\e9b9";
+}
+
+.icon-pointer:before {
+  content: "\e9ba";
+}
+
+.icon-minus:before {
+  content: "\e9bb";
+}
+
+.icon-military_near-space:before {
+  content: "\e9bc";
+}
+
+.icon-route:before {
+  content: "\e9bd";
+}
+
+.icon-percent:before {
+  content: "\e9be";
+}
+
+.icon-notice:before {
+  content: "\e9bf";
+}
+
+.icon-network_workstation:before {
+  content: "\e9c0";
+}
+
+.icon-lasso:before {
+  content: "\e9c1";
+}
+
+.icon-hide:before {
+  content: "\e9c2";
+}
+
+.icon-question:before {
+  content: "\e9c3";
+}
+
+.icon-small-arrow:before {
+  content: "\e9ae";
+}
+
+.icon-network_bridge:before {
+  content: "\e9af";
+}
+
+.icon-minus-hexagon-fill:before {
+  content: "\e9b0";
+}
+
+.icon-reset:before {
+  content: "\e9b1";
+}
+
+.icon-military_fighter:before {
+  content: "\e9b2";
+}
+
+.icon-paperclip:before {
+  content: "\e9b3";
+}
+
+.icon-pipeline:before {
+  content: "\e9b5";
+}
+
+.icon-rectangle:before {
+  content: "\e99d";
+}
+
+.icon-select-all:before {
+  content: "\e99e";
+}
+
+.icon-network_ip:before {
+  content: "\e99f";
+}
+
+.icon-radio:before {
+  content: "\e9a0";
+}
+
+.icon-ship:before {
+  content: "\e9a1";
+}
+
+.icon-gis_satellite:before {
+  content: "\e9a2";
+}
+
+.icon-polygon:before {
+  content: "\e9a3";
+}
+
+.icon-person:before {
+  content: "\e9a4";
+}
+
+.icon-shortcut:before {
+  content: "\e9a5";
+}
+
+.icon-one-to-one:before {
+  content: "\e9a6";
+}
+
+.icon-refresh:before {
+  content: "\e9a7";
+}
+
+.icon-logo_subject-data:before {
+  content: "\e9a8";
+}
+
+.icon-sort-handle:before {
+  content: "\e9a9";
+}
+
+.icon-network_router:before {
+  content: "\e9ab";
+}
+
+.icon-moveto:before {
+  content: "\e9ac";
+}
+
+.icon-relation:before {
+  content: "\e9ad";
+}
+
+.icon-stop:before {
+  content: "\e98b";
+}
+
+.icon-task:before {
+  content: "\e98c";
+}
+
+.icon-save:before {
+  content: "\e98d";
+}
+
+.icon-non-null:before {
+  content: "\e95d";
+}
+
+.icon-space-area:before {
+  content: "\e98e";
+}
+
+.icon-standard:before {
+  content: "\e990";
+}
+
+.icon-model:before {
+  content: "\e95e";
+}
+
+.icon-sum:before {
+  content: "\e991";
+}
+
+.icon-space-distance:before {
+  content: "\e992";
+}
+
+.icon-start:before {
+  content: "\e993";
+}
+
+.icon-redo:before {
+  content: "\e994";
+}
+
+.icon-range:before {
+  content: "\e995";
+}
+
+.icon-offline:before {
+  content: "\e996";
+}
+
+.icon-tag-library:before {
+  content: "\e997";
+}
+
+.icon-mute:before {
+  content: "\e998";
+}
+
+.icon-one-to-many:before {
+  content: "\e999";
+}
+
+.icon-note:before {
+  content: "\e99a";
+}
+
+.icon-switch:before {
+  content: "\e99b";
+}
+
+.icon-unit:before {
+  content: "\e97a";
+}
+
+.icon-weather:before {
+  content: "\e97b";
+}
+
+.icon-top:before {
+  content: "\e97c";
+}
+
+.icon-tabs:before {
+  content: "\e97d";
+}
+
+.icon-tags:before {
+  content: "\e97e";
+}
+
+.icon-show:before {
+  content: "\e97f";
+}
+
+.icon-share:before {
+  content: "\e980";
+}
+
+.icon-undo:before {
+  content: "\e981";
+}
+
+.icon-table:before {
+  content: "\e982";
+}
+
+.icon-template:before {
+  content: "\e983";
+}
+
+.icon-unpublish:before {
+  content: "\e984";
+}
+
+.icon-test:before {
+  content: "\e985";
+}
+
+.icon-unique:before {
+  content: "\e986";
+}
+
+.icon-pause:before {
+  content: "\e95f";
+}
+
+.icon-publish:before {
+  content: "\e987";
+}
+
+.icon-tactics:before {
+  content: "\e989";
+}
+
+.icon-timeline:before {
+  content: "\e98a";
+}
+
+.icon-star-border:before {
+  content: "\e963";
+}
+
+.icon-transmission:before {
+  content: "\e965";
+}
+
+.icon-text:before {
+  content: "\e966";
+}
+
+.icon-military_underwater:before {
+  content: "\e967";
+}
+
+.icon-time:before {
+  content: "\e968";
+}
+
+.icon-user:before {
+  content: "\e969";
+}
+
+.icon-warning:before {
+  content: "\e96a";
+}
+
+.icon-unlock:before {
+  content: "\e96b";
+}
+
+.icon-gis_water-area:before {
+  content: "\e96c";
+}
+
+.icon-upload:before {
+  content: "\e96e";
+}
+
+.icon-warning-percent:before {
+  content: "\e96f";
+}
+
+.icon-volume:before {
+  content: "\e970";
+}
+
+.icon-statistics:before {
+  content: "\e962";
+}
+
+.icon-star:before {
+  content: "\e971";
+}
+
+.icon-wave:before {
+  content: "\e972";
+}
+
+.icon-warning-fill:before {
+  content: "\e973";
+}
+
+.icon-transmission-circle-fill:before {
+  content: "\e974";
+}
+
+.icon-user-login:before {
+  content: "\e975";
+}
+
+.icon-analysis:before {
+  content: "\e976";
+}
+
+.icon-trajectory:before {
+  content: "\e977";
+}
+
+.icon-triangulation:before {
+  content: "\e978";
+}
+
+.icon-temperature:before {
+  content: "\e979";
+}
+
+.icon-video-recorder:before {
+  content: "\e964";
+}
+

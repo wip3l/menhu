@@ -1,0 +1,414 @@
+/* 多源数据融合 · 页头/统计/表格等通用区块
+   视觉口径与 Intelligence-production 原型一致:深藏蓝底(#0a1424)、
+   实心卡片(--custom-fill-color-light)、1px 冷蓝描边、4px 圆角、
+   标题竖条作为区块强调色(--ip-accent 可覆盖)。 */
+.fusion-page {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--custom-bg-color);
+}
+
+/* 页头:标题 + 说明,标题带左侧竖条(与参考系统的 .ip-toolbar-title 同款体例) */
+.fusion-page .page-heading {
+  margin: 0 24px;
+  padding: 16px 0 12px;
+  flex-shrink: 0;
+}
+.fusion-page h1,
+.fusion-page .page-heading h2 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  padding-left: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--custom-text-color-primary);
+}
+.fusion-page h1::before,
+.fusion-page .page-heading h2::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--ip-accent, var(--custom-color-primary));
+}
+.fusion-page .page-description,
+.fusion-page .page-heading p {
+  margin: 0;
+  padding-left: 12px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--custom-text-color-secondary);
+}
+
+/* 工具条:模式切换 + 筛选 + 动作 + 计数,收在一行里。
+   原来"页签 / 筛选行(标签在上、控件在下)/ 计数行"三块竖叠,一个筛选动作
+   要吃掉约 190px;改成行内排布后只需一行(窄屏自动折行),表格多出约 130px。
+   视觉体例对齐参考系统的 .ip-toolbar:控件同高、间距 12px、右端放计数。 */
+.fusion-page .fusion-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 24px 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  background: var(--custom-fill-color-light);
+  flex-shrink: 0;
+}
+/* 行内字段:标签在左、控件在右,与筛选值同一条基线 */
+.fusion-page .fusion-toolbar .toolbar-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.fusion-page .fusion-toolbar .toolbar-field label {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--custom-text-color-secondary);
+  white-space: nowrap;
+}
+.fusion-page .fusion-toolbar .toolbar-field .el-select,
+.fusion-page .fusion-toolbar .toolbar-field .el-input,
+.fusion-page .fusion-toolbar .toolbar-field .el-date-editor {
+  width: 140px;
+}
+/* 日期范围比单选字段宽(两个日期各需 ~110px)。原来给 260px,
+   与其余字段叠加后在 1440px 宽下会挤出第二行;收窄到 220px 并缩短
+   字段标签,1366px 及以上仍能保持单行。 */
+.fusion-page .fusion-toolbar .toolbar-field--wide .el-date-editor {
+  width: 220px;
+}
+.fusion-page .fusion-toolbar .toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--custom-border-color);
+  flex-shrink: 0;
+}
+.fusion-page .fusion-toolbar .toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+}
+.fusion-page .fusion-toolbar .toolbar-actions .el-button + .el-button {
+  margin-left: 0;
+}
+/* 右端计数:弱化为注记。用 margin-left:auto 推到行尾即可,
+   不要再放一个 flex-grow 的占位元素——那会把计数挤到第二行(实测 86px 高)。 */
+.fusion-page .fusion-toolbar .toolbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-left: auto;
+  flex: 0 1 auto;
+}
+.fusion-page .fusion-toolbar .toolbar-meta .toolbar-tip {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--custom-text-color-placeholder);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 计数永不收缩:空间不够时先让提示文字缩短 */
+.fusion-page .fusion-toolbar .toolbar-meta .toolbar-count {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--custom-text-color-secondary);
+  white-space: nowrap;
+}
+.fusion-page .fusion-toolbar .toolbar-meta .toolbar-count b {
+  margin-left: 6px;
+  font-weight: 500;
+  color: var(--custom-text-color-primary);
+  font-variant-numeric: tabular-nums;
+}
+/* 日期范围选择器的内部宽度交给 el-date-editor 自身,不再撑满整行 */
+.fusion-page .el-date-editor.el-input__wrapper {
+  width: 100%;
+}
+@media (max-height: 700px) {
+  .fusion-page {
+    overflow-y: auto;
+  }
+  .fusion-page .fusion-table-wrap {
+    flex: none;
+    height: 360px;
+  }
+}
+@media (max-width: 1200px) {
+  /* 中等宽度下计数让位,先保证筛选控件排得下 */
+  .fusion-page .fusion-toolbar .toolbar-meta .toolbar-tip {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .fusion-page .page-heading {
+    margin: 0 16px;
+  }
+  .fusion-page .fusion-toolbar {
+    margin: 16px 16px 12px;
+    padding: 10px;
+  }
+  .fusion-page .fusion-toolbar .toolbar-field {
+    flex: 1 1 200px;
+  }
+  .fusion-page .fusion-toolbar .toolbar-field .el-select,
+  .fusion-page .fusion-toolbar .toolbar-field .el-input,
+  .fusion-page .fusion-toolbar .toolbar-field .el-date-editor,
+  .fusion-page .fusion-toolbar .toolbar-field--wide .el-date-editor {
+    width: 100%;
+  }
+  .fusion-page .fusion-toolbar .toolbar-divider {
+    display: none;
+  }
+  .fusion-page .fusion-toolbar .toolbar-meta {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .fusion-page .fusion-table-wrap {
+    margin: 0 16px;
+  }
+}
+
+/* 表格容器 */
+.fusion-page .fusion-table-wrap {
+  min-height: 160px;
+  flex: 1;
+  min-width: 0;
+  margin: 0 24px;
+  overflow: hidden;
+}
+/* 固定列必须不透明:主题里 --custom-fill-color-blank 是 transparent,
+   Element Plus 的固定列用 background: inherit 会一路继承到透明,
+   横向滚动时被冻结的列会透出下层文字 */
+.fusion-page .fusion-table-wrap {
+  --el-table-bg-color: var(--custom-bg-color);
+  --el-table-tr-bg-color: var(--custom-bg-color);
+  --el-table-header-bg-color: var(--custom-fill-color-light);
+  --el-table-row-hover-bg-color: var(--custom-fill-color-dark);
+  --el-table-border-color: var(--custom-border-color-lighter);
+  --el-table-text-color: var(--custom-text-color-regular);
+  --el-table-header-text-color: var(--custom-text-color-secondary);
+}
+
+/* 分页脚 */
+.fusion-page .fusion-pagination {
+  padding: 16px 24px;
+  border-top: 1px solid var(--custom-border-color-lighter);
+  flex-shrink: 0;
+}
+.fusion-page .query-error {
+  margin: 0 24px 12px;
+  flex-shrink: 0;
+}
+.fusion-page .el-date-editor.el-input__wrapper {
+  width: 100%;
+}
+@media (max-height: 700px) {
+  .fusion-page {
+    overflow-y: auto;
+  }
+  .fusion-page .fusion-table-wrap {
+    flex: none;
+    height: 360px;
+  }
+}
+
+/* 详情区(来源对象/融合目标的下钻信息) */
+.fusion-detail .detail-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  padding: 16px;
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  background: var(--custom-fill-color-light);
+  margin-bottom: 20px;
+}
+.fusion-detail .info-item {
+  min-width: 0;
+}
+.fusion-detail .info-item label {
+  display: block;
+  font-size: 12px;
+  color: var(--custom-text-color-placeholder);
+  margin-bottom: 5px;
+}
+.fusion-detail .info-item .info-value {
+  color: var(--custom-text-color-primary);
+  overflow-wrap: anywhere;
+}
+.fusion-detail .detail-section-title {
+  position: relative;
+  padding-left: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--custom-text-color-primary);
+  margin: 20px 0 12px;
+}
+.fusion-detail .detail-section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--custom-color-primary);
+}
+.fusion-detail .detail-subtitle {
+  font-size: 12px;
+  color: var(--custom-text-color-placeholder);
+  margin: 0 0 12px;
+}
+.fusion-detail .detail-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+.fusion-detail .detail-footnote {
+  padding-top: 12px;
+  font-size: 12px;
+  color: var(--custom-text-color-placeholder);
+}
+.fusion-detail .model-card {
+  border: 1px solid var(--custom-border-color-light);
+  background: var(--custom-fill-color-light);
+  padding: 16px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+.fusion-detail .trajectory-chart {
+  width: 100%;
+  height: 240px;
+}
+@media (max-width: 700px) {
+  .fusion-detail .detail-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fusion-link.el-button {
+  padding: 0;
+  height: auto;
+  vertical-align: baseline;
+}
+
+.fusion-record-table .custom-table-content.el-table .cell {
+  line-height: 24px;
+}
+.fusion-record-table .el-tag + .el-tag {
+  margin-left: 4px;
+}
+
+/* 统计卡 */
+.fusion-page .fusion-stats-wrap {
+  position: relative;
+  margin: 20px 24px 0;
+  flex-shrink: 0;
+}
+.fusion-page .fusion-stats-wrap .stats-collapse {
+  position: absolute;
+  right: 0;
+  top: -20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--custom-text-color-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 18px;
+}
+.fusion-page .fusion-stats-wrap .stats-collapse:hover {
+  background: var(--custom-fill-color-dark);
+  color: var(--custom-color-primary);
+}
+.fusion-page .fusion-stats-wrap.collapsed {
+  margin: 10px 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+.fusion-page .fusion-stats-wrap.collapsed .stats-collapse {
+  position: static;
+}
+.fusion-page .fusion-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.fusion-page .fusion-stats.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fusion-page .fusion-stats .stat-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100px;
+  padding: 14px 18px;
+  /* 与「多源对象查看」的 .channel-card 同一内凹质感 */
+  background: var(--custom-fill-color-lighter);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.fusion-page .fusion-stats .stat-card:hover {
+  border-color: var(--custom-color-primary);
+  background: var(--custom-color-primary-light-9);
+}
+.fusion-page .fusion-stats .stat-card span,
+.fusion-page .fusion-stats .stat-card small {
+  display: block;
+  color: var(--custom-text-color-secondary);
+  font-size: 12px;
+}
+.fusion-page .fusion-stats .stat-card strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+  margin: 7px 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+/* 说明文字贴底:不同卡片说明行数不一致时,数字基线仍保持在同一水平线上 */
+.fusion-page .fusion-stats .stat-card small {
+  margin-top: auto;
+  line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+  .fusion-page .fusion-stats-wrap,
+  .fusion-page .fusion-stats-wrap.collapsed {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .fusion-page .fusion-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
