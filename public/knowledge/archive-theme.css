@@ -1,0 +1,68 @@
+@import url('./fusion-theme.css');
+
+body { margin: 0; background: var(--custom-bg-color); }
+html:not(.archive-ready) #unified-archive-prototype { visibility: hidden; }
+#unified-archive-prototype {
+  --u-bg: var(--custom-bg-color);
+  --u-surface: var(--custom-fill-color-light);
+  --u-inset: var(--custom-fill-color);
+  --u-text: var(--custom-text-color-primary);
+  --u-sub: var(--custom-text-color-secondary);
+  --u-line: var(--custom-border-color-light);
+  --u-blue: var(--custom-color-primary);
+  --u-soft: var(--custom-color-primary-light-9);
+  --u-green: var(--custom-color-success);
+  --u-land: #203850;
+  --u-sea: var(--custom-bg-color-page);
+  font-family: var(--knowledge-font);
+  font-size: 14px;
+}
+#unified-archive-prototype .ua-shell { min-height: 100vh; border: 0; border-radius: 0; background: var(--u-bg); }
+#unified-archive-prototype .ua-chrome { min-height: 48px; padding: 8px 24px; background: var(--custom-fill-color); border-color: var(--custom-border-color); }
+#unified-archive-prototype .ua-chrome-left { gap: 12px; }
+#unified-archive-prototype .ua-chrome-left strong { font-weight: 500; color: var(--u-text); }
+#unified-archive-prototype .ua-body { padding: 20px 24px 24px; }
+#unified-archive-prototype .ua-head { padding: 16px; margin-bottom: 18px; border: 1px solid var(--u-line); border-radius: 4px; background: var(--custom-fill-color-light); }
+#unified-archive-prototype .ua-identity { padding-top: 0; }
+#unified-archive-prototype h2 { position: relative; padding-left: 12px; font-size: 18px; line-height: 26px; font-weight: 500; }
+#unified-archive-prototype h2::before, #unified-archive-prototype .ua-content-head h3::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 14px; border-radius: 2px; background: var(--u-blue); }
+#unified-archive-prototype .ua-badge { padding: 1px 6px; border-color: var(--custom-border-color); border-radius: 3px; color: var(--u-blue); }
+#unified-archive-prototype .ua-meta { margin-top: 8px; }
+#unified-archive-prototype .ua-tags { margin-top: 10px; }
+#unified-archive-prototype .ua-tags span { border: 1px solid var(--custom-border-color); border-radius: 3px; background: var(--custom-fill-color-lighter); color: var(--custom-text-color-regular); }
+#unified-archive-prototype .ua-workspace { grid-template-columns: var(--ua-nav-width,154px) minmax(0,1fr); gap: 20px; }
+#unified-archive-prototype .ua-nav { padding-right: 12px; }
+#unified-archive-prototype .ua-nav button { min-height: 38px; padding: 8px 10px; border-radius: 4px; color: var(--custom-text-color-regular); }
+#unified-archive-prototype .ua-nav button:hover { background: var(--custom-fill-color-dark); color: var(--u-blue); }
+#unified-archive-prototype .ua-nav button[aria-current="page"] { background: var(--u-soft); color: var(--u-blue); border-left-color: var(--u-blue); }
+#unified-archive-prototype .ua-nav-label { margin-top: 12px; padding: 14px 10px 8px; }
+#unified-archive-prototype .ua-content-head { min-height: 32px; margin-bottom: 12px; }
+#unified-archive-prototype .ua-content-head h3 { position: relative; padding-left: 12px; font-size: 16px; font-weight: 500; }
+#unified-archive-prototype .ua-panel, #unified-archive-prototype .ua-attrs { border-radius: 4px; background: var(--custom-fill-color-light); }
+#unified-archive-prototype .ua-panel { padding: 14px; }
+#unified-archive-prototype .ua-panel-head { margin-bottom: 12px; }
+#unified-archive-prototype .ua-field { min-height: 44px; padding: 11px 14px; }
+#unified-archive-prototype dt { color: var(--custom-text-color-secondary); }
+#unified-archive-prototype dd { color: var(--custom-text-color-regular); }
+#unified-archive-prototype .ua-grid { gap: 12px; }
+#unified-archive-prototype .ua-empty { border-radius: 4px; }
+#unified-archive-prototype .ua-node { border-radius: 4px; background: var(--custom-fill-color); }
+#unified-archive-prototype .ua-node-main { background: var(--u-soft); }
+#unified-archive-prototype table { color: var(--custom-text-color-regular); }
+#unified-archive-prototype th { background: var(--custom-bg-color-page); color: var(--u-text); }
+#unified-archive-prototype th, #unified-archive-prototype td { padding: 10px 12px; }
+#unified-archive-prototype tbody tr:hover { background: var(--custom-fill-color-dark); }
+#unified-archive-prototype .ua-controls button, #unified-archive-prototype .ua-quiet, #unified-archive-prototype select { min-height: 32px; border-color: var(--custom-border-color); border-radius: 4px; background: var(--custom-bg-color); color: var(--custom-text-color-regular); }
+#unified-archive-prototype .ua-controls button[aria-pressed="true"] { color: #081525; background: var(--u-blue); border-color: var(--u-blue); }
+#unified-archive-prototype .ua-controls button:hover, #unified-archive-prototype .ua-quiet:hover { border-color: var(--custom-border-color-darker); color: var(--u-blue); }
+#unified-archive-prototype .ua-controls button[aria-pressed="true"]:hover { color: #081525; }
+#unified-archive-prototype .ua-photo, #unified-archive-prototype .ua-gallery button, #unified-archive-prototype .ua-map { border-radius: 4px; }
+#unified-archive-prototype .ua-photo { border-color: var(--custom-border-color); }
+#unified-archive-prototype .ua-photo-label { background: var(--custom-bg-color-overlay); color: var(--custom-text-color-regular); border-radius: 3px; }
+#unified-archive-prototype dialog { border-color: var(--custom-border-color); border-radius: 4px; background: var(--custom-bg-color-overlay); }
+#unified-archive-prototype dialog::backdrop { background: #030912cc; }
+#unified-archive-prototype button { cursor: pointer; }
+#unified-archive-prototype button:focus-visible, #unified-archive-prototype select:focus-visible { outline: 2px solid var(--u-blue); outline-offset: 3px; }
+@media (max-width: 850px) { #unified-archive-prototype .ua-workspace { grid-template-columns: 138px minmax(0,1fr); gap: 14px; } }
+@media (max-width: 520px) { #unified-archive-prototype .ua-body { padding: 14px; } #unified-archive-prototype .ua-chrome { padding: 8px 14px; } #unified-archive-prototype .ua-head { padding: 12px; } #unified-archive-prototype .ua-workspace { display: block; } #unified-archive-prototype .ua-nav button { min-height: 36px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

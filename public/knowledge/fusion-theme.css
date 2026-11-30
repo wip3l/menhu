@@ -1,0 +1,46 @@
+/* Shared visual tokens from multi-source-data-fusion/src/styles/theme.css. */
+:root {
+  color-scheme: dark;
+  --custom-bg-color: #0a1424;
+  --custom-bg-color-overlay: #081525;
+  --custom-bg-color-page: #030912;
+  --custom-card-color: #101f33;
+  --custom-border-color: #243b57;
+  --custom-border-color-dark: #2d4a6b;
+  --custom-border-color-darker: #35557c;
+  --custom-border-color-light: #1a2c44;
+  --custom-border-color-lighter: #16273d;
+  --custom-color-primary: #64b8ff;
+  --custom-color-primary-dark-2: #8cc8ff;
+  --custom-color-primary-light-9: #16283c;
+  --custom-color-success: #1ebb6c;
+  --custom-color-success-light-9: #1c3a2b;
+  --custom-color-warning: #e6b01d;
+  --custom-color-warning-light-9: #3a3016;
+  --custom-color-danger: #f32f60;
+  --custom-fill-color: #132238;
+  --custom-fill-color-dark: #17283f;
+  --custom-fill-color-darker: #1d3050;
+  --custom-fill-color-extra-light: #0a1424;
+  --custom-fill-color-light: #101e31;
+  --custom-fill-color-lighter: #0d1a2c;
+  --custom-text-color-primary: #e2ecf5;
+  --custom-text-color-regular: #c5d4e4;
+  --custom-text-color-secondary: #8b9cb0;
+  --custom-text-color-placeholder: #8b9cb0;
+  --custom-text-color-disabled: #5a6b80;
+  --knowledge-font: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+  --bg: var(--custom-bg-color);
+  --panel: var(--custom-fill-color-light);
+  --panel2: var(--custom-fill-color-dark);
+  --line: var(--custom-border-color-light);
+  --blue: var(--custom-color-primary);
+  --blue-bg: var(--custom-color-primary-light-9);
+  --text: var(--custom-text-color-primary);
+  --muted: var(--custom-text-color-secondary);
+  --soft: var(--custom-text-color-regular);
+  --green: var(--custom-color-success);
+  --font: var(--knowledge-font);
+}
+* { scrollbar-width: thin; scrollbar-color: #2d4a6b #0a1424; }
+::selection { background: #224058; color: #e2ecf5; }
