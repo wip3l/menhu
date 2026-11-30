@@ -24,7 +24,8 @@ export const varToRgba = (variable, alpha) => {
 
 export const publicAssetsToSrc = (src) => {
   const cleanSrc = src.replace(/^\/+/, '')
-  const base = window.config?.staticAssetBase || import.meta.env.BASE_URL
+  const rawBase = window.config?.staticAssetBase || import.meta.env.BASE_URL
+  const base = rawBase === './' ? '..' : rawBase
   const cleanBase = base.replace(/\/+$/, '')
   return cleanBase ? `${cleanBase}/${cleanSrc}` : `/${cleanSrc}`
 }

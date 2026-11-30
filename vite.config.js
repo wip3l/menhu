@@ -73,11 +73,12 @@ function createMultimodalProxy(env) {
   }
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, rootDir, '')
   const multimodalProxy = createMultimodalProxy(env)
 
   return {
+    base: command === 'build' ? './' : '/',
     plugins: [subsystemAliasPlugin(), subsystemTrailingSlashPlugin(), vue()],
     server: {
       host: true,

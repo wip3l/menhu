@@ -92,7 +92,8 @@ export function createChineseMapReferenceLayers(AMap: any, map: any) {
   attachWorldBoundary()
   if (!worldBoundaryLayer && AMap.plugin) AMap.plugin(['AMap.DistrictLayer'], attachWorldBoundary)
 
-  void fetch(`${import.meta.env.BASE_URL}map-data/ne_50m_admin_0_boundary_lines_land.geojson`, { signal: boundaryRequest.signal })
+  const mapDataBase = import.meta.env.BASE_URL === './' ? '../' : import.meta.env.BASE_URL
+  void fetch(`${mapDataBase}map-data/ne_50m_admin_0_boundary_lines_land.geojson`, { signal: boundaryRequest.signal })
     .then((response) => {
       if (!response.ok) throw new Error(`Country boundaries: ${response.status}`)
       return response.json() as Promise<BoundaryCollection>
