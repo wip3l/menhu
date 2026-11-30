@@ -1,0 +1,36 @@
+{
+  "name": "electronic-warfare-intelligence-portal",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/prepare-knowledge-assets.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/prepare-knowledge-assets.mjs",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "@mdi/js": "^7.4.47",
+    "dayjs": "^1.11.13",
+    "echarts": "^5.6.0",
+    "element-plus": "^2.14.0",
+    "gsap": "^3.12.7",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "sortablejs": "^1.15.6",
+    "three": "^0.185.1",
+    "vue": "^3.5.18",
+    "vue-i18n": "^9.14.0",
+    "vue-router": "^4.4.5"
+  },
+  "devDependencies": {
+    "@types/three": "^0.185.4",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "linkedom": "^0.18.14",
+    "sass-embedded": "^1.105.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.2.2"
+  }
+}

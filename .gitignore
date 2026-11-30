@@ -1,0 +1,24 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+
+# Generated knowledge assets (auto-built by predev / prebuild scripts)
+public/knowledge/vendor/
+public/knowledge/archive.html
+public/knowledge/archive-media-*.svg
+
+# IDE, tooling & temporary artifacts
+.idea/
+.vscode/
+.workbuddy/
+.tmp-probe/
+dk20269-full-page.png
+equipment-service-country.png
+*.log
+.DS_Store
+Thumbs.db
