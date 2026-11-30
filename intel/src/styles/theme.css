@@ -1,0 +1,75 @@
+/* 主题变量(深色主题,配色取自 DK-PR 原型:深藏蓝底 + 亮蓝主色) */
+:root,
+html.dark {
+  --custom-basic-black: #000000;
+  --custom-basic-white: #ffffff;
+  --custom-bg-color: #0a1424;
+  --custom-bg-color-overlay: #081525;
+  --custom-bg-color-page: #030912;
+  --custom-card-color: #101f33;
+  --custom-border-color: #243b57;
+  --custom-border-color-dark: #2d4a6b;
+  --custom-border-color-darker: #35557c;
+  --custom-border-color-extra-light: #101d30;
+  --custom-border-color-light: #1a2c44;
+  --custom-border-color-lighter: #16273d;
+  --custom-color-danger: #f32f60;
+  --custom-color-danger-light-3: #e14f77;
+  --custom-color-danger-light-5: #c9436a;
+  --custom-color-danger-light-7: #8f3350;
+  --custom-color-danger-light-8: #6d2a41;
+  --custom-color-danger-light-9: #38141f;
+  --custom-color-danger-dark-2: #a82850;
+  --custom-color-error: #f32f60;
+  --custom-color-info: #7e91a8;
+  --custom-color-info-light-3: #8ba0b8;
+  --custom-color-info-light-5: #98aec6;
+  --custom-color-info-light-7: #a5bcd4;
+  --custom-color-info-light-8: #b2c9e2;
+  --custom-color-info-light-9: #bfd6f0;
+  --custom-color-info-dark-2: #6d7380;
+  --custom-color-primary: #64b8ff;
+  --custom-color-primary-dark-2: #8cc8ff;
+  --custom-color-primary-light-3: #4f93cc;
+  --custom-color-primary-light-5: #3f76a3;
+  --custom-color-primary-light-7: #2f587a;
+  --custom-color-primary-light-8: #224058;
+  --custom-color-primary-light-9: #16283c;
+  --custom-color-success: #1ebb6c;
+  --custom-color-success-light-3: #2dae6d;
+  --custom-color-success-light-5: #3f9d6e;
+  --custom-color-success-light-7: #518c6f;
+  --custom-color-success-light-8: #5d8270;
+  --custom-color-success-light-9: #1c3a2b;
+  --custom-color-success-dark-2: #17a862;
+  --custom-color-warning: #e6b01d;
+  --custom-color-warning-light-3: #e0a63c;
+  --custom-color-warning-light-5: #d49f4f;
+  --custom-color-warning-light-7: #c49a63;
+  --custom-color-warning-light-8: #bb9780;
+  --custom-color-warning-light-9: #3a3016;
+  --custom-color-warning-dark-2: #c99c1a;
+  --custom-fill-color: #132238;
+  --custom-fill-color-blank: transparent;
+  --custom-fill-color-dark: #17283f;
+  --custom-fill-color-darker: #1d3050;
+  --custom-fill-color-extra-light: #0a1424;
+  --custom-fill-color-light: #101e31;
+  --custom-fill-color-lighter: #0d1a2c;
+  --custom-text-color-disabled: #5a6b80;
+  --custom-text-color-placeholder: #6e8098;
+  --custom-text-color-primary: #e2ecf5;
+  --custom-text-color-regular: #c5d4e4;
+  --custom-text-color-secondary: #8b9cb0;
+  --custom-text-color-strong: #ffffff;
+  --nprogress-color: #64b8ff;
+  color-scheme: dark;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+/* 助手面板里的用户气泡:实心亮蓝底,白字对比度不足,改深色字 */
+.assistant-msg.user .msg-bubble {
+  color: #081525;
+}

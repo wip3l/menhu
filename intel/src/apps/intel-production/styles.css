@@ -1,0 +1,1550 @@
+/* 情报综合与分析系统分析页公共样式(与多源融合原型同风格,ip- 前缀) */
+.ip-page {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--custom-bg-color);
+}
+
+/* 顶部工具条:任务名/返回/说明/动作 */
+.ip-page .ip-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px 0;
+  flex-shrink: 0;
+}
+.ip-page .ip-toolbar .ip-toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--custom-text-color-primary);
+}
+.ip-page .ip-toolbar .ip-toolbar-title .text-ellipsis {
+  max-width: 320px;
+}
+.ip-page .ip-toolbar .ip-toolbar-spacer {
+  flex: 1;
+}
+.ip-page .ip-toolbar .ip-toolbar-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* 统计卡 */
+.ip-page .ip-stats-wrap {
+  position: relative;
+  margin: 20px 24px 0;
+  flex-shrink: 0;
+}
+.ip-page .ip-stats-wrap .stats-collapse {
+  position: absolute;
+  right: 0;
+  top: -20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--custom-text-color-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 18px;
+}
+.ip-page .ip-stats-wrap .stats-collapse:hover {
+  background: var(--custom-fill-color-dark);
+  color: var(--custom-color-primary);
+}
+/* 收起态:统计网格 v-show 隐藏后容器高度归零,若继续用 float 撑不开高度,
+   "展开统计"按钮会向下溢出并压住紧随其后的面板;改为 flex 让按钮回到常规流,
+   容器即按按钮高度撑开,面板自然下移 */
+.ip-page .ip-stats-wrap.collapsed {
+  margin: 10px 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+.ip-page .ip-stats-wrap.collapsed .stats-collapse {
+  position: static;
+}
+/* 结果区内的统计卡:左右外边距由 .ip-result 提供,此处不再叠加 24px,
+   否则卡片比同页签下的面板左右各缩 24px,卡片与面板左边缘对不齐。
+   该规则必须排在 .ip-stats-wrap.collapsed 之后,收起态才会一起生效 */
+.ip-page .ip-result .ip-stats-wrap,
+.ip-page .ip-result .ip-stats-wrap.collapsed {
+  margin-left: 0;
+  margin-right: 0;
+}
+.ip-page .ip-result .ip-stats-wrap.collapsed {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+/* 统计卡网格:外边距统一由 .ip-stats-wrap 提供。
+   此处若再留 24px,会与容器的 24px 叠加成双重缩进(卡片比同页面板左右各缩 48px)。 */
+.ip-page .ip-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.ip-page .ip-stats.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ip-page .ip-stats.cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.ip-page .ip-stats.cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.ip-page .ip-stats .stat-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100px;
+  padding: 14px 18px;
+  background: var(--custom-fill-color-light);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+}
+.ip-page .ip-stats .stat-card span,
+.ip-page .ip-stats .stat-card small {
+  display: block;
+  color: var(--custom-text-color-secondary);
+  font-size: 12px;
+}
+.ip-page .ip-stats .stat-card strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+  margin: 7px 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+/* 说明文字贴底:不同卡片说明行数不一致时,数字基线仍保持在同一水平线上 */
+.ip-page .ip-stats .stat-card small {
+  margin-top: auto;
+  line-height: 1.5;
+}
+
+/* 条件筛选表单 */
+.ip-page .ip-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin: 20px 24px;
+  flex-shrink: 0;
+}
+.ip-page .ip-filters .filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 180px;
+}
+.ip-page .ip-filters .filter-field label {
+  font-size: 12px;
+  color: var(--custom-text-color-secondary);
+}
+.ip-page .ip-filters .filter-field.filter-time {
+  width: 360px;
+}
+.ip-page .ip-filters .filter-field.filter-wide {
+  width: 260px;
+}
+.ip-page .ip-filters .filter-field .el-select,
+.ip-page .ip-filters .filter-field .el-input__wrapper {
+  width: 100%;
+}
+.ip-page .ip-filters .filter-buttons {
+  display: flex;
+  gap: 10px;
+  height: 32px;
+}
+.ip-page .ip-filters .filter-buttons .el-button + .el-button {
+  margin-left: 0;
+}
+.ip-page .el-date-editor.el-input__wrapper {
+  width: 100%;
+}
+
+/* 列表摘要行 */
+.ip-page .ip-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px 12px;
+  flex-shrink: 0;
+}
+.ip-page .ip-summary .summary-title {
+  font-weight: 500;
+  color: var(--custom-text-color-primary);
+}
+.ip-page .ip-summary .summary-count {
+  color: var(--custom-text-color-placeholder);
+  margin-left: 8px;
+  font-size: 12px;
+}
+.ip-page .ip-summary .sample-tip {
+  font-size: 12px;
+  color: var(--custom-text-color-placeholder);
+}
+
+/* 表格容器 */
+.ip-page .ip-table-wrap {
+  min-height: 160px;
+  flex: 1;
+  min-width: 0;
+  margin: 0 24px;
+  overflow: hidden;
+}
+/* 任务列表操作列:图标按钮紧凑排列,始终单行 */
+.ip-page .ip-table-wrap .el-table td.el-table__cell .cell {
+  white-space: nowrap;
+}
+/* 固定列必须不透明。
+   Element Plus 对固定列使用 `background: inherit; position: sticky`
+   (.el-table-fixed-column--right),而本项目 --custom-fill-color-blank 为 transparent,
+   于是 --el-table-tr-bg-color / --el-table-header-bg-color / --el-table-bg-color
+   全部解析为 transparent,整条祖先链都没有底色 —— 横向滚动时被冻结的列
+   会透出下层单元格文字,看起来像列与列叠在一起。
+   这里按容器实际底色给这三个变量赋值,inherit 链即可得到不透明且同色的背景:
+   - 任务列表在 .ip-table-wrap 里,底色是页面色 --custom-bg-color;
+   - 结果区表格在 .ip-panel 里,面板底色更亮,是 --custom-fill-color-light,
+     若统一用页面色,固定列会比面板暗一档、出现一条色带。
+   刻意用 CSS 变量而不是直接给固定列设色:.el-table tr 的特异性(0,1,1)低于
+   悬停规则(0,3,2),行悬停高亮与当前行高亮仍然生效。 */
+.ip-page .ip-table-wrap .el-table {
+  --el-table-bg-color: var(--custom-bg-color);
+  --el-table-tr-bg-color: var(--custom-bg-color);
+  --el-table-header-bg-color: var(--custom-bg-color);
+}
+.ip-page .ip-panel .el-table {
+  --el-table-bg-color: var(--custom-fill-color-light);
+  --el-table-tr-bg-color: var(--custom-fill-color-light);
+  --el-table-header-bg-color: var(--custom-fill-color-light);
+}
+.ip-page .ip-table-wrap .el-table .el-button.is-link {
+  padding: 2px 5px;
+  margin-left: 0 !important;
+  margin-right: 4px;
+}
+.ip-page .ip-table-wrap .el-table .el-button.is-link:last-child {
+  margin-right: 0;
+}
+.ip-page .ip-pagination {
+  padding: 16px 24px;
+  border-top: 1px solid var(--custom-border-color-lighter);
+  flex-shrink: 0;
+}
+.ip-page .ip-page-foot {
+  padding: 12px 24px 16px;
+  color: var(--custom-text-color-placeholder);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* 分析结果区 */
+.ip-page .ip-result {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 24px 16px;
+  overflow: hidden auto;
+}
+.ip-page .ip-result-tabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 分析结果区整体随内容滚动:页签内容按实际高度撑开,底部"分析说明"紧跟内容上移 */
+.ip-page .ip-result > .ip-result-tabs {
+  flex: 0 0 auto;
+}
+.ip-page .ip-result > .ip-result-tabs > .el-tabs__content {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.ip-page .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane {
+  height: auto;
+}
+.ip-page .ip-result-tabs .el-tabs__content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+.ip-page .ip-result-tabs .el-tab-pane {
+  height: 100%;
+  overflow: hidden auto;
+  padding-top: 14px;
+}
+.ip-page .ip-empty-tip {
+  padding: 48px 0;
+}
+
+/* 图表面板 */
+.ip-page .ip-charts {
+  display: grid;
+  gap: 12px;
+}
+.ip-page .ip-charts.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ip-page .ip-charts.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ip-page .ip-panel {
+  background: var(--custom-fill-color-light);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.ip-page .ip-panel > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--custom-border-color-lighter);
+  flex-shrink: 0;
+}
+.ip-page .ip-panel > header .ip-panel-title {
+  position: relative;
+  padding-left: 10px;
+  font-weight: 500;
+  color: var(--custom-text-color-primary);
+  white-space: nowrap;
+}
+.ip-page .ip-panel > header .ip-panel-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--ip-accent, var(--custom-color-primary));
+}
+.ip-page .ip-panel > header .ip-panel-note {
+  font-size: 12px;
+  color: var(--custom-text-color-placeholder);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ip-page .ip-panel > header .ip-panel-extra {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ip-page .ip-panel .ip-panel-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px;
+  overflow: hidden auto;
+}
+.ip-page .ip-panel .ip-panel-body.is-chart {
+  padding: 4px 6px 0;
+}
+.ip-page .ip-panel .ip-panel-body .el-table {
+  width: 100%;
+}
+
+/* 键值对说明 */
+.ip-page .ip-kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 18px;
+}
+.ip-page .ip-kv .kv-item {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 20px;
+  min-width: 0;
+}
+.ip-page .ip-kv .kv-item .kv-label {
+  flex-shrink: 0;
+  color: var(--custom-text-color-secondary);
+}
+.ip-page .ip-kv .kv-item .kv-label::after {
+  content: '：';
+}
+.ip-page .ip-kv .kv-item .kv-value {
+  color: var(--custom-text-color-regular);
+  word-break: break-all;
+}
+.ip-page .ip-kv .kv-item .kv-value.is-strong {
+  color: var(--custom-text-color-strong);
+  font-weight: 500;
+}
+
+/* 文字结论 */
+.ip-page .ip-conclusion {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--custom-fill-color-lighter);
+  border-left: 3px solid var(--ip-accent, var(--custom-color-primary));
+  border-radius: 0 4px 4px 0;
+  color: var(--custom-text-color-regular);
+  font-size: 13px;
+  line-height: 22px;
+  white-space: pre-line;
+}
+
+/* 数据来源标签 */
+.ip-page .ip-source-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 提示条 */
+.ip-page .ip-note-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 24px 12px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--custom-color-primary-light-9);
+  border: 1px solid var(--custom-color-primary-light-8);
+  color: var(--custom-text-color-regular);
+  font-size: 12px;
+  line-height: 20px;
+  flex-shrink: 0;
+}
+.ip-page .ip-note-bar i {
+  color: var(--custom-color-primary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* 阶段流(综合分析) */
+.ip-stage-flow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.ip-stage-flow .stage-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 88px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font: inherit;
+  padding: 0;
+  color: var(--custom-text-color-secondary);
+}
+.ip-stage-flow .stage-node .stage-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--custom-fill-color-dark);
+  border: 1px solid var(--custom-border-color);
+  font-size: 12px;
+}
+.ip-stage-flow .stage-node .stage-label {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ip-stage-flow .stage-arrow {
+  color: var(--custom-text-color-disabled);
+  flex-shrink: 0;
+}
+.ip-stage-flow .stage-node:hover .stage-label {
+  color: var(--custom-color-primary);
+}
+.ip-stage-flow .stage-node.is-active .stage-dot {
+  background: var(--ip-accent, var(--custom-color-primary));
+  border-color: var(--ip-accent, var(--custom-color-primary));
+  color: #fff;
+}
+.ip-stage-flow .stage-node.is-active .stage-label {
+  color: var(--custom-color-primary);
+  font-weight: 500;
+}
+
+/* 播放控制 */
+.ip-player-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: var(--custom-fill-color-light);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.ip-player-bar .play-buttons {
+  display: flex;
+  gap: 8px;
+}
+.ip-player-bar .player-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--custom-text-color-primary);
+  font-size: 13px;
+  min-width: 150px;
+}
+.ip-player-bar .el-slider {
+  flex: 1;
+  margin: 0 8px;
+}
+
+/* 知识卡片(综合分析随动信息) */
+.ip-know-card {
+  background: var(--custom-fill-color-light);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ip-know-card + .ip-know-card {
+  margin-top: 10px;
+}
+.ip-know-card > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--custom-border-color-lighter);
+  color: var(--custom-text-color-primary);
+  font-weight: 500;
+}
+.ip-know-card > header i {
+  font-size: 15px;
+  color: var(--ip-accent, var(--custom-color-primary));
+}
+.ip-know-card > header .know-tag {
+  margin-left: auto;
+}
+.ip-know-card .know-body {
+  padding: 10px 12px;
+}
+.ip-know-card .know-body .el-table {
+  width: 100%;
+}
+
+/* 地图容器 */
+.ip-page .ip-gis-wrap {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  background: var(--custom-fill-color-light);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ip-page .ip-gis-wrap .ip-gis-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 5;
+  font-size: 12px;
+  color: var(--custom-text-color-placeholder);
+  background: rgba(22, 22, 26, 0.72);
+  padding: 2px 8px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.ip-page .ip-gis-wrap .ip-gis-legend {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: rgba(22, 22, 26, 0.72);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.ip-page .ip-gis-wrap .ip-gis-legend .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--custom-text-color-secondary);
+  white-space: nowrap;
+}
+.ip-page .ip-gis-wrap .ip-gis-legend .legend-item .legend-swatch {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+.ip-page .ip-gis-wrap .ip-gis-legend .legend-item .legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* =====================================================================
+   结果区"填满可用高度"(任务列表型分析页共用:.ip-page.ip-fluid)
+   原实现让页签按内容高度撑开、整页随内容滚动,内容较少的页签就会在
+   "分析说明"下方留下 180~360px 空档(轨迹航线/时间规律/区域活动均有)。
+   这里改为:页签内容区占满剩余高度,页签内最后一个区块纵向拉伸吸收多余空间,
+   分析说明落到视口底部;内容本就超出视口的页签仍由内容区自身滚动,行为不变。
+   使用 ip-fluid 标记类按页启用,避免影响自有布局方案的页面(起降与进离场等)
+   ===================================================================== */
+.ip-page.ip-fluid .ip-result > .ip-result-tabs {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  /* 让页签参与纵向 flex,高度由容器决定(而非 min-height:100% 的循环依赖):
+     内容少时页签被拉满,内容多时页签自然变高并由内容区滚动 */
+  display: flex;
+  flex-direction: column;
+}
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane {
+  height: auto;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  /* 滚动交给 .el-tabs__content 统一处理,避免出现内外两层滚动条 */
+  overflow: visible;
+}
+/* 未激活页签由 Element Plus 置为 display:none,不要把它重新撑开 */
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane[style*='display: none'] {
+  flex: 0 0 auto;
+}
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane > * {
+  flex: 0 0 auto;
+}
+/* 最后一个区块吃掉剩余高度。选择器与上一条同级再加 :last-child,
+   否则会被"中间区块不伸缩"那条按优先级压掉,容器拉伸而内容仍堆在顶部。
+   用 flex-shrink:0(而非 min-height:0)保证只"长高"不"压扁":
+   内容本身就超出可用高度时,页签随内容变高并由内容区滚动,不会裁掉表格末行 */
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane > *:last-child {
+  flex: 1 0 auto;
+}
+/* 末尾是"可自行滚动的表格"时允许收缩到可用高度,由表格内部滚动消化差额,
+   避免表格内滚动 + 页签外滚动两层滚动条同时出现 */
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane.is-fit {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane > .is-shrinkable:last-child {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* 网格行等高拉伸:只拉伸容器的话,面板仍按内容高度堆在顶部 */
+.ip-page.ip-fluid .el-tab-pane > .ip-charts:last-child {
+  grid-auto-rows: minmax(200px, 1fr);
+}
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane > *:last-child > .ip-panel,
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane > .ip-panel:last-child {
+  min-height: 0;
+}
+/* 地图容器同样随行拉伸 */
+.ip-page.ip-fluid .el-tab-pane > .ip-gis-wrap:last-child,
+.ip-page.ip-fluid .el-tab-pane > .ip-charts:last-child > .ip-gis-wrap {
+  min-height: 200px;
+}
+/* 面板正文改为纵向 flex,内部图表/表格才能真正用上多出来的高度 */
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane > *:last-child > .ip-panel > .ip-panel-body,
+.ip-page.ip-fluid .ip-result > .ip-result-tabs > .el-tabs__content > .el-tab-pane > .ip-panel:last-child > .ip-panel-body {
+  display: flex;
+  flex-direction: column;
+}
+/* 图表与表格随面板拉伸;文字结论不拉伸——背景色块跟着拉满会变成一条大色带,
+   让底色只包住文字本身 */
+.ip-page.ip-fluid .el-tab-pane .ip-panel-body > .echart-box,
+.ip-page.ip-fluid .el-tab-pane .ip-panel-body > .el-table,
+.ip-page.ip-fluid .el-tab-pane .ip-panel-body > .ip-gis-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 分析概览页签:收窄纵向间距与面板内边距,给末尾区块让出整行高度 */
+.ip-page.ip-fluid .el-tab-pane.is-fit > .ip-stats-wrap {
+  margin-top: 8px;
+}
+.ip-page.ip-fluid .el-tab-pane.is-fit > .ip-overview-grid,
+.ip-page.ip-fluid .el-tab-pane.is-fit > .ip-overview-routes {
+  margin-top: 10px;
+}
+.ip-page.ip-fluid .el-tab-pane.is-fit > .ip-overview-routes > .ip-panel-body {
+  padding: 6px 10px 0;
+}
+
+/* 分析说明:结果区的收尾区块。左右外边距由 .ip-result 提供(原先此处再留 24px,
+   会让输入框比上方面板窄 48px),这里改为带边框的卡片,与面板视觉语言一致 */
+.ip-page .ip-note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 12px 14px 14px;
+  background: var(--custom-fill-color-light);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.ip-page .ip-note-editor .note-title {
+  position: relative;
+  padding-left: 10px;
+  font-weight: 500;
+  color: var(--custom-text-color-primary);
+}
+/* 标题竖条与面板标题同款,保持整页标题体例统一 */
+.ip-page .ip-note-editor .note-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--custom-color-primary);
+}
+/* 动作行(模板中为标题/输入框之后的最后一个 div)右对齐 */
+.ip-page .ip-note-editor > div:last-child {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 标签页样式(结果区) */
+.ip-page .ip-result-tabs.el-tabs > .el-tabs__header .el-tabs__item {
+  height: 40px;
+}
+.ip-page .mono {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-height: 700px) {
+  .ip-page {
+    overflow-y: auto;
+  }
+}
+
+/* 地图圈选 · 分析工作区 */
+.ip-page .ip-workbench {
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+.ip-page .ip-workbench-side {
+  width: 250px;
+  flex: none;
+  background: var(--custom-fill-color-light);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  overflow: auto;
+}
+.ip-page .ip-workbench-map {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  background: var(--custom-fill-color-light);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+}
+.ip-page .ip-workbench-type-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  color: var(--custom-text-color-regular);
+}
+.ip-page .ip-workbench-region-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  color: var(--custom-text-color-regular);
+}
+.ip-page .ip-workbench-region-row:hover {
+  background: var(--custom-fill-color-dark);
+}
+.ip-page .ip-workbench-toolbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: rgba(8, 21, 37, 0.85);
+  border-radius: 4px;
+}
+
+/* 结果下钻 · 全屏覆盖层 */
+.ip-page .ip-result-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--custom-bg-color-page);
+  display: flex;
+  flex-direction: column;
+}
+.ip-page .ip-result-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.ip-page .ip-result-panel {
+  width: 400px;
+  flex: none;
+  background: var(--custom-fill-color-light);
+  border-left: 1px solid var(--custom-border-color-light);
+  overflow-y: auto;
+  padding: 12px;
+}
+.ip-page .ip-result-chart {
+  height: 220px;
+  margin-bottom: 14px;
+}
+.ip-page .ip-result-section-title {
+  font-weight: 500;
+  color: var(--custom-text-color-primary);
+  margin: 12px 0 8px;
+  font-size: 14px;
+}
+
+/* =====================================================================
+   机场起降统计与进离场航线:整页排版优化
+   所有规则均限定在 .ip-page.ip-airport 内,确保不影响其他分析页
+   ===================================================================== */
+
+/* --- 1. 垂直节奏:统一 24px 内容边距 --- */
+.ip-page.ip-airport .ip-filters {
+  margin: 16px 24px 0;
+  gap: 12px 14px;
+}
+.ip-page.ip-airport .ip-stats-wrap {
+  margin: 20px 24px 0;
+}
+/* 消除 .ip-stats-wrap 与 .ip-stats 叠加的双份外边距:统计卡此前比筛选栏左右各窄 24px */
+.ip-page.ip-airport .ip-stats {
+  margin: 0;
+}
+.ip-page.ip-airport .ip-stats-wrap.collapsed {
+  margin: 10px 24px 0;
+}
+
+/* --- 2. 筛选栏:字段弹性铺满整行,消除按钮右侧 200+ px 空档 --- */
+.ip-page.ip-airport .ip-filters .filter-field {
+  flex: 1 1 170px;
+  width: auto;
+  min-width: 155px;
+  max-width: 230px;
+}
+.ip-page.ip-airport .ip-filters .filter-field.filter-time {
+  flex: 2.1 1 320px;
+  max-width: 400px;
+}
+.ip-page.ip-airport .ip-filters .filter-buttons {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* --- 3. 统计卡:等高、数字等宽对齐、说明文字贴底 --- */
+.ip-page.ip-airport .ip-stats .stat-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 104px;
+  padding: 13px 16px 14px;
+}
+.ip-page.ip-airport .ip-stats .stat-card strong {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+.ip-page.ip-airport .ip-stats .stat-card small {
+  margin-top: auto;
+}
+/* 收起/展开统计:贴齐内容右边界并补足点击热区 */
+.ip-page.ip-airport .ip-stats-wrap .stats-collapse {
+  top: -20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 3px;
+  line-height: 18px;
+}
+.ip-page.ip-airport .ip-stats-wrap .stats-collapse:hover {
+  background: var(--custom-fill-color-dark);
+}
+
+/* --- 4. 结果区:打通 flex 链,内容真正填满可用高度 ---
+   原结构里 <div v-loading> 是普通块级元素,.ip-result 的 flex:1 完全失效,
+   导致底部大片留白、且内容超出时被 .ip-page 的 overflow:hidden 直接裁掉(记录页表尾看不到) */
+.ip-page.ip-airport .ip-result-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* 已移除筛选栏下方的口径说明条,留出少量上间距,避免统计卡与"收起统计"按钮贴住筛选行 */
+  padding-top: 8px;
+}
+.ip-page.ip-airport .ip-result {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 12px 24px 16px;
+}
+.ip-page.ip-airport .ip-result > .el-tabs {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ip-page.ip-airport .ip-result > .el-tabs > .el-tabs__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+}
+.ip-page.ip-airport .ip-result .el-tabs__header {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+.ip-page.ip-airport .ip-result .el-tabs__item {
+  font-size: 13px;
+}
+/* 页签下的分隔线在深色主题里过暗,提一档对比度让层级更清楚 */
+.ip-page.ip-airport .ip-result .el-tabs__nav-wrap::after {
+  height: 1px;
+  background-color: var(--custom-border-color);
+}
+
+/* 记录 / 离场航线 / 进场航线:内容可随窗口高度自适应,直接占满结果区 */
+.ip-page.ip-airport .ip-result > .el-tabs > .el-tabs__content > .el-tab-pane.is-fill {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+}
+.ip-page.ip-airport .el-tab-pane.is-fill > .ip-charts {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-auto-rows: minmax(320px, 1fr);
+}
+.ip-page.ip-airport .el-tab-pane.is-fill > .ip-charts > .ip-panel,
+.ip-page.ip-airport .el-tab-pane.is-fill > .ip-charts > .ip-gis-wrap {
+  height: 100%;
+}
+/* 面板正文改为纵向 flex:表格在提示条存在时仍优先占满剩余高度 */
+.ip-page.ip-airport .el-tab-pane.is-fill .ip-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ip-page.ip-airport .el-tab-pane.is-fill .ip-panel-body > .el-table,
+.ip-page.ip-airport .el-tab-pane.is-fill .ip-panel-body > .ip-gis-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ip-page.ip-airport .el-tab-pane.is-fill .ip-panel-body > .el-alert {
+  flex: 0 0 auto;
+}
+
+/* 图表面板正文与表格面板统一内边距:否则图表面板比表格面板矮 20px,同一页签两行面板高度不齐 */
+.ip-page.ip-airport .ip-charts:not(.is-overview) .ip-panel-body.is-chart {
+  padding: 12px 12px 12px;
+}
+
+/* --- 5. 起降概览:结论窄 / 指标宽 的 1 : 1.12 分栏,键值改两列避免长文本折行 --- */.ip-page.ip-airport .ip-charts.is-overview {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+.ip-page.ip-airport .ip-charts.is-overview > .ip-panel {
+  min-height: 232px;
+}
+.ip-page.ip-airport .ip-kv.kv-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+.ip-page.ip-airport .ip-kv.kv-2 .kv-item {
+  align-items: baseline;
+}
+/* 长值按自然断点折行(原 word-break: break-all 会逐字符硬切,把编号/型号切碎) */
+.ip-page.ip-airport .ip-kv .kv-item .kv-value {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.ip-page.ip-airport .ip-conclusion {
+  line-height: 24px;
+}
+
+/* =====================================================================
+   通信组网情况(文档第 6 章):整页排版优化
+   所有规则均限定在 .ip-page.ip-commnet 内,确保不影响其他分析页
+   ===================================================================== */
+
+/* --- 1. 结果区:打通 flex 链,内容真正填满可用高度 ---
+   .ip-result-wrap 是 <div v-loading> 生成的普通块级元素,会打断 .ip-page 的 flex 链,
+   导致 .ip-result 的 flex:1 失效:结果区只有内容高,底部留 200+ px 空白。 */
+.ip-page.ip-commnet .ip-result-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* 已移除筛选栏下方的口径说明条,留出少量上间距,避免统计卡与"收起统计"按钮贴住筛选行 */
+  padding-top: 8px;
+}
+.ip-page.ip-commnet .ip-result {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 12px 24px 16px;
+}
+.ip-page.ip-commnet .ip-result > .el-tabs {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ip-page.ip-commnet .ip-result > .el-tabs > .el-tabs__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+}
+.ip-page.ip-commnet .ip-result .el-tabs__header {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+.ip-page.ip-commnet .ip-result .el-tabs__item {
+  font-size: 13px;
+}
+/* 页签下分隔线在深色主题里过暗,提一档对比度让层级更清楚 */
+.ip-page.ip-commnet .ip-result .el-tabs__nav-wrap::after {
+  height: 1px;
+  background-color: var(--custom-border-color);
+}
+
+/* --- 2. 填满型页签:概览 / 观测记录 / 成员构成 ---
+   页签内需要吃掉剩余高度的区块纵向拉伸;内容本就超出视口的页签由内容区滚动。
+   两个注意点(均为实测踩到):
+   1) 必须用显式的 .cn-fill-panel / .cn-fill-row 标记“应拉伸的区块”,不能依赖 :last-child
+      —— 页签内最后一个元素常是包裹层,拉伸包裹层并不会让其中的面板变高;
+   2) 下面这条“默认不伸缩”的选择器有 7 个类,特异性高于普通的 5 类写法,
+      因此拉伸规则必须用同等深度的选择器书写,否则会被静默压掉。 */
+.ip-page.ip-commnet .ip-result > .el-tabs > .el-tabs__content > .el-tab-pane.is-fill {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden auto;
+}
+.ip-page.ip-commnet .ip-result > .el-tabs > .el-tabs__content > .el-tab-pane.is-fill > * {
+  flex: 0 0 auto;
+}
+.ip-page.ip-commnet .ip-result > .el-tabs > .el-tabs__content > .el-tab-pane.is-fill > .cn-fill-panel,
+.ip-page.ip-commnet .ip-result > .el-tabs > .el-tabs__content > .el-tab-pane.is-fill > .cn-fill-row {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* 概览页首块是图表:给定高度,避免与下方表格争抢空间 */
+.ip-page.ip-commnet .ip-result > .el-tabs > .el-tabs__content > .el-tab-pane.is-fill > .cn-chart-block {
+  flex: 0 0 auto;
+  height: 200px;
+}
+/* 成员构成页的 GIS+说明行:不参与伸缩(由内容决定高度,至少 300px),
+   剩余高度留给下方成员构成表 */
+.ip-page.ip-commnet .ip-result > .el-tabs > .el-tabs__content > .el-tab-pane.is-fill > .cn-fixed-row {
+  flex: 0 0 auto;
+  min-height: 300px;
+}
+/* 选择条内的内联指标:标签浅色、数值高亮,与键值对同一视觉口径 */
+.ip-page.ip-commnet .cn-net-bar .cn-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--custom-text-color-strong);
+  white-space: nowrap;
+}
+.ip-page.ip-commnet .cn-net-bar .cn-metric em {
+  font-style: normal;
+  color: var(--custom-text-color-secondary);
+}
+.ip-page.ip-commnet .cn-net-bar .cn-metric em::after {
+  content: '：';
+}
+/* “成员构成变化说明”是纯文字面板:内部滚动,不挤压同行的 GIS */
+.ip-page.ip-commnet .cn-fixed-row > .ip-panel > .ip-panel-body {
+  overflow: hidden auto;
+}
+/* 双列分栏里 GIS 撑满行高 */
+.ip-page.ip-commnet .cn-fixed-row > .ip-gis-wrap {
+  height: 100%;
+}
+/* 目标组网历史页的三张汇总卡同样给定高度 */
+.ip-page.ip-commnet .el-tab-pane.is-fill > .ip-charts.cn-fixed-row {
+  flex: 0 0 auto;
+  grid-auto-rows: 300px;
+}
+/* “成员构成变化 / 网间成员重合”只有一个分栏行:该行吃满结果区剩余高度,
+   避免页签底部留出 200+ px 空白 */
+.ip-page.ip-commnet .ip-result > .el-tabs > .el-tabs__content > .el-tab-pane.is-fill > .cn-fill-row {
+  min-height: 300px;
+}
+.ip-page.ip-commnet .el-tab-pane.is-fill > .cn-fill-row > .ip-panel {
+  height: 100%;
+}
+.ip-page.ip-commnet .el-tab-pane.is-fill > .cn-fill-row > .ip-panel > .ip-panel-body {
+  display: flex;
+  flex-direction: column;
+}
+.ip-page.ip-commnet .el-tab-pane.is-fill > .cn-fill-row > .ip-panel > .ip-panel-body > .echart-box,
+.ip-page.ip-commnet .el-tab-pane.is-fill > .cn-fill-row > .ip-panel > .ip-panel-body > .el-table {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* 面版正文改为纵向 flex,内部图表/表格/地图才能真正用上多出来的高度 */
+.ip-page.ip-commnet .el-tab-pane.is-fill .ip-panel-body {
+  display: flex;
+  flex-direction: column;
+}
+.ip-page.ip-commnet .el-tab-pane.is-fill .ip-panel-body > .echart-box,
+.ip-page.ip-commnet .el-tab-pane.is-fill .ip-panel-body > .el-table,
+.ip-page.ip-commnet .el-tab-pane.is-fill .ip-panel-body > .ip-gis-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* 图表面板与表格面板统一内边距:否则同一行两个面板高度不齐 */
+.ip-page.ip-commnet .ip-panel-body.is-chart {
+  padding: 12px 12px 0;
+}
+
+/* --- 3. “观测记录 / 成员构成”双列分栏:左主区 + 右侧信息列 --- */
+.ip-page.ip-commnet .ip-charts.cn-split {
+  grid-template-columns: minmax(0, 1.75fr) minmax(360px, 1fr);
+  /* 行高撑满分栏容器:grid 子项默认按内容高排列,不拉伸则右侧信息列会塌陷 */
+  grid-auto-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+.ip-page.ip-commnet .ip-charts.cn-split > .ip-panel,
+.ip-page.ip-commnet .ip-charts.cn-split > .ip-gis-wrap,
+.ip-page.ip-commnet .ip-charts.cn-split > .cn-record-side {
+  height: 100%;
+  min-height: 0;
+}
+@media (max-width: 1500px) {
+  .ip-page.ip-commnet .ip-charts.cn-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* 右侧信息列内部纵向排列:详情卡 + GIS 各自占一份高度 */
+.ip-page.ip-commnet .cn-record-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+.ip-page.ip-commnet .cn-record-side > .ip-panel,
+.ip-page.ip-commnet .cn-record-side > .ip-gis-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ip-page.ip-commnet .cn-record-side > .ip-gis-wrap {
+  flex: 1.3 1 auto;
+}
+
+/* --- 4. 通信网/通信目标选择条:与面板同一视觉语言 --- */
+.ip-page.ip-commnet .cn-net-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: var(--custom-fill-color-light);
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+}
+.ip-page.ip-commnet .cn-net-bar .cn-bar-label {
+  font-size: 13px;
+  color: var(--custom-text-color-secondary);
+}
+.ip-page.ip-commnet .cn-net-bar .cn-bar-spacer {
+  flex: 1;
+}
+.ip-page.ip-commnet .cn-net-bar .cn-bar-note {
+  font-size: 12px;
+  color: var(--custom-text-color-placeholder);
+}
+
+/* --- 5. 工具栏“查询式界面”标签 ---
+   global.css 的 .el-tag .el-tag__content 统一 max-width:120px,会让本页标签被截成
+   “查询式界面 · 无…”。这里只放开本页工具栏标签的宽度限制 */
+.ip-page.ip-commnet .ip-toolbar-actions .el-tag .el-tag__content {
+  max-width: none;
+}
+
+/* --- 7. 通信网档案弹窗 ---
+   档案含 5 个面板,实测高度 1242px > 窗口 1080px,内容溢出到视口之外。
+   这里把弹窗本体限制在视口内,由 body 内部滚动承载超出部分。 */
+.cn-archive-dialog {
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+.cn-archive-dialog .el-dialog__header,
+.cn-archive-dialog .el-dialog__footer {
+  flex-shrink: 0;
+}
+.cn-archive-dialog .el-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  padding-top: 6px;
+}
+/* 弹窗内的面板不参与页面级的“填满高度”规则,按固定高度展示 */
+.cn-archive-dialog .ip-panel-body {
+  max-height: 320px;
+  overflow: hidden auto;
+}
+
+/* --- 6. 观测记录页签:成员标签墙与内联空态 --- */
+.ip-page.ip-commnet .cn-tag-list {
+  margin-top: 12px;
+}
+.ip-page.ip-commnet .cn-tag-list .cn-tag-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--custom-text-color-secondary);
+}
+.ip-page.ip-commnet .cn-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  max-height: 132px;
+  overflow: hidden auto;
+}
+/* GIS 口径提示:默认样式贴左下角,会压住高德地图自带的 logo;
+   改放左上角(右上角的图例在本页无内容,不会冲突) */
+.ip-page.ip-commnet .ip-gis-wrap .ip-gis-tag {
+  left: 10px;
+  top: 10px;
+  bottom: auto;
+  max-width: calc(100% - 20px);
+  white-space: normal;
+  line-height: 16px;
+}
+.ip-page.ip-commnet .cn-legend-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--custom-text-color-placeholder);
+  flex-shrink: 0;
+}
+.ip-page.ip-commnet .cn-empty-inline {
+  padding: 20px 4px;
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--custom-text-color-placeholder);
+}
+.ip-page.ip-commnet .cn-foot-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--custom-text-color-placeholder);
+  flex-shrink: 0;
+}
+/* 非填满型页签:表格/图表不参与拉伸,由内容区统一滚动 */
+.ip-page.ip-commnet .el-tab-pane:not(.is-fill) .ip-panel-body {
+  display: flex;
+  flex-direction: column;
+}
+.ip-page.ip-commnet .el-tab-pane:not(.is-fill) .ip-panel-body > .el-table,
+.ip-page.ip-commnet .el-tab-pane:not(.is-fill) .ip-panel-body > .echart-box {
+  flex: 0 0 auto;
+}
+
+/* =====================================================================
+   GIS 元素框 · 全屏(各 GIS 框右下角的全屏按钮触发,见 components/AMapGis.vue)
+   组件把类加到外层 GIS 框上(.ip-gis-wrap / 工作区地图 / 结果地图容器),
+   图例、角标、圈选工具条等框内浮层随框一起全屏。
+   层级取 1500:盖过侧边栏(20)与结果覆盖层(100),低于 Element Plus 弹层
+   (2000+),全屏状态下弹窗、下拉、消息提示仍能正常浮在上面。
+   ===================================================================== */
+.ip-page .ip-gis-wrap.is-gis-fullscreen,
+.ip-page .ip-workbench-map.is-gis-fullscreen,
+.ip-page .ip-result-map.is-gis-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--custom-bg-color);
+}
+
+/* =====================================================================
+   交流口径扩充:目标体系树 / 机场设施 / 港口 / 飞机档案
+   (2026-10-14 交流记录:情报综合与分析系统)
+   ===================================================================== */
+
+/* 目标体系:类型 → 任务区 两级树(点击切换右侧任务目标) */
+.sys-tree {
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.sys-tree-group {
+  margin-bottom: 12px;
+}
+.sys-tree-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--custom-color-primary);
+  background: rgba(38, 96, 168, 0.14);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.sys-tree-kind:hover {
+  background: rgba(38, 96, 168, 0.26);
+}
+.sys-tree-count {
+  font-size: 12px;
+  color: #8a9bb0;
+}
+.sys-tree-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 6px 8px 6px 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #c7d3e2;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.sys-tree-area:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.sys-tree-area.is-active {
+  border-color: rgba(95, 171, 255, 0.4);
+  background: rgba(30, 91, 164, 0.26);
+  color: #ebf4fe;
+}
+.sys-tree-area i {
+  font-size: 14px;
+  color: #17c7bb;
+}
+.sys-tree-area .text-ellipsis {
+  flex: 1;
+  min-width: 0;
+}
+.sys-tree-meta {
+  flex: none;
+  font-size: 12px;
+  color: #8a9bb0;
+}
+
+/* 航线口径说明:入 / 任务 / 出 三段数字 */
+.sys-route-split {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* 右列竖排面板(港口页:船型构成 + 月度到港 + 结论) */
+.ip-stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+.ip-stack > * {
+  min-height: 0;
+}
+
+/* ---------------------------------------------------------------------
+   目标体系 / 飞机档案:单行多栏工作区
+
+   背景:项目的 is-fill 拉伸规则只作用于 .el-tab-pane 的**最后一个** .ip-charts
+   (见上方 .ip-page.ip-fluid .el-tab-pane > .ip-charts:last-child)。因此这两个页签
+   必须是"一排多栏"的单行结构;若叠加第二排,上排会被压缩到内容高度并与下排重叠
+   (实测 1600×1000 下排表格被裁掉)。
+   --------------------------------------------------------------------- */
+.ip-page .ip-charts.sys-charts {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) minmax(0, 1.3fr);
+}
+.ip-page .ip-charts.ac-charts {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.5fr) minmax(0, 0.95fr) minmax(0, 0.8fr);
+}
+
+/* 面板正文纵向 flex:内部表格才能吃到剩余高度 */
+.ip-page .ip-charts.sys-charts > .ip-panel > .ip-panel-body,
+.ip-page .ip-charts.ac-charts > .ip-panel > .ip-panel-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.ip-page .ip-charts.sys-charts .sys-tree,
+.ip-page .ip-charts.ac-charts .ac-info,
+.ip-page .ip-charts.sys-charts .sys-detail {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.ip-page .ip-charts.sys-charts .sys-tree {
+  flex: 1;
+  overflow-y: auto;
+}
+.ip-page .ip-charts.ac-charts .ac-info {
+  flex: 1;
+  overflow-y: auto;
+}
+/* 下钻区:指标条固定、表格吃剩余高度 */
+.ip-page .ip-charts.sys-charts .sys-detail > .ip-kv {
+  flex: none;
+}
+.ip-page .ip-charts.sys-charts .sys-detail-table {
+  flex: 1;
+  min-height: 0;
+}
+/* 类型分布面板底部的口径说明与边界提示不参与拉伸 */
+.ip-page .ip-charts.sys-charts .sys-legend {
+  flex: none;
+  margin-top: 0;
+}
+.ip-page .ip-charts.sys-charts .ip-conclusion.sys-legend {
+  color: #8a9bb0;
+}
+
+/* 飞机档案:同型目标栏较窄,历史起降次数列不能被挤出面板 */
+.ip-page .ip-charts.ac-charts > .ip-panel:last-child {
+  min-width: 0;
+}
+.ip-page .ip-charts.ac-charts > .ip-panel:last-child .el-table {
+  min-width: 0;
+}
+
+/* 标签被全局 .el-tag__content{max-width:120px} 截断(如"有稳定 ADS-B 身份"),
+   本页的作用域内放开,不影响其它页面 */
+.ip-page .ip-charts.ac-charts .ip-source-tags .el-tag .el-tag__content {
+  max-width: none;
+}
+
+/* ---------------------------------------------------------------------
+   港口驻泊:单行四栏(船舶明细 / 港口清单 / 船型构成 / 月度到港)+ 结论列
+
+   ⚠ 图表**不能**放进 overflow:auto 的滚动容器:
+   隐藏页签里初始化的 ECharts 画布首帧高度为 0,而 EChart.vue 只靠 ResizeObserver
+   在"盒子尺寸变化"时 resize;滚动容器内盒子尺寸恒定,切到该页签时不会触发 resize,
+   画布会一直停在 0 高(实测本页两图 579×0,同页其它页签的图正常 685×407)。
+   因此图表直接放进 grid 单元,由 grid 行高驱动尺寸,并把 EChart 高度设为 100%。
+   --------------------------------------------------------------------- */
+.ip-page .ip-charts.port-charts {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+  /* 保证整行有一个可用高度下限:低于此值图表会被压扁 */
+  min-height: 360px;
+}
+/* 港口页签:把 6 张统计卡压成一行文本条,竖向省下约 90px 给图表
+   (原 StatCards 高 131px,导致两张图只剩 107px,饼图标签互相压住) */
+.ip-page.ip-airport .port-kpi {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 22px;
+  padding: 6px 12px;
+  border: 1px solid var(--custom-border-color-light);
+  border-radius: 4px;
+  background: var(--custom-fill-color-light);
+}
+.ip-page.ip-airport .port-kpi-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.ip-page.ip-airport .port-kpi-item .kv-label {
+  font-size: 12px;
+  color: var(--custom-text-color-secondary);
+}
+.ip-page.ip-airport .port-kpi-item strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 机场页用的是 .ip-page.ip-airport(不是 .ip-fluid),因此既有的
+   ".ip-fluid .el-tab-pane > .ip-charts:last-child{grid-auto-rows:...}" 拉伸规则不会生效。
+   这里直接对"作为页签最后一个子元素的 .port-charts"补拉伸规则。 */
+.ip-page.ip-airport .el-tab-pane > .ip-charts.port-charts:last-child {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+/* 面板正文纵向 flex,内部图表/表格才能吃到剩余高度 */
+.ip-page.ip-airport .el-tab-pane > .ip-charts.port-charts:last-child > .ip-panel > .ip-panel-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+/* 侧列:两图 + 结论纵向排列,自身不滚动 */
+.ip-page .ip-charts.port-charts .port-side {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+/* 两张图:平分可用高度,并保证一个可用下限(否则会被结论面板挤成 2px,画布退化为 100px 高) */
+.ip-page .ip-charts.port-charts .port-side > .ip-panel:nth-child(1),
+.ip-page .ip-charts.port-charts .port-side > .ip-panel:nth-child(2) {
+  flex: 1 1 0;
+  min-height: 150px;
+}
+/* 结论面板:按内容高度,绝不参与拉伸(它是撑高元凶) */
+.ip-page .ip-charts.port-charts .port-side > .ip-panel:nth-child(3) {
+  flex: 0 0 auto;
+  max-height: 42%;
+  overflow-y: auto;
+}
+/* 面板正文纵向 flex,内部图表/表格才能吃到剩余高度 */
+.ip-page .ip-charts.port-charts > .ip-panel > .ip-panel-body,
+.ip-page .ip-charts.port-charts .port-side > .ip-panel > .ip-panel-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.ip-page .ip-charts.port-charts .ip-panel-body > .echart-box {
+  flex: 1;
+  min-height: 0;
+}
