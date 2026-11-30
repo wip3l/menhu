@@ -1,0 +1,213 @@
+export interface OsintRadarPayload {
+  model: string
+  osintId: string
+  band: string
+  rfRangeMHz: [number, number]
+  priUs: [number, number]
+  role: string
+}
+
+export interface OsintCommPayload {
+  model: string
+  osintId: string
+  band: string
+  standard: string
+}
+
+export interface OsintEquipmentProfile {
+  code: string
+  model: string
+  fullName: string
+  osintId: string
+  role: string
+  category: string
+  country: string
+  operator: string
+  homeBase: string
+  homeBaseId: string
+  unit: string
+  unitId: string
+  threatCapabilityScore: number
+  combatRadiusKm: number
+  maxRangeKm: number
+  maxSpeedKmh: number
+  cruiseSpeedKmh: number
+  ceilingM: number
+  radars: OsintRadarPayload[]
+  comms: OsintCommPayload[]
+  weapons: string[]
+  speedEnvelope: [number, number]
+  altEnvelope: [number, number]
+  summary: string
+}
+
+export interface ModelCandidate {
+  model: string
+  code: string
+  role: string
+  probability: number
+  osintId: string
+  matchedFeatures: string[]
+}
+
+export interface ModelInferenceResult {
+  method: 'adsb' | 'osint_inference'
+  methodLabel: string
+  topModel: string
+  topProbability: number
+  osintId: string
+  evidence: string[]
+  candidates: ModelCandidate[]
+}
+
+export interface FusionMemberSource {
+  id: string
+  type: 'radarTrack' | 'radarEmitter' | 'communication' | 'adsb'
+  label: string
+  detail: string
+}
+
+export interface SharedFusionTarget {
+  id: string
+  name: string
+  category: string
+  country: string
+  region: string
+  lng: number
+  lat: number
+  altitude: number
+  speed: number
+  heading: number
+  businessTime: string
+  hasAdsb: boolean
+  adsbModel: string
+  adsbIcao?: string
+  callsign?: string
+  radarModel: string
+  radarBand: string
+  radarRfMHz: number | null
+  radarMode: string
+  commModel: string
+  commBand: string
+  fusionState: 'confirmed' | 'unconfirmed' | 'invalid'
+  status: string
+  newlyFused?: boolean
+  adsbDropped?: boolean
+  statusTags?: string[]
+  anomalyTags: string[]
+  memberSources: FusionMemberSource[]
+  route: [number, number][]
+  confirmedModel?: string
+  model: string
+  probability: number
+  confidence: number
+  inference: ModelInferenceResult
+  osintId: string
+  osintProfile: OsintEquipmentProfile | null
+}
+
+export interface SharedIntelBaseline {
+  id: string
+  title: string
+  model: string
+  sourceModule: string
+  publishedAt: string
+  sampleCount: number
+  confidence: string
+  typicalHours: string
+  typicalBase: string
+  typicalRoute: string
+  typicalArea: string
+  normalMinDistanceToFriendlyKm: number
+  typicalRadarMode: string
+  typicalAdsb: string
+  typicalComm: string
+  summary: string
+}
+
+export interface FriendlyDefenseAsset {
+  id: string
+  name: string
+  type: string
+  lng: number
+  lat: number
+  priority: '高' | '中' | '低'
+  weight: number
+  enabled: boolean
+  note: string
+}
+
+export interface FriendlyDefenseConfig {
+  rings: {
+    warningKm: number
+    alertKm: number
+    criticalKm: number
+  }
+  weights: {
+    proximity: number
+    electromagnetic: number
+    baselineDeviation: number
+    platformCapability: number
+  }
+  showRingsOnMap: boolean
+  assets: FriendlyDefenseAsset[]
+}
+
+export interface TargetThreatAssessment {
+  targetId: string
+  threatScore: number
+  threatLevel: '高' | '中' | '低'
+  nearestAsset: FriendlyDefenseAsset
+  minDistanceKm: number
+  bearingToAsset: number
+  isApproaching: boolean
+  closingSpeedKmh: number
+  etaMinutes: number | null
+  ringZone: string
+  factors: Array<{ key: string; label: string; score: number; weight: number; note: string }>
+  baseline: SharedIntelBaseline | null
+  baselineComparisons: Array<{
+    dimension: string
+    baselineValue: string
+    currentValue: string
+    deviated: boolean
+    severity: 'high' | 'medium' | 'normal'
+  }>
+  primaryIntent: string
+  primaryIntentProb: number
+  intents: Array<{ label: string; probability: number }>
+  intentReasons: string[]
+}
+
+export declare const STORAGE_KEYS: {
+  FUSION_TARGETS: string
+  FUSION_EVENTS: string
+  INTEL_BASELINES: string
+  FRIENDLY_DEFENSE: string
+}
+export declare const OSINT_EQUIPMENT_PROFILES: OsintEquipmentProfile[]
+export declare const DEFAULT_SHARED_FUSION_TARGETS: SharedFusionTarget[]
+export declare const DYNAMIC_FUSION_SCENARIOS: SharedFusionTarget[]
+export declare const DEFAULT_INTEL_BASELINES: SharedIntelBaseline[]
+export declare const DEFAULT_FRIENDLY_DEFENSE: FriendlyDefenseConfig
+
+export declare function buildOsintUrl(tab?: string, id?: string): string
+export declare function buildSubsystemUrl(subsystem: string, hash?: string): string
+export declare function findOsintProfile(modelOrCode?: string): OsintEquipmentProfile | null
+export declare function inferModelsFromPayloads(input?: Record<string, unknown>): ModelInferenceResult
+export declare function enrichFusionTarget(rawTarget: Partial<SharedFusionTarget>): SharedFusionTarget
+export declare function getSharedFusionTargets(): SharedFusionTarget[]
+export declare function saveSharedFusionTargets(targets: SharedFusionTarget[]): void
+export declare function resetSharedFusionTargets(): SharedFusionTarget[]
+export declare function getSharedIntelBaselines(): SharedIntelBaseline[]
+export declare function publishIntelBaseline(baseline: Partial<SharedIntelBaseline>): SharedIntelBaseline
+export declare function removeIntelBaseline(id: string): SharedIntelBaseline[]
+export declare function getSharedFriendlyDefense(): FriendlyDefenseConfig
+export declare function saveSharedFriendlyDefense(config: FriendlyDefenseConfig): void
+export declare function haversineKm(lon1: number, lat1: number, lon2: number, lat2: number): number
+export declare function bearingDeg(lon1: number, lat1: number, lon2: number, lat2: number): number
+export declare function evaluateTargetThreatAndIntent(
+  target: Partial<SharedFusionTarget>,
+  defenseConfig?: FriendlyDefenseConfig,
+  baselines?: SharedIntelBaseline[]
+): TargetThreatAssessment
