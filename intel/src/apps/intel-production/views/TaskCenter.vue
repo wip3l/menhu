@@ -126,7 +126,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="区域 / 空间范围" min-width="124">
+            <el-table-column label="区域 / 空间范围" min-width="148">
               <template #default="{ row }">
                 <div class="tc-region-cell">
                   <span class="tc-region-name" :title="formatRegionInfo(row).text">{{ formatRegionInfo(row).text }}</span>
@@ -135,24 +135,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="专项参数" min-width="138">
-              <template #default="{ row }">
-                <div class="ip-param-tags">
-                  <span
-                    v-for="(chip, idx) in formatExtraParams(row)"
-                    :key="idx"
-                    class="ip-param-chip"
-                    :class="chip.tone ? `is-${chip.tone}` : ''"
-                    :title="`${chip.label}：${chip.value}`"
-                  >
-                    <em>{{ chip.label }}:</em>{{ chip.value }}
-                  </span>
-                  <span v-if="!formatExtraParams(row).length" class="tc-muted">—</span>
-                </div>
-              </template>
-            </el-table-column>
-
-            <el-table-column label="状态 / 最近分析" width="120">
+            <el-table-column label="状态 / 最近分析" width="132">
               <template #default="{ row }">
                 <div class="tc-status-cell">
                   <el-tag :type="STATUS_TAG_MAP[row.status] || 'info'" size="small" effect="plain">
@@ -163,7 +146,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="操作" width="166" fixed="right">
+            <el-table-column label="操作" width="180" fixed="right">
               <template #default="{ row }">
                 <div class="tc-ops">
                   <el-button link type="primary" @click="openResult(row)">

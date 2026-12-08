@@ -75,6 +75,8 @@ const props = defineProps({
   showAreaLabels: { type: Boolean, default: false },
   // 轨迹热力梯度点: [[lon, lat, weight(0~1)]...]
   heatmapPoints: { type: Array, default: () => [] },
+  // 多通道热力图层（可选，非空时覆盖单通道 heatmapPoints）: [{ points: [[lon,lat,weight]...], palette: 'default'|'warm'|'cool' }]
+  heatmapLayers: { type: Array, default: () => [] },
   // 是否显示热力图层
   heatmapVisible: { type: Boolean, default: false },
   // 显式视口:{ lonMin, lonMax, latMin, latMax };null 时自动 fit 数据包络
@@ -96,11 +98,12 @@ let linkOverlays = []
 let movingMarker = null
 let draftOverlays = []
 let previewLine = null
-// 轨迹热力梯度图层（Canvas 核密度渲染，置于底图之上、区域与手绘层之下）
+// 轨迹热力梯度图层（Canvas 核密度渲染，支持单通道与暖/冷双通道叠加，置于底图之上、区域与手绘层之下）
 let heatmapLayer = null
 let heatmapCanvas = null
 let heatWorkCanvas = null
-let heatPalette = null
+let heatLayerCanvas = null
+const heatPalettes = new Map()
 const brushCache = new Map()
 // 自由手绘状态
 let isSketching = false
@@ -165,26 +168,46 @@ const applyViewport = () => {
   )
 }
 
-// ================= 轨迹热力梯度层(Canvas 核密度渲染,不阻挡手绘与点击) =================
-const ensureHeatPalette = () => {
-  if (heatPalette) return heatPalette
+// ================= 轨迹热力梯度层(Canvas 核密度渲染,支持单通道与雷达开关机暖/冷双色带叠加) =================
+const ensureHeatPalette = (name = 'default') => {
+  const key = name === 'warm' || name === 'cool' ? name : 'default'
+  if (heatPalettes.has(key)) return heatPalettes.get(key)
   const c = document.createElement('canvas')
   c.width = 256
   c.height = 1
   const ctx = c.getContext('2d')
   const grad = ctx.createLinearGradient(0, 0, 256, 0)
-  // 战术热力色带：深蓝 -> 青 -> 翠绿 -> 金黄 -> 橙 -> 猩红核心
-  grad.addColorStop(0.0, 'rgba(30, 108, 255, 0)')
-  grad.addColorStop(0.18, 'rgba(37, 130, 255, 0.55)')
-  grad.addColorStop(0.38, 'rgba(23, 199, 187, 0.72)')
-  grad.addColorStop(0.58, 'rgba(75, 226, 125, 0.82)')
-  grad.addColorStop(0.76, 'rgba(245, 208, 39, 0.9)')
-  grad.addColorStop(0.9, 'rgba(255, 120, 40, 0.94)')
-  grad.addColorStop(1.0, 'rgba(255, 42, 75, 0.98)')
+  if (key === 'warm') {
+    // 雷达开机暖色带：浅金 -> 琥珀橙 -> 亮红 -> 炽热核心
+    grad.addColorStop(0.0, 'rgba(255, 196, 61, 0)')
+    grad.addColorStop(0.2, 'rgba(255, 196, 61, 0.56)')
+    grad.addColorStop(0.48, 'rgba(255, 128, 36, 0.82)')
+    grad.addColorStop(0.76, 'rgba(255, 52, 72, 0.94)')
+    grad.addColorStop(0.92, 'rgba(255, 32, 68, 0.98)')
+    grad.addColorStop(1.0, 'rgba(255, 178, 146, 1)')
+  } else if (key === 'cool') {
+    // 雷达关机冷色带：深海蓝 -> 蔚蓝 -> 亮青 -> 冰蓝核心
+    grad.addColorStop(0.0, 'rgba(30, 108, 255, 0)')
+    grad.addColorStop(0.2, 'rgba(36, 118, 255, 0.54)')
+    grad.addColorStop(0.48, 'rgba(32, 180, 245, 0.8)')
+    grad.addColorStop(0.76, 'rgba(26, 224, 218, 0.92)')
+    grad.addColorStop(0.92, 'rgba(104, 242, 255, 0.98)')
+    grad.addColorStop(1.0, 'rgba(196, 252, 255, 1)')
+  } else {
+    // 战术热力色带：深蓝 -> 青 -> 翠绿 -> 金黄 -> 橙 -> 猩红核心
+    grad.addColorStop(0.0, 'rgba(30, 108, 255, 0)')
+    grad.addColorStop(0.18, 'rgba(37, 130, 255, 0.55)')
+    grad.addColorStop(0.38, 'rgba(23, 199, 187, 0.72)')
+    grad.addColorStop(0.58, 'rgba(75, 226, 125, 0.82)')
+    grad.addColorStop(0.76, 'rgba(245, 208, 39, 0.9)')
+    grad.addColorStop(0.9, 'rgba(255, 120, 40, 0.94)')
+    grad.addColorStop(1.0, 'rgba(255, 42, 75, 0.98)')
+  }
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, 256, 1)
-  heatPalette = ctx.getImageData(0, 0, 256, 1).data
-  return heatPalette
+  const lut = ctx.getImageData(0, 0, 256, 1).data
+  heatPalettes.set(key, lut)
+  return lut
 }
 
 const getHeatBrush = (radius) => {
@@ -206,6 +229,46 @@ const getHeatBrush = (radius) => {
   return c
 }
 
+const rasterizeHeatChannel = (pts, paletteName, w, h, radius, brush) => {
+  if (!heatWorkCanvas) heatWorkCanvas = document.createElement('canvas')
+  if (heatWorkCanvas.width !== w || heatWorkCanvas.height !== h) {
+    heatWorkCanvas.width = w
+    heatWorkCanvas.height = h
+  }
+  const wctx = heatWorkCanvas.getContext('2d', { willReadFrequently: true })
+  wctx.clearRect(0, 0, w, h)
+
+  // 根据样本规模自适应单点透明度，保证少量单区样本与全战区海量样本均具清晰梯度
+  const densityGain = pts.length < 40 ? 0.48 : pts.length < 140 ? 0.32 : pts.length < 420 ? 0.22 : 0.14
+  for (let i = 0; i < pts.length; i++) {
+    const [lon, lat, weight = 0.7] = pts[i]
+    const px = map.lngLatToContainer([lon, lat])
+    if (!px) continue
+    const x = px.x
+    const y = px.y
+    if (x < -radius || x > w + radius || y < -radius || y > h + radius) continue
+    wctx.globalAlpha = Math.max(0.06, Math.min(0.68, weight * densityGain))
+    wctx.drawImage(brush, x - radius, y - radius)
+  }
+
+  const img = wctx.getImageData(0, 0, w, h)
+  const data = img.data
+  const pal = ensureHeatPalette(paletteName)
+  for (let i = 3; i < data.length; i += 4) {
+    const a = data[i]
+    if (a < 8) {
+      data[i] = 0
+      continue
+    }
+    const idx = a * 4
+    data[i - 3] = pal[idx]
+    data[i - 2] = pal[idx + 1]
+    data[i - 1] = pal[idx + 2]
+    data[i] = Math.min(225, Math.round(pal[idx + 3] * Math.min(1, a / 165 + 0.2)))
+  }
+  return img
+}
+
 const renderHeatmap = () => {
   if (!map || !heatmapCanvas) return
   const el = container.value
@@ -221,51 +284,40 @@ const renderHeatmap = () => {
   const ctx = heatmapCanvas.getContext('2d')
   ctx.clearRect(0, 0, w, h)
 
-  const pts = props.heatmapPoints || []
-  if (!props.heatmapVisible || !pts.length) return
+  if (!props.heatmapVisible) return
 
-  if (!heatWorkCanvas) heatWorkCanvas = document.createElement('canvas')
-  if (heatWorkCanvas.width !== w || heatWorkCanvas.height !== h) {
-    heatWorkCanvas.width = w
-    heatWorkCanvas.height = h
-  }
-  const wctx = heatWorkCanvas.getContext('2d', { willReadFrequently: true })
-  wctx.clearRect(0, 0, w, h)
+  const rawLayers = Array.isArray(props.heatmapLayers) && props.heatmapLayers.length
+    ? props.heatmapLayers.filter((l) => Array.isArray(l?.points) && l.points.length)
+    : (props.heatmapPoints?.length ? [{ points: props.heatmapPoints, palette: 'default' }] : [])
+
+  if (!rawLayers.length) return
 
   const zoom = map.getZoom ? map.getZoom() : 6
   const radius = Math.round(Math.max(18, Math.min(54, 28 * Math.pow(1.22, zoom - 6))))
   const brush = getHeatBrush(radius)
 
-  // 根据总点数自适应单点透明度，保证样本少/多时都能呈现清晰红黄青蓝梯度
-  const densityGain = pts.length < 120 ? 0.34 : pts.length < 400 ? 0.22 : 0.14
-  for (let i = 0; i < pts.length; i++) {
-    const [lon, lat, weight = 0.7] = pts[i]
-    const px = map.lngLatToContainer([lon, lat])
-    if (!px) continue
-    const x = px.x
-    const y = px.y
-    if (x < -radius || x > w + radius || y < -radius || y > h + radius) continue
-    wctx.globalAlpha = Math.max(0.06, Math.min(0.65, weight * densityGain))
-    wctx.drawImage(brush, x - radius, y - radius)
+  if (rawLayers.length === 1) {
+    const img = rasterizeHeatChannel(rawLayers[0].points, rawLayers[0].palette, w, h, radius, brush)
+    ctx.putImageData(img, 0, 0)
+    return
   }
 
-  const img = wctx.getImageData(0, 0, w, h)
-  const data = img.data
-  const pal = ensureHeatPalette()
-  for (let i = 3; i < data.length; i += 4) {
-    const a = data[i]
-    if (a < 8) {
-      data[i] = 0
-      continue
-    }
-    const idx = a * 4
-    data[i - 3] = pal[idx]
-    data[i - 2] = pal[idx + 1]
-    data[i - 1] = pal[idx + 2]
-    // 平滑透明曲线：低密度自然透出卫星底图，高密度核心饱满醒目
-    data[i] = Math.min(220, Math.round(pal[idx + 3] * Math.min(1, a / 170 + 0.18)))
+  // 多通道叠加（如开机暖色 + 关机冷色）：使用 screen 混合，重合并存且各自色带鲜明不发灰
+  if (!heatLayerCanvas) heatLayerCanvas = document.createElement('canvas')
+  if (heatLayerCanvas.width !== w || heatLayerCanvas.height !== h) {
+    heatLayerCanvas.width = w
+    heatLayerCanvas.height = h
   }
-  ctx.putImageData(img, 0, 0)
+  const lctx = heatLayerCanvas.getContext('2d')
+  ctx.save()
+  for (let i = 0; i < rawLayers.length; i++) {
+    const img = rasterizeHeatChannel(rawLayers[i].points, rawLayers[i].palette, w, h, radius, brush)
+    lctx.clearRect(0, 0, w, h)
+    lctx.putImageData(img, 0, 0)
+    ctx.globalCompositeOperation = i === 0 ? 'source-over' : 'screen'
+    ctx.drawImage(heatLayerCanvas, 0, 0)
+  }
+  ctx.restore()
 }
 
 const initHeatmapLayer = () => {
@@ -395,6 +447,7 @@ const renderLinks = () => {
       strokeOpacity: 0.75,
       strokeStyle: link.dashed === false ? 'solid' : 'dashed',
       zIndex: 35,
+      bubble: true,
     }
     const dx = p2[0] - p1[0]
     const dy = p2[1] - p1[1]
@@ -705,7 +758,7 @@ const toggleFullscreen = () => {
   syncMapLayout()
 }
 
-watch(() => [props.heatmapPoints, props.heatmapVisible], renderHeatmap, { deep: true })
+watch(() => [props.heatmapPoints, props.heatmapLayers, props.heatmapVisible], renderHeatmap, { deep: true })
 watch(() => [props.areas, props.selectedAreaId, props.showAreaLabels], renderAreas, { deep: true })
 watch(() => props.points, renderPoints, { deep: true })
 watch(() => props.tracks, renderTracks, { deep: true })
@@ -797,6 +850,7 @@ onBeforeUnmount(() => {
   }
   heatmapCanvas = null
   heatWorkCanvas = null
+  heatLayerCanvas = null
   areaOverlays.forEach((overlay) => overlay.setMap(null))
   areaLabelMarkers.forEach((m) => m.setMap(null))
   pointMarkers.forEach((marker) => marker.setMap(null))

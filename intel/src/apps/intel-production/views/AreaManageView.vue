@@ -3,7 +3,10 @@
     <header class="ip-card ip-head-bar">
       <div class="ip-head-left">
         <span class="ip-section-title" style="--ip-accent: #17c7bb">GIS 监测区域管理</span>
-        <span class="ip-count-pill">已纳管 <b>{{ taskStore.areas.length }}</b> 个空域 · 可参考轨迹热力梯度手绘划定任务区域</span>
+        <span class="ip-count-pill">
+          已纳管 <b>{{ taskStore.areas.length }}</b> 个空域 ·
+          {{ heatMode === 'radar' ? '首点开机(暖色) / 末点关机(冷色) 双色热力辅助划区与落区筛选' : '可参考轨迹热力梯度手绘划定任务区域' }}
+        </span>
       </div>
       <div class="ip-head-right">
         <el-button size="small" @click="handleReset">恢复默认区域</el-button>
@@ -13,25 +16,46 @@
       </div>
     </header>
 
-    <!-- 目标轨迹热力梯度控制条 -->
+    <!-- 热力梯度控制条（支持 目标轨迹 | 雷达开关机 切换，共用通用搜索与时间范围） -->
     <div class="ip-card am-heat-bar">
       <div class="am-heat-toggle">
         <el-switch v-model="heatFilter.enabled" size="small" />
-        <span class="am-heat-title">目标轨迹热力梯度</span>
+        <div class="am-heat-mode-switch" role="tablist" aria-label="热力图层类型">
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="heatMode === 'trajectory'"
+            :class="{ 'is-active': heatMode === 'trajectory' }"
+            :disabled="!heatFilter.enabled"
+            @click="switchHeatMode('trajectory')"
+          >
+            目标轨迹
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="heatMode === 'radar'"
+            :class="{ 'is-active': heatMode === 'radar' }"
+            :disabled="!heatFilter.enabled"
+            @click="switchHeatMode('radar')"
+          >
+            雷达开关机
+          </button>
+        </div>
       </div>
       <i class="am-heat-sep" aria-hidden="true"></i>
       <UniversalSearchBar
         ref="searchBarRef"
-        v-model:keyword="heatFilter.keyword"
-        v-model:rules="heatFilter.rules"
-        :fields="HEATMAP_SEARCH_FIELDS"
-        :presets="HEATMAP_FILTER_PRESETS"
+        v-model:keyword="activeKeyword"
+        v-model:rules="activeRules"
+        :fields="activeSearchFields"
+        :presets="activeSearchPresets"
         :disabled="!heatFilter.enabled"
-        :match-counter="previewHeatmapCount"
-        input-width="252px"
-        placeholder="搜索目标、型号、编号、信号…"
-        dialog-title="目标轨迹热力 · 通用条件筛选"
-        unit-label="点"
+        :match-counter="previewActiveCount"
+        input-width="218px"
+        :placeholder="heatMode === 'radar' ? '搜索辐射源、雷达、型号…' : '搜索目标、型号、编号…'"
+        :dialog-title="heatMode === 'radar' ? '雷达开关机 · 通用条件筛选' : '目标轨迹热力 · 通用条件筛选'"
+        :unit-label="heatMode === 'radar' ? '次辐射段' : '点'"
       />
       <i class="am-heat-sep" aria-hidden="true"></i>
       <div class="am-heat-field">
@@ -45,7 +69,7 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
           :disabled="!heatFilter.enabled"
-          style="width: 206px; flex: 0 0 206px"
+          style="width: 200px; flex: 0 0 200px"
         />
       </div>
       <div class="am-heat-presets">
@@ -75,7 +99,7 @@
         </button>
       </div>
       <div class="am-heat-spacer"></div>
-      <div v-if="heatFilter.enabled" class="am-heat-meta">
+      <div v-if="heatFilter.enabled && heatMode === 'trajectory'" class="am-heat-meta">
         <span class="am-heat-stat">轨迹样本 <b class="mono">{{ heatResult.totalPoints.toLocaleString('zh-CN') }}</b> 点</span>
         <div class="am-heat-scale" title="轨迹核密度梯度（低密度 → 高密度热点）">
           <span>低</span>
@@ -83,23 +107,136 @@
           <span>高</span>
         </div>
       </div>
+      <div v-else-if="heatFilter.enabled && heatMode === 'radar'" class="am-heat-meta am-heat-meta--radar">
+        <div
+          v-if="radarFilter.eventMode !== 'off'"
+          class="am-heat-dual-item"
+          title="雷达首点（开机点）暖色核密度梯度"
+        >
+          <span class="am-heat-stat">开机 <b class="mono is-warm">{{ radarResult.onCount }}</b></span>
+          <i class="am-heat-ramp is-warm"></i>
+        </div>
+        <div
+          v-if="radarFilter.eventMode !== 'on'"
+          class="am-heat-dual-item"
+          title="雷达末点（关机点）冷色核密度梯度"
+        >
+          <span class="am-heat-stat">关机 <b class="mono is-cool">{{ radarResult.offCount }}</b></span>
+          <i class="am-heat-ramp is-cool"></i>
+        </div>
+      </div>
       <span v-else class="am-heat-off">热力图层已关闭</span>
+    </div>
+
+    <!-- 雷达开关机专项控制与监测区域空间筛选条（仅雷达开关机模式显示） -->
+    <div v-if="heatFilter.enabled && heatMode === 'radar'" class="ip-card am-radar-bar">
+      <div class="am-radar-seg" role="group" aria-label="开关机事件展示">
+        <button
+          type="button"
+          :class="{ 'is-active': radarFilter.eventMode === 'both' }"
+          @click="radarFilter.eventMode = 'both'"
+        >
+          全部开关机
+        </button>
+        <button
+          type="button"
+          :class="{ 'is-active is-warm': radarFilter.eventMode === 'on' }"
+          @click="radarFilter.eventMode = 'on'"
+        >
+          仅开机点
+        </button>
+        <button
+          type="button"
+          :class="{ 'is-active is-cool': radarFilter.eventMode === 'off' }"
+          @click="radarFilter.eventMode = 'off'"
+        >
+          仅关机点
+        </button>
+      </div>
+
+      <i class="am-heat-sep" aria-hidden="true"></i>
+
+      <div class="am-heat-field">
+        <label>区域筛选</label>
+        <el-select
+          v-model="radarFilter.scopeAreaIds"
+          size="small"
+          multiple
+          collapse-tags
+          collapse-tags-tooltip
+          clearable
+          placeholder="全部空域（不限区域）"
+          style="width: 196px; flex: 0 0 196px"
+        >
+          <el-option v-for="a in taskStore.areas" :key="a.id" :label="a.name" :value="a.id" />
+        </el-select>
+      </div>
+
+      <div class="am-heat-field">
+        <label>空间关系</label>
+        <el-select
+          v-model="radarFilter.spatialMode"
+          size="small"
+          :disabled="!radarFilter.scopeAreaIds.length"
+          placeholder="选区后启用"
+          style="width: 168px; flex: 0 0 168px"
+        >
+          <el-option
+            v-for="m in RADAR_SPATIAL_MODES"
+            :key="m.value"
+            :label="m.label"
+            :value="m.value"
+          />
+        </el-select>
+      </div>
+
+      <button
+        v-if="!form.isNew && form.id"
+        type="button"
+        class="am-radar-pill"
+        :class="{ 'is-active': isFocusedOnCurrentArea }"
+        :title="isFocusedOnCurrentArea ? '取消限定当前区域，恢复全部空域' : `将开关机热力限定在「${form.name}」内`"
+        @click="toggleFocusCurrentArea"
+      >
+        {{ isFocusedOnCurrentArea ? `已聚焦：${form.id}` : `聚焦当前区 (${form.id})` }}
+      </button>
+
+      <button
+        v-if="radarFilter.scopeAreaIds.length > 0"
+        type="button"
+        class="am-radar-pill"
+        :class="{ 'is-active': radarFilter.showFlowLinks }"
+        title="叠加所选区域命中的开机点 → 关机点虚线流向"
+        @click="radarFilter.showFlowLinks = !radarFilter.showFlowLinks"
+      >
+        开关机流向
+      </button>
+
+      <div class="am-heat-spacer"></div>
+      <span class="am-radar-summary">
+        命中辐射段 <b class="mono">{{ radarResult.sessionCount }}</b> 次
+        <template v-if="radarFilter.scopeAreaIds.length">
+          · {{ activeSpatialLabel }}
+        </template>
+      </span>
     </div>
 
     <!-- 已生效的高级条件标签条（无条件时自动隐藏，不占高度） -->
     <UniversalSearchTags
       v-if="heatFilter.enabled"
-      v-model:rules="heatFilter.rules"
-      :fields="HEATMAP_SEARCH_FIELDS"
+      v-model:rules="activeRules"
+      :fields="activeSearchFields"
       @edit="openConditionDialog"
     />
 
     <div class="am-grid">
-      <!-- 左侧：GIS 地图（底图叠加轨迹热力梯度 + 自由手绘 & 多边形点选） -->
+      <!-- 左侧：GIS 地图（底图叠加单/双色带热力梯度 + 自由手绘 & 多边形点选） -->
       <div class="ip-gis-wrap am-map">
         <AMapGis
           :areas="taskStore.areas"
-          :heatmap-points="heatResult.points"
+          :links="activeRadarLinks"
+          :heatmap-points="heatMode === 'trajectory' ? heatResult.points : []"
+          :heatmap-layers="activeHeatmapLayers"
           :heatmap-visible="heatFilter.enabled"
           :interactive="drawing"
           :draw-mode="drawMode"
@@ -164,7 +301,12 @@
 
         <!-- 非手绘态提示条 -->
         <span v-else class="ip-gis-tag">
-          红色：任务区域 · 青色：普通监测区域{{ heatFilter.enabled && heatResult.topHotspots.length ? ` · 热力峰值：${heatResult.topHotspots[0].name}` : '' }}
+          <template v-if="heatFilter.enabled && heatMode === 'radar'">
+            暖色(红橙)：雷达开机点 · 冷色(青蓝)：雷达关机点{{ radarResult.topOnHotspot ? ` · 高频开机：${radarResult.topOnHotspot.name}` : '' }}
+          </template>
+          <template v-else>
+            红色：任务区域 · 青色：普通监测区域{{ heatFilter.enabled && heatResult.topHotspots.length ? ` · 热力峰值：${heatResult.topHotspots[0].name}` : '' }}
+          </template>
         </span>
       </div>
 
@@ -246,6 +388,30 @@
                 <div><span>几何中心</span><b class="mono">{{ geoStats.centerText }}</b></div>
                 <div><span>估算面积</span><b class="mono">{{ geoStats.areaText }}</b></div>
               </div>
+              <div
+                v-if="heatMode === 'radar' && effectiveCoords.length >= 3"
+                class="am-radar-zone-stats"
+              >
+                <div class="am-rz-grid">
+                  <div><span>区内开机</span><b class="mono is-warm">{{ polygonRadarStats.onInCount }} 次</b></div>
+                  <div><span>区内关机</span><b class="mono is-cool">{{ polygonRadarStats.offInCount }} 次</b></div>
+                  <div><span>完整开关</span><b class="mono">{{ polygonRadarStats.bothInCount }} 次</b></div>
+                  <div><span>跨区进出</span><b class="mono">{{ polygonRadarStats.crossCount }} 次</b></div>
+                </div>
+                <div class="am-rz-foot">
+                  <span class="am-rz-tendency">
+                    {{ polygonRadarStats.tendency }} · {{ polygonRadarStats.topEmitter }}
+                  </span>
+                  <button
+                    v-if="!form.isNew && form.id"
+                    type="button"
+                    class="am-rz-link"
+                    @click="toggleFocusCurrentArea"
+                  >
+                    {{ isFocusedOnCurrentArea ? '取消区域筛选' : '按此区筛热力' }}
+                  </button>
+                </div>
+              </div>
               <p v-else class="am-sketch-empty">
                 {{
                   drawing
@@ -309,6 +475,13 @@ import UniversalSearchBar from '../components/UniversalSearchBar.vue'
 import UniversalSearchTags from '../components/UniversalSearchTags.vue'
 import { TASK_KINDS } from '../data/world.js'
 import { HEATMAP_FILTER_PRESETS, HEATMAP_SEARCH_FIELDS, queryTrajectoryHeatmap } from '../data/heatmap.js'
+import {
+  queryRadarSwitchHeatmap,
+  RADAR_SPATIAL_MODES,
+  RADAR_SWITCH_FIELDS,
+  RADAR_SWITCH_PRESETS,
+  summarizePolygonRadarSwitch,
+} from '../data/radarSwitchHeatmap.js'
 import { summarizeRules } from '../utils/conditionQuery.js'
 import { fmtCoord } from '../utils/geo.js'
 import { removeArea, resetDefaultAreas, saveArea, taskStore } from '../store/tasks.js'
@@ -316,6 +489,9 @@ import '../styles.css'
 
 const router = useRouter()
 const searchBarRef = ref(null)
+
+// 热力图层模式：'trajectory'（融合目标轨迹） | 'radar'（雷达开关机首尾点）
+const heatMode = ref('trajectory')
 
 // 目标轨迹热力梯度筛选状态（默认开启，直接展示全量轨迹热力供手绘参考）
 const heatFilter = reactive({
@@ -325,6 +501,45 @@ const heatFilter = reactive({
   timeRange: ['2026-04-01', '2026-09-30'],
 })
 
+// 雷达开关机热力独立筛选状态（与目标轨迹互不干扰，切回时保留各自条件）
+const radarFilter = reactive({
+  keyword: '',
+  rules: null,
+  eventMode: 'both', // 'both' | 'on' | 'off'
+  scopeAreaIds: [],
+  spatialMode: 'any_in', // 'any_in' | 'on_in' | 'off_in' | 'both_in' | 'cross'
+  showFlowLinks: false,
+})
+
+const switchHeatMode = (mode) => {
+  if (heatMode.value === mode) return
+  heatMode.value = mode
+}
+
+const activeKeyword = computed({
+  get: () => (heatMode.value === 'radar' ? radarFilter.keyword : heatFilter.keyword),
+  set: (v) => {
+    if (heatMode.value === 'radar') radarFilter.keyword = v
+    else heatFilter.keyword = v
+  },
+})
+
+const activeRules = computed({
+  get: () => (heatMode.value === 'radar' ? radarFilter.rules : heatFilter.rules),
+  set: (v) => {
+    if (heatMode.value === 'radar') radarFilter.rules = v
+    else heatFilter.rules = v
+  },
+})
+
+const activeSearchFields = computed(() =>
+  heatMode.value === 'radar' ? RADAR_SWITCH_FIELDS : HEATMAP_SEARCH_FIELDS
+)
+
+const activeSearchPresets = computed(() =>
+  heatMode.value === 'radar' ? RADAR_SWITCH_PRESETS : HEATMAP_FILTER_PRESETS
+)
+
 const heatResult = computed(() =>
   queryTrajectoryHeatmap({
     keyword: heatFilter.keyword,
@@ -333,12 +548,71 @@ const heatResult = computed(() =>
   })
 )
 
-const previewHeatmapCount = (draftRules) =>
-  queryTrajectoryHeatmap({
+const radarResult = computed(() =>
+  queryRadarSwitchHeatmap({
+    keyword: radarFilter.keyword,
+    rules: radarFilter.rules,
+    timeRange: heatFilter.timeRange,
+    eventMode: radarFilter.eventMode,
+    areas: taskStore.areas,
+    scopeAreaIds: radarFilter.scopeAreaIds,
+    spatialMode: radarFilter.spatialMode,
+  })
+)
+
+// 全战区基础雷达辐射段（不受 scopeAreaIds 限定，仅受当前时间与通用搜索条件约束），用于实时评估任意手绘或选中多边形的落区统计
+const radarBaseResult = computed(() =>
+  queryRadarSwitchHeatmap({
+    keyword: radarFilter.keyword,
+    rules: radarFilter.rules,
+    timeRange: heatFilter.timeRange,
+    eventMode: 'both',
+    areas: taskStore.areas,
+    scopeAreaIds: [],
+    spatialMode: 'any_in',
+  })
+)
+
+const activeHeatmapLayers = computed(() => {
+  if (heatMode.value !== 'radar') return []
+  const layers = []
+  if (radarResult.value.onPoints.length) {
+    layers.push({ points: radarResult.value.onPoints, palette: 'warm' })
+  }
+  if (radarResult.value.offPoints.length) {
+    layers.push({ points: radarResult.value.offPoints, palette: 'cool' })
+  }
+  return layers
+})
+
+const activeRadarLinks = computed(() => {
+  if (!heatFilter.enabled || heatMode.value !== 'radar') return []
+  if (!radarFilter.scopeAreaIds.length || !radarFilter.showFlowLinks) return []
+  return radarResult.value.flowLinks
+})
+
+const activeSpatialLabel = computed(
+  () => RADAR_SPATIAL_MODES.find((m) => m.value === radarFilter.spatialMode)?.label || ''
+)
+
+const previewActiveCount = (draftRules) => {
+  if (heatMode.value === 'radar') {
+    return queryRadarSwitchHeatmap({
+      keyword: radarFilter.keyword,
+      rules: draftRules,
+      timeRange: heatFilter.timeRange,
+      eventMode: radarFilter.eventMode,
+      areas: taskStore.areas,
+      scopeAreaIds: radarFilter.scopeAreaIds,
+      spatialMode: radarFilter.spatialMode,
+    }).sessionCount
+  }
+  return queryTrajectoryHeatmap({
     keyword: heatFilter.keyword,
     rules: draftRules,
     timeRange: heatFilter.timeRange,
   }).totalPoints
+}
 
 const openConditionDialog = () => {
   searchBarRef.value?.openDialog?.()
@@ -408,6 +682,24 @@ const geoStats = computed(() => {
   }
 })
 
+// 当前选中区域或刚手绘完成的草稿轮廓的实时雷达开关机落区统计
+const polygonRadarStats = computed(() =>
+  summarizePolygonRadarSwitch(effectiveCoords.value, radarBaseResult.value.matchedSessions)
+)
+
+const isFocusedOnCurrentArea = computed(
+  () => !form.isNew && Boolean(form.id) && radarFilter.scopeAreaIds.length === 1 && radarFilter.scopeAreaIds[0] === form.id
+)
+
+const toggleFocusCurrentArea = () => {
+  if (form.isNew || !form.id) return
+  if (isFocusedOnCurrentArea.value) {
+    radarFilter.scopeAreaIds = []
+  } else {
+    radarFilter.scopeAreaIds = [form.id]
+  }
+}
+
 function fillForm(area) {
   if (!area) return
   drawing.value = false
@@ -426,27 +718,34 @@ fillForm(taskStore.areas[0])
 const selectArea = (row) => fillForm(row)
 
 const startNewDraw = () => {
-  const dominantType = heatResult.value.matchedTypes[0] || ''
+  const isRadar = heatMode.value === 'radar'
+  const dominantType = (isRadar ? radarResult.value.matchedTypes[0] : heatResult.value.matchedTypes[0]) || ''
   const suggestedKind = dominantType === '反潜机'
     ? '反潜'
     : dominantType === '侦察机' || dominantType === '无人机'
       ? '侦察'
       : '巡逻'
   const [s, e] = heatFilter.timeRange || []
-  const ruleText = summarizeRules(heatFilter.rules, HEATMAP_SEARCH_FIELDS)
-  const filterParts = [heatFilter.keyword.trim(), ruleText].filter(Boolean)
-  const filterDesc = filterParts.length ? filterParts.join(' · ') : '全量目标'
+  const ruleText = summarizeRules(activeRules.value, activeSearchFields.value)
+  const filterParts = [activeKeyword.value.trim(), ruleText].filter(Boolean)
+  const filterDesc = filterParts.length ? filterParts.join(' · ') : (isRadar ? '雷达开关机热力' : '全量目标')
   form.isNew = true
   form.id = `TA-M${taskStore.areas.length + 1}`
   form.name = ''
   form.kind = 'task'
   form.taskKind = suggestedKind
-  form.note = s && e ? `参考「${filterDesc}」${s.slice(5)}~${e.slice(5)} 热力划定` : '参考轨迹热力梯度手绘划定'
+  form.note = s && e
+    ? `参考「${filterDesc}」${s.slice(5)}~${e.slice(5)} ${isRadar ? '开关机热力划定' : '热力划定'}`
+    : (isRadar ? '参考雷达开关机双色热力手绘划定' : '参考轨迹热力梯度手绘划定')
   form.coords = []
   draftCoords.value = []
   drawMode.value = 'freehand'
   drawing.value = true
-  ElMessage.info('已进入地图手绘模式：可参照热力高密区按住左键拖动勾勒轮廓')
+  ElMessage.info(
+    isRadar
+      ? '已进入地图手绘模式：可参照暖色开机 / 冷色关机热点拖动勾勒轮廓'
+      : '已进入地图手绘模式：可参照热力高密区按住左键拖动勾勒轮廓'
+  )
 }
 
 const redrawArea = (row) => {
@@ -488,6 +787,17 @@ const onDraftChange = (coords) => {
 const onDraftComplete = (coords) => {
   draftCoords.value = coords
   drawing.value = false
+  if (heatMode.value === 'radar' && form.isNew) {
+    const st = summarizePolygonRadarSwitch(coords, radarBaseResult.value.matchedSessions)
+    const [s, e] = heatFilter.timeRange || []
+    if (st.onInCount + st.offInCount > 0) {
+      form.note = `${st.tendency} · 落区开机 ${st.onInCount} / 关机 ${st.offInCount} 次${s && e ? `（${s.slice(5)}~${e.slice(5)}）` : ''}`
+    }
+    ElMessage.success(
+      `已完成手绘轮廓（约 ${calcAreaKm2(coords).toLocaleString('zh-CN')} km²，落区开机 ${st.onInCount} 次 / 关机 ${st.offInCount} 次）`
+    )
+    return
+  }
   ElMessage.success(`已完成手绘轮廓（${coords.length} 个顶点，约 ${calcAreaKm2(coords).toLocaleString('zh-CN')} km²）`)
 }
 
@@ -547,12 +857,15 @@ const handleSave = () => {
 
 const handleDelete = (id) => {
   removeArea(id)
+  radarFilter.scopeAreaIds = radarFilter.scopeAreaIds.filter((aid) => aid !== id)
   if (form.id === id) fillForm(taskStore.areas[0])
   ElMessage.success('已移除自定义区域')
 }
 
 const handleReset = () => {
   resetDefaultAreas()
+  const validIds = new Set(taskStore.areas.map((a) => a.id))
+  radarFilter.scopeAreaIds = radarFilter.scopeAreaIds.filter((aid) => validIds.has(aid))
   fillForm(taskStore.areas[0])
   ElMessage.success('已恢复系统默认区域')
 }
@@ -584,6 +897,40 @@ const createTaskForArea = (row) => {
   font-weight: 500;
   color: #e2ecf5;
   white-space: nowrap;
+}
+.am-heat-mode-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid #243b57;
+  border-radius: 4px;
+  background: #081322;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.am-heat-mode-switch button {
+  height: 20px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #8b9cb0;
+  font-size: 11.5px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.am-heat-mode-switch button:hover:not(:disabled):not(.is-active) {
+  color: #e2ecf5;
+}
+.am-heat-mode-switch button.is-active {
+  background: #64b8ff;
+  color: #081525;
+  font-weight: 600;
+}
+.am-heat-mode-switch button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .am-heat-sep {
   width: 1px;
@@ -651,6 +998,20 @@ const createTaskForArea = (row) => {
   color: #64b8ff;
   font-weight: 600;
 }
+.am-heat-stat b.is-warm {
+  color: #ff7e42;
+}
+.am-heat-stat b.is-cool {
+  color: #36d6e6;
+}
+.am-heat-meta--radar {
+  gap: 10px;
+}
+.am-heat-dual-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .am-heat-scale {
   display: inline-flex;
   align-items: center;
@@ -666,9 +1027,161 @@ const createTaskForArea = (row) => {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: linear-gradient(90deg, #1e6cff 0%, #17c7bb 28%, #4be27d 50%, #f5d027 72%, #ff7828 88%, #ff2a4b 100%);
 }
+.am-heat-ramp.is-warm {
+  width: 48px;
+  background: linear-gradient(90deg, rgba(255, 196, 61, 0.35) 0%, #ffc43d 28%, #ff8024 62%, #ff2a4b 100%);
+}
+.am-heat-ramp.is-cool {
+  width: 48px;
+  background: linear-gradient(90deg, rgba(36, 118, 255, 0.35) 0%, #2476ff 30%, #1ae0da 68%, #9ff4ff 100%);
+}
 .am-heat-off {
   font-size: 12px;
   color: #6f86a0;
+}
+
+/* 雷达开关机事件 & 监测区域空间筛选子控制条 */
+.am-radar-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 6px 14px;
+  flex-shrink: 0;
+  overflow-x: auto;
+  border-color: rgba(100, 184, 255, 0.28);
+  background: linear-gradient(160deg, #0d1d31 0%, #091524 100%);
+}
+.am-radar-seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid #243b57;
+  border-radius: 4px;
+  background: #081322;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.am-radar-seg button {
+  height: 20px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #8b9cb0;
+  font-size: 11.5px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.am-radar-seg button:hover:not(.is-active) {
+  color: #e2ecf5;
+}
+.am-radar-seg button.is-active {
+  background: rgba(100, 184, 255, 0.24);
+  color: #e6f3ff;
+  font-weight: 500;
+}
+.am-radar-seg button.is-active.is-warm {
+  background: rgba(255, 112, 54, 0.26);
+  color: #ffb894;
+}
+.am-radar-seg button.is-active.is-cool {
+  background: rgba(26, 224, 218, 0.22);
+  color: #9bf6ff;
+}
+.am-radar-pill {
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid #29435f;
+  border-radius: 4px;
+  background: #091727;
+  color: #9fb4ca;
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.am-radar-pill:hover {
+  border-color: #64b8ff;
+  color: #e6f2ff;
+}
+.am-radar-pill.is-active {
+  border-color: rgba(100, 184, 255, 0.78);
+  background: rgba(100, 184, 255, 0.18);
+  color: #e6f3ff;
+}
+.am-radar-summary {
+  font-size: 12px;
+  color: #8b9cb0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.am-radar-summary b {
+  color: #64b8ff;
+  font-weight: 600;
+}
+
+/* 右侧表单内：雷达开关机落区统计块 */
+.am-radar-zone-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px dashed #213a56;
+}
+.am-rz-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.am-rz-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.am-rz-grid span {
+  font-size: 10.5px;
+  color: #7d93ab;
+  white-space: nowrap;
+}
+.am-rz-grid b {
+  font-size: 12px;
+  font-weight: 600;
+  color: #dcebff;
+}
+.am-rz-grid b.is-warm {
+  color: #ff8048;
+}
+.am-rz-grid b.is-cool {
+  color: #36d6e6;
+}
+.am-rz-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.am-rz-tendency {
+  font-size: 11px;
+  color: #9fb4ca;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-rz-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #64b8ff;
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.am-rz-link:hover {
+  text-decoration: underline;
 }
 
 .am-grid {
