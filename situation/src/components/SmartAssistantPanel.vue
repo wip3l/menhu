@@ -7,6 +7,7 @@
     </header>
 
     <div ref="conversationScroller" class="assistant-conversation">
+      <DecisionAssistantDeck />
       <section v-if="sourceAlert" class="assistant-alert-source" aria-label="本次研判的告警来源">
         <header><span><i></i>本次研判来源：事件告警</span><button type="button" @click="returnToSourceAlert">查看告警 →</button></header>
         <strong>{{ sourceAlert.title }}</strong>
@@ -125,6 +126,7 @@ import { cancelAssistantTask, getAssistantPlan, resetAssistantConversation, retu
 import type { AssistantActionType, AssistantChatMessage, AssistantEntityType, AssistantResultSection, AssistantTaskStage } from '../types/smartAssistant'
 import { languageState, translateText } from '../stores/languageStore'
 import ActivityDiscoveryResult from './ActivityDiscoveryResult.vue'
+import DecisionAssistantDeck from './DecisionAssistantDeck.vue'
 import { activityState } from '../stores/activityAnalysisStore'
 import { analysisScopeName, comprehensiveState } from '../stores/comprehensiveAnalysisStore'
 import { alertTime, findAlert } from '../stores/alertStore'

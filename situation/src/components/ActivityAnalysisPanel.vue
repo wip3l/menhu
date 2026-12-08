@@ -137,7 +137,7 @@ import { clearEntitySelection } from '../stores/entityStore'
 import { buildOsintUrl, buildSubsystemUrl, type TargetThreatAssessment } from '../../../src/shared/ew-knowledge-bridge.js'
 
 const activeView = ref<'matrix' | 'baselines'>('matrix')
-const intelHref = buildSubsystemUrl('intel', '/intel/comprehensive')
+const intelHref = buildSubsystemUrl('intel', '/intel/area')
 const osintHref = (id: string) => buildOsintUrl('equipment', id)
 
 function devCount(assessment: TargetThreatAssessment) {

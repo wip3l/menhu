@@ -13,6 +13,10 @@
       <FriendlyDefensePanel />
     </template>
 
+    <template v-else-if="mapToolState.activeTool === '电子围栏'">
+      <GeofencePanel />
+    </template>
+
     <template v-else-if="mapToolState.activeTool === '智能助手'">
       <SmartAssistantPanel />
     </template>
@@ -237,6 +241,7 @@ import { activateDrawTool, activateMeasureTool, closeMapTool, mapToolState, type
 import baseMapImage from '../static/image/基础地图.jpg'
 import satelliteMapImage from '../static/image/卫星地图.jpg'
 import SmartAssistantPanel from './SmartAssistantPanel.vue'
+import GeofencePanel from './GeofencePanel.vue'
 import ThreatAssessmentPanel from './ThreatAssessmentPanel.vue'
 import FriendlyDefensePanel from './FriendlyDefensePanel.vue'
 import EventAlertPanel from './EventAlertPanel.vue'

@@ -4,6 +4,7 @@
     <EnvironmentMapOverlay :map="environmentMap" />
     <canvas ref="targetCanvas" class="global-target-canvas" aria-hidden="true"></canvas>
     <div class="gis-mask"></div>
+    <GisAttribution class="situation-gis-attribution" />
     <div v-if="regionHeatVisible" class="region-heat-map-legend" aria-label="区域热力图例" @click.stop>
       <header><strong>{{ heatLabel }}热力</strong><button type="button" aria-label="关闭地图热力" @click="comprehensiveState.regionHeatEnabled = false">×</button></header>
       <div class="region-heat-gradient" /><div class="region-heat-scale"><span>低热度</span><span>高热度</span></div>
@@ -74,7 +75,9 @@ import { getAircraftImage, getTargetShipImage } from '../mock/targetImageData'
 import { annotationState, cancelMarkerDrawing, cancelRegionDrawing, cancelRouteDrawing, completeMarkerDrawing, completeRegionDrawing, completeRouteDrawing } from '../stores/annotationStore'
 import { clearEntitySelection, entityState, selectEntity, selectMilitaryBase, selectPort, selectShip, selectedEntity, timelineEntities, timelineShips } from '../stores/entityStore'
 import { mapToolState, type DrawToolName, type MeasureToolName } from '../stores/mapToolStore'
-import { createArcgisImagerySelection, getArcgisImageryTileUrl } from '../config/gis'
+import { createArcgisImagerySelection } from '../config/gis'
+import GisAttribution from '../../../src/components/GisAttribution.vue'
+import { createArcgisTileLayer } from '../../../src/shared/arcgis-basemap.js'
 import { createChineseMapReferenceLayers } from '../map/chineseMapReferenceLayers'
 import { updateAircraftDynamic, updateShipDynamic } from '../stores/targetDynamicStore'
 import { isMovingEntityCategory } from '../types/entity'
@@ -111,6 +114,7 @@ import { radarMapPoints, selectRadarMoment } from '../stores/radarAnalysisStore'
 import { radarObservationTrack } from '../mock/radarAnalysisData'
 import { regionDistance } from '../composables/regionAnalysisGeometry'
 import { assessedTargets, battleAssessmentState, selectBattleTarget } from '../stores/battleAssessmentStore'
+import { decisionLoopState } from '../stores/decisionLoopStore'
 
 type Coordinate = [number, number]
 
@@ -293,12 +297,6 @@ onMounted(() => {
 function initMap() {
   const AMap = window.AMap
   if (!AMap) return
-    const arcgisImageryLayer = new AMap.TileLayer({
-      tileUrl: getArcgisImageryTileUrl(),
-      zooms: [3, 18],
-      zIndex: 1,
-      opacity: 1
-    })
     map = new AMap.Map('amap-container', {
     zoom: defaultMapZoom,
     zooms: [3, 18],
@@ -308,7 +306,7 @@ function initMap() {
       rotation: 0,
       lang: 'zh_cn',
       showLabel: false,
-      layers: [arcgisImageryLayer]
+      layers: [createArcgisTileLayer(AMap)]
     })
     environmentMap.value = map
     chineseMapReferenceLayers = createChineseMapReferenceLayers(AMap, map)
@@ -3076,6 +3074,33 @@ function renderBattlefieldOverlays() {
     battlefieldOverlays.push(marker)
   }
 
+  // 2.5 绘制分析决策电子围栏多边形与标牌
+  for (const gf of decisionLoopState.geofences) {
+    if (!gf.visible || !Array.isArray(gf.polygon) || gf.polygon.length < 3) continue
+    const poly = new AMap.Polygon({
+      path: gf.polygon,
+      strokeColor: gf.color || '#ff4f61',
+      strokeWeight: 2,
+      strokeOpacity: 0.9,
+      strokeStyle: 'dashed',
+      fillColor: gf.color || '#ff4f61',
+      fillOpacity: 0.14,
+      zIndex: 32,
+      bubble: true,
+    })
+    map.add(poly)
+    battlefieldOverlays.push(poly)
+
+    const cLng = gf.polygon.reduce((s, p) => s + p[0], 0) / gf.polygon.length
+    const cLat = gf.polygon.reduce((s, p) => s + p[1], 0) / gf.polygon.length
+    const tagEl = document.createElement('div')
+    tagEl.style.cssText = `padding:2px 7px;border-radius:3px;background:rgba(28,12,20,0.88);border:1px solid ${gf.color || '#ff4f61'};color:#ffd8de;font-size:11px;white-space:nowrap;pointer-events:none;`
+    tagEl.textContent = `🛡 ${gf.name} (${gf.riskLevel})`
+    const tagMarker = new AMap.Marker({ position: [cLng, cLat], content: tagEl, zIndex: 34 })
+    map.add(tagMarker)
+    battlefieldOverlays.push(tagMarker)
+  }
+
   // 2. 绘制来自子系统 2 的实时融合目标与航迹（按威胁等级红/橙/蓝着色）
   for (const { target, assessment } of assessedTargets.value) {
     const color = assessment.threatLevel === '高' ? '#ff6477' : assessment.threatLevel === '中' ? '#f0c53a' : '#58c4f6'
@@ -3118,6 +3143,7 @@ watch(
     () => battleAssessmentState.fusionTargets,
     () => battleAssessmentState.baselines,
     () => battleAssessmentState.selectedTargetId,
+    () => decisionLoopState.geofences,
   ],
   () => renderBattlefieldOverlays(),
   { deep: true }
@@ -3197,3 +3223,12 @@ declare global {
   }
 }
 </script>
+
+<style scoped>
+.situation-gis-attribution {
+  left: 110px;
+  right: auto;
+  bottom: max(5px, calc(var(--bottom-panel-visible-height, 92px) - 26px));
+  z-index: 4;
+}
+</style>

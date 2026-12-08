@@ -1,7 +1,4 @@
-export const arcgisImageryConfig = {
-  token: 'AAPTaScb28J1RdbdMkt3RP9zr_g..lflznbYY1uduLsb6bD2dJQ5F2Nxk9rYHrmhAkI0c9akG36xyM2_9eUATSfUumM74SjRsjEV5j24ieTkpZnsPFTBlYVEwVZDouaL7SVrvs5pZc9qlj_re9_7uHjlxMl-pUmIwmoQ2Kaj04f9j4hXwG_kxcBUMlVl7DjMlMpdBTPFHTFuApcNwCSAKlIHAYAKEbkW6g92JebH8i0ULNf_3zwKR_2vErkl6rpTNtbS3Qd9_NCLXxCiuSw..AT1_9lCyghzD',
-  tileUrl: 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/[z]/[y]/[x]'
-} as const
+import { arcgisTileUrl, projectMercator, unprojectMercator } from '../../../src/shared/arcgis-basemap.js'
 
 export interface ArcgisImageryTile {
   zoom: number
@@ -47,38 +44,21 @@ const tileSize = 256
 const maxSelectionTiles = 36
 const maxSelectionImageSide = 1024
 
-export function getArcgisImageryTileUrl() {
-  return `${arcgisImageryConfig.tileUrl}?token=${encodeURIComponent(arcgisImageryConfig.token)}`
-}
-
 function tileLatitude(y: number, zoom: number) {
-  const mercator = Math.PI * (1 - 2 * y / Math.pow(2, zoom))
-  return Math.atan(Math.sinh(mercator)) * 180 / Math.PI
+  return unprojectMercator([0, y / 2 ** zoom])[1]
 }
 
 function longitudeToWorldPixel(longitude: number, zoom: number) {
-  return (longitude + 180) / 360 * Math.pow(2, zoom) * tileSize
+  return projectMercator([longitude, 0])[0] * 2 ** zoom * tileSize
 }
 
 function latitudeToWorldPixel(latitude: number, zoom: number) {
-  const latitudeRadians = Math.max(-85.05112878, Math.min(85.05112878, latitude)) * Math.PI / 180
-  return (1 - Math.asinh(Math.tan(latitudeRadians)) / Math.PI) / 2 * Math.pow(2, zoom) * tileSize
+  return projectMercator([0, latitude])[1] * 2 ** zoom * tileSize
 }
 
 function worldPixelToCoordinate(x: number, y: number, zoom: number) {
-  const worldSize = Math.pow(2, zoom) * tileSize
-  const longitude = x / worldSize * 360 - 180
-  const mercator = Math.PI * (1 - 2 * y / worldSize)
-  const latitude = Math.atan(Math.sinh(mercator)) * 180 / Math.PI
-  return [longitude, latitude] as [number, number]
-}
-
-function imageryTileUrl(zoom: number, x: number, y: number) {
-  const url = arcgisImageryConfig.tileUrl
-    .replace('[z]', String(zoom))
-    .replace('[x]', String(x))
-    .replace('[y]', String(y))
-  return `${url}?token=${encodeURIComponent(arcgisImageryConfig.token)}`
+  const worldSize = 2 ** zoom * tileSize
+  return unprojectMercator([x / worldSize, y / worldSize]) as [number, number]
 }
 
 function selectionGrid(bounds: ArcgisImageryBounds, zoom: number) {
@@ -131,9 +111,9 @@ async function loadTileImage(url: string, signal?: AbortSignal) {
 export function getArcgisImageryTile(longitude: number, latitude: number, zoom: number): ArcgisImageryTile {
   const boundedZoom = Math.max(3, Math.min(18, Math.round(zoom)))
   const tileCount = Math.pow(2, boundedZoom)
-  const x = Math.max(0, Math.min(tileCount - 1, Math.floor((longitude + 180) / 360 * tileCount)))
-  const latitudeRadians = Math.max(-85.05112878, Math.min(85.05112878, latitude)) * Math.PI / 180
-  const y = Math.max(0, Math.min(tileCount - 1, Math.floor((1 - Math.asinh(Math.tan(latitudeRadians)) / Math.PI) / 2 * tileCount)))
+  const [worldX, worldY] = projectMercator([longitude, latitude])
+  const x = Math.max(0, Math.min(tileCount - 1, Math.floor(worldX * tileCount)))
+  const y = Math.max(0, Math.min(tileCount - 1, Math.floor(worldY * tileCount)))
   const west = x / tileCount * 360 - 180
   const east = (x + 1) / tileCount * 360 - 180
   const north = tileLatitude(y, boundedZoom)
@@ -142,7 +122,7 @@ export function getArcgisImageryTile(longitude: number, latitude: number, zoom: 
     zoom: boundedZoom,
     x,
     y,
-    url: imageryTileUrl(boundedZoom, x, y),
+    url: arcgisTileUrl(boundedZoom, x, y),
     bounds: { west, south, east, north }
   }
 }
@@ -170,7 +150,7 @@ export async function createArcgisImagerySelection(bounds: ArcgisImageryBounds, 
   let loadedTileCount = 0
   for (let y = grid.startY; y <= grid.endY; y += 1) {
     for (let x = grid.startX; x <= grid.endX; x += 1) {
-      tileRequests.push(loadTileImage(imageryTileUrl(selectedZoom, x, y), options.signal).then((image) => {
+      tileRequests.push(loadTileImage(arcgisTileUrl(selectedZoom, x, y), options.signal).then((image) => {
         loadedTileCount += 1
         options.onProgress?.({ stage: '加载瓦片', completed: loadedTileCount, total: grid.tileCount })
         return { image, x, y }
@@ -231,8 +211,6 @@ export function tilePointToCoordinate(tile: ArcgisImageryTile, x: number, y: num
 
 export function coordinateToTilePoint(tile: ArcgisImageryTile, longitude: number, latitude: number) {
   const tileCount = Math.pow(2, tile.zoom)
-  const latitudeRadians = Math.max(-85.05112878, Math.min(85.05112878, latitude)) * Math.PI / 180
-  const worldX = (longitude + 180) / 360 * tileCount
-  const worldY = (1 - Math.asinh(Math.tan(latitudeRadians)) / Math.PI) / 2 * tileCount
-  return [worldX - tile.x, worldY - tile.y] as [number, number]
+  const [worldX, worldY] = projectMercator([longitude, latitude])
+  return [worldX * tileCount - tile.x, worldY * tileCount - tile.y] as [number, number]
 }

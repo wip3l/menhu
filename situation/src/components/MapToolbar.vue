@@ -23,12 +23,14 @@ import {
   mdiMapMarkerPath,
   mdiMapOutline,
   mdiRulerSquare,
+  mdiShieldAlertOutline,
   mdiStarOutline,
 } from '@mdi/js'
 import { mapToolState, selectMapTool, type MapToolName } from '../stores/mapToolStore'
 
 const toolbarItems: Array<{ name: MapToolName; icon: string; title?: string }> = [
   { name: '图层', icon: mdiLayersTripleOutline, title: '战场要素图层' },
+  { name: '电子围栏', icon: mdiShieldAlertOutline, title: '电子围栏管理' },
   { name: '关注', icon: mdiStarOutline, title: '关注目标' },
   { name: '标绘', icon: mdiMapMarkerPath, title: '地图标绘' },
   { name: '地图', icon: mdiMapOutline, title: '地图类型与视图' },

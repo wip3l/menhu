@@ -3,6 +3,7 @@
     <SideNavigation />
     <SituationMap />
     <MapToolbar />
+    <DirectorModeOverlay />
     <LayerPanel />
     <MapToolPanels />
     <AlertNotification />
@@ -25,6 +26,7 @@ import AlertProcessPanel from '../components/AlertProcessPanel.vue'
 import ActivitySummaryPanel from '../components/ActivitySummaryPanel.vue'
 import LayerPanel from '../components/LayerPanel.vue'
 import MapToolbar from '../components/MapToolbar.vue'
+import DirectorModeOverlay from '../components/DirectorModeOverlay.vue'
 import MapToolPanels from '../components/MapToolPanels.vue'
 import SideNavigation from '../components/SideNavigation.vue'
 import SituationMap from '../components/SituationMap.vue'

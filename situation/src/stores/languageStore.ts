@@ -1447,7 +1447,6 @@ function syncDocument() {
   if (typeof document === 'undefined' || !document.body) return
   syncElement(document.body)
   document.documentElement.lang = state.current
-  document.title = state.current === 'en-US' ? 'Battlefield Situation Analysis' : '战场态势分析研判系统'
 }
 
 export function refreshLanguageBridge() {

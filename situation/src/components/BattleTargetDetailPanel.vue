@@ -238,7 +238,7 @@ const osintHref = computed(() => buildOsintUrl('equipment', target.value.osintId
 const fusionHref = computed(() =>
   buildSubsystemUrl('fusion', `/multi-source-fusion/results?targetId=${encodeURIComponent(target.value.id)}&mode=current`)
 )
-const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/comprehensive'))
+const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/area'))
 </script>
 
 <style scoped>
