@@ -78,14 +78,14 @@ html.dark {
 /* ===== 实心按钮 / 实心标签的前景色 =====
    亮蓝(#64b8ff)与亮绿的底色上压白字只有 2.1~2.5:1,属于可读性事故。
    深藏蓝底上压深色字反而有 7~8.6:1,因此把"实心色块"文字统一改成深色。 */
-.el-button--primary {
+html.dark .el-button--primary:not(.is-link):not(.is-text):not(.is-plain) {
   --el-button-text-color: #081525;
   --el-button-hover-text-color: #081525;
   --el-button-active-text-color: #081525;
   --el-button-disabled-text-color: rgba(8, 21, 37, 0.6);
   font-weight: 500;
 }
-.el-button--success {
+html.dark .el-button--success:not(.is-link):not(.is-text):not(.is-plain) {
   --el-button-text-color: #04150c;
   --el-button-hover-text-color: #04150c;
   --el-button-active-text-color: #04150c;
@@ -93,96 +93,96 @@ html.dark {
 }
 /* el-tag effect="dark":底色由各页的 type 决定,这里统一把文字改成深色,
    覆盖掉 Element Plus 的白色字(黄/绿底上白字仅 2:1)。 */
-.el-tag.el-tag--dark {
+html.dark .el-tag.el-tag--dark {
   --el-tag-text-color: #081525;
 }
 /* 页内直接写 :color 的实心标签(异常类型等):内联色只作为底色,
    文字改深色,避免"白字压亮黄/亮绿底"看不清。 */
-.el-tag[style*='background-color'],
-.el-tag[style*='background-color'] .el-tag__content {
+html.dark .el-tag[style*='background-color'],
+html.dark .el-tag[style*='background-color'] .el-tag__content {
   color: #081525;
 }
 
 /* el-tag 浅色版(danger/warning 等)的文字色:--el-color-danger 是 #f32f60,
    压在 danger-light-9(#38141f)深红底上只有 4.18:1。深色主题里改用浅一档的
    同类色,保证标记类小字可读。 */
-.el-tag.el-tag--danger:not(.el-tag--dark) {
+html.dark .el-tag.el-tag--danger:not(.el-tag--dark) {
   --el-tag-text-color: #ef7777;
 }
-.el-tag.el-tag--error:not(.el-tag--dark) {
+html.dark .el-tag.el-tag--error:not(.el-tag--dark) {
   --el-tag-text-color: #ef7777;
 }
 
 /* el-radio-button 选中态:实心亮蓝底 + 白字同样是 2.1:1,改深色字。
    注意 Element Plus 的选择器是 .is-active .el-radio-button__original-radio:not(:disabled)
    + .el-radio-button__inner,层级比单类深,这里按同样层级写才压得住。 */
-.el-radio-button.is-active .el-radio-button__original-radio:not(:disabled) + .el-radio-button__inner {
+html.dark .el-radio-button.is-active .el-radio-button__original-radio:not(:disabled) + .el-radio-button__inner {
   color: #081525;
   font-weight: 500;
 }
 /* 次要按钮选中态(plain 之外的 default 按钮 hover 也一样) */
-.el-button--default:not(.is-link):not(.is-text):hover {
+html.dark .el-button--default:not(.is-link):not(.is-text):hover {
   color: var(--custom-color-primary);
 }
 /* 助手面板里的用户气泡:实心亮蓝底,同样改深色字 */
-.assistant-msg.user .msg-bubble {
+html.dark .assistant-msg.user .msg-bubble {
   color: #081525;
 }
 
 /* el-alert:Element Plus 用 --el-color-*-light-9 作浅底提示条背景。
    深色主题下四类提示统一改为"深底 + 冷蓝描边 + 彩色图标",与面板同一视觉语言;
    否则 warning/error 的 light-9 是深棕/暗红底配同色文字,同样偏灰。 */
-.el-alert {
+html.dark .el-alert {
   padding: 8px 12px;
   border: 1px solid var(--custom-border-color-light);
   border-radius: 4px;
   background: var(--custom-fill-color-lighter);
 }
-.el-alert .el-alert__title {
+html.dark .el-alert .el-alert__title {
   font-size: 12px;
   line-height: 20px;
   color: var(--custom-text-color-regular);
 }
-.el-alert .el-alert__description {
+html.dark .el-alert .el-alert__description {
   font-size: 12px;
   color: var(--custom-text-color-secondary);
 }
-.el-alert .el-alert__content {
+html.dark .el-alert .el-alert__content {
   padding: 0;
 }
-.el-alert .el-alert__icon {
+html.dark .el-alert .el-alert__icon {
   font-size: 14px;
   width: 16px;
   margin-right: 6px;
 }
-.el-alert--info.is-light {
+html.dark .el-alert--info.is-light {
   background: var(--custom-fill-color-lighter);
   color: var(--custom-color-info);
 }
-.el-alert--info.is-light .el-alert__description {
+html.dark .el-alert--info.is-light .el-alert__description {
   color: var(--custom-text-color-secondary);
 }
-.el-alert--info.is-light .el-alert__icon {
+html.dark .el-alert--info.is-light .el-alert__icon {
   color: var(--custom-color-primary);
 }
-.el-alert--success.is-light {
+html.dark .el-alert--success.is-light {
   background: var(--custom-color-success-light-9);
   border-color: var(--custom-color-success-light-7);
 }
-.el-alert--success.is-light .el-alert__icon {
+html.dark .el-alert--success.is-light .el-alert__icon {
   color: var(--custom-color-success);
 }
-.el-alert--warning.is-light {
+html.dark .el-alert--warning.is-light {
   background: var(--custom-color-warning-light-9);
   border-color: var(--custom-color-warning-light-7);
 }
-.el-alert--warning.is-light .el-alert__icon {
+html.dark .el-alert--warning.is-light .el-alert__icon {
   color: var(--custom-color-warning);
 }
-.el-alert--error.is-light {
+html.dark .el-alert--error.is-light {
   background: var(--custom-color-danger-light-9);
   border-color: var(--custom-color-danger-light-7);
 }
-.el-alert--error.is-light .el-alert__icon {
+html.dark .el-alert--error.is-light .el-alert__icon {
   color: var(--custom-color-danger);
 }

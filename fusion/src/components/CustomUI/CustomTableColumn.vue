@@ -2,7 +2,6 @@
   <el-table-column
     ref="eleRef"
     class-name="custom-table-column"
-    min-width="120px"
     :show-overflow-tooltip="showOverflowTooltip"
     v-bind="$attrs"
   >

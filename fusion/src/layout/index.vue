@@ -8,36 +8,19 @@
         'has-assistant': appStore.assistantOpen,
       }"
     >
-      <div v-if="hasHistoryTab" class="page-header space-between vertical-center">
-        <history-tab />
-        <app-actions />
-      </div>
-      <div class="stage" :class="{ 'has-history-tab': hasHistoryTab }">
+      <div class="stage">
         <slot />
       </div>
     </div>
-    <!-- 右侧智能助手:展开时挤压主内容区宽度,与左侧菜单行为对称。
-         入口在顶栏的 app-actions 里,不再使用右下角悬浮球(会遮挡表格与分页)。 -->
     <assistant-panel />
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import SideBar from '@/layout/SideBar.vue'
-import HistoryTab from '@/layout/HistoryTab.vue'
-import AppActions from '@/layout/AppActions.vue'
 import AssistantPanel from '@/layout/AssistantPanel.vue'
 import { appStore } from '@/store'
-
-const route = useRoute()
-const layout = computed(() => route.meta.layout || 'base')
-const isSimple = computed(() => layout.value === 'simple')
-const isBase = computed(() => layout.value === 'base')
-
-const hasSideBar = computed(() => isSimple.value || isBase.value)
-const hasHistoryTab = computed(() => isBase.value)
+const hasSideBar = true
 </script>
 
 <style scoped lang="scss">
@@ -67,9 +50,6 @@ const hasHistoryTab = computed(() => isBase.value)
       height: 100%;
       background-color: var(--custom-bg-color);
       overflow-y: hidden;
-      &.has-history-tab {
-        height: calc(100% - 48px);
-      }
       .page-content {
         height: 100%;
         overflow: hidden;

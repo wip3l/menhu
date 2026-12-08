@@ -2,7 +2,6 @@ export const sourceTypes = [
   { value: 'radarEmitter', label: 'multiSourceFusion.types.radarEmitter', color: 'warning' },
   { value: 'communication', label: 'multiSourceFusion.types.communication', color: 'success' },
   { value: 'radarTrack', label: 'multiSourceFusion.types.radarTrack', color: 'primary' },
-  { value: 'adsb', label: 'multiSourceFusion.types.adsb', color: 'info' },
   { value: 'other', label: 'multiSourceFusion.types.other', color: 'info' },
 ]
 export const targetCategories = [
@@ -40,7 +39,6 @@ const objectIds = {
     '4030140011',
   ],
   radarTrack: ['1010100001', '1010100002', '1010200001', '1010200002', '1010300001', '1010300002'],
-  adsb: ['780A12', '781B34', '0200AC', '3C65D8', '780C56', '781D78'],
 }
 const models = [
   'A320-200',
@@ -83,15 +81,15 @@ export const createDemoData = () => {
       trigger:
         index === 3
           ? 'multiSourceFusion.values.manualCorrection'
-          : 'multiSourceFusion.values.adsbAnchor',
-      anchorId: objectIds.adsb[index],
+          : 'multiSourceFusion.values.radarAnchor',
+      anchorId: objectIds.radarTrack[index],
       memberIds: [
-        [objectIds.adsb[index], objectIds.radarTrack[index], objectIds.radarEmitter[index]],
-        [objectIds.adsb[index], objectIds.radarTrack[index], objectIds.radarEmitter[index]],
-        [objectIds.adsb[index], objectIds.radarTrack[index], objectIds.radarEmitter[index]],
-        [objectIds.adsb[index], objectIds.radarTrack[index], objectIds.radarEmitter[index]],
-        [objectIds.adsb[index]],
-        [objectIds.adsb[index], objectIds.communication[index]],
+        [objectIds.radarTrack[index], objectIds.radarEmitter[index], objectIds.communication[index]],
+        [objectIds.radarTrack[index], objectIds.radarEmitter[index], objectIds.communication[index]],
+        [objectIds.radarTrack[index], objectIds.radarEmitter[index]],
+        [objectIds.radarTrack[index], objectIds.radarEmitter[index], objectIds.communication[index]],
+        [objectIds.radarTrack[index]],
+        [objectIds.radarTrack[index], objectIds.communication[index]],
       ][index],
       confidence: 0.96 - index * 0.018,
       remark: index === 3 ? 'multiSourceFusion.values.completedReview' : '',
@@ -143,20 +141,13 @@ export const createDemoData = () => {
             trackQuality:
               index === 5 ? 'multiSourceFusion.values.pending' : 'multiSourceFusion.values.stable',
           },
-          adsb: {
-            icaoAddress: id,
-            flightNumber: `DEMO${index + 101}`,
-            aircraftType: models[index],
-            transponderCode: `${2100 + index * 10}`,
-            protocol: 'ADS-B 1090ES',
-          },
         }[type]
         return {
           id,
           type,
           deviceType: type,
           deviceIndex: (index % 3) + 1,
-          device: type === 'adsb' ? 'ADS-B Ground Receiver' : `${type} station ${(index % 3) + 1}`,
+          device: `${type} station ${(index % 3) + 1}`,
           businessTime: '2026-03-04 12:10:00',
           lng: target.lng + typeIndex * 0.0008,
           lat: target.lat - typeIndex * 0.0006,

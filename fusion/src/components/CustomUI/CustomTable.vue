@@ -61,8 +61,7 @@ onMounted(() => {
     background-color: var(--custom-fill-color-lighter);
   }
   .el-table__cell {
-    min-width: 120px;
-    padding: 12px 0;
+    padding: 11px 0;
   }
   i.iconfont {
     font-size: 18px;

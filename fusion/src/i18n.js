@@ -40,7 +40,6 @@ const realtimeChannels = {
   elint: '电子侦察',
   radar: '雷情',
   comm: '通信侦察',
-  adsb: 'ADS-B',
 }
 
 export const zhCN = {
@@ -83,7 +82,7 @@ export const zhCN = {
       fusedTargets: '已融合目标',
       fusedNote: '统一航迹替代来源成员独立展示',
       independentObjects: '独立未融对象',
-      independentNote: '雷达 / ADS-B / 辐射源 / 通信',
+      independentNote: '雷达 / 辐射源 / 通信 / 其他',
       reduction: '态势目标精简率',
       reductionNote: '{source} 个来源对象 → {total} 个态势节点',
       fusionRate: '融合率',
@@ -118,14 +117,14 @@ export const zhCN = {
     // 注意:realtime.js 中的常量表引用以下三个命名空间(anomaly / intent / realtime),
     // 它们是页面与服务的共享字典,不属于单个页面,故放在 multiSourceFusion 顶层。
     // ===== 数据种类对齐:各分析页共用的"接入通道"口径 =====
-    // 与"多源对象查看"的 4 类通道(电子侦察/雷情/通信侦察/ADS-B)完全一致。
-    // 放在顶层是因为异常分析/差异分析/意图分析/告警页都要用,不属于任何单个页面。
+    // 与"多源对象查看"的接入通道(电子侦察/雷情/通信侦察)完全一致。
+    // 放在顶层是因为异常分析/差异分析/意图分析等页面都要用,不属于任何单个页面。
     accessChannel: '接入通道',
     accessChannelShort: '通道',
     byAccessChannel: '按接入通道分布',
     byAccessChannelNote: '与多源对象查看的通道口径一致',
     radarAnchorNote:
-      '源数据中每个融合目标均以雷达（雷情 + 电子侦察）为锚点，故这两类计数等于目标总数；通信侦察、ADS-B 的数值才反映各通道的独立贡献。',
+      '源数据中融合目标以雷达探测与电子侦察为主要锚点，通信侦察补充载荷特征以提升多源交叉印证置信度。',
     channelSumNote: '一个目标可关联多个通道，故各通道之和可能大于目标总数',
     byAnomalyType: '按异常类型分布',
     channelCoverageNote: '已出现异常的通道数 / 总通道数',
@@ -153,117 +152,13 @@ export const zhCN = {
         alertAcknowledged: '告警 {id} 已确认处置',
       },
     },
-    // ===== 民航监视交叉校验场景(异常/差异/意图三页共用) =====
-    // 与上面通用字典并列。本场景把结论拆成四轴:
-    //   身份(它是谁) / 状态(怎么飞) / 意图(想干什么) / 威胁(要不要处置)。
-    // 意图只留 4 类 + 未判定,飞行阶段与观测异常不再占用意图标签。
-    civil: {
-      // 异常类型(单源一致性)
-      anomalyTypes: {
-        emitterMismatch: '辐射源特征不符民航',
-        airborneFireControl: '机载火控雷达开机',
-        adsbLost: 'ADS-B 广播中断',
-        altitudeProfile: '高度剖面偏离民航常规',
-        speedProfile: '速度剖面偏离民航常规',
-        routeDeviation: '偏离申报航路',
-        headingJump: '航向突变',
-      },
-      // 差异类型(多源目标集合比对)
-      discrepancyKinds: {
-        ghost: '黑目标(雷达有 / ADS-B 无)',
-        radarOnly: '仅雷达可见(ADS-B 已中断)',
-        deviation: '观测偏差超阈值',
-        missing: '漏探(ADS-B 有 / 雷达无)',
-        orphanEmitter: '不明辐射源(无对应民航目标)',
-        identityConflict: '身份三源不一致',
-      },
-      // 身份轴:答"它是谁"
-      identityKinds: {
-        civil: '民航',
-        military: '军航',
-        suspect: '冒用民航身份',
-        unknown: '无广播身份',
-      },
-      // 状态轴:答"它在怎么飞",纯观测
-      flightPhases: {
-        cruise: '巡航',
-        terminal: '进离场爬降',
-        holding: '盘旋等待',
-        lowLevel: '低空活动',
-        veryLow: '超低空',
-        unclassified: '阶段无法归类',
-      },
-      // 意图标签:只回答"它想干什么"(4 类 + 未判定)
-      intentTypes: {
-        reconnaissance: '抵近侦察',
-        intrusion: '空域侵入',
-        strikePrep: '突击准备',
-        innocentPassage: '无害通过',
-        undetermined: '未判定',
-      },
-      // 意图判据维度
-      dimensions: {
-        behavior: '行为',
-        spatial: '空间',
-        capability: '能力',
-        legitimacy: '合法性',
-      },
-      // 威胁等级:与意图正交,排序/染色/推送都用它
-      threats: {
-        none: '无',
-        low: '低',
-        attention: '关注',
-        high: '高',
-        urgent: '紧急',
-      },
-      // 意图规则库名称(与 civil-analysis.js 的 INTENT_RULES 一一对应)
-      ruleNames: {
-        R1: '抵近侦察(身份不可信 + 贴近边境 / 偏离申报航路)',
-        R2: '空域侵入(进入管制空域)',
-        R3: '突击准备(超低空高速突入 + 火控开机)',
-        R4: '无害通过(身份可验证 + 空间合规 + 剖面可解释)',
-      },
-      // 四轴标题
-      axisIdentity: '身份',
-      axisPhase: '状态',
-      axisIntent: '意图',
-      axisThreat: '威胁',
-      // 页面标签
-      emitter: '辐射源',
-      emitterType: '辐射源类型',
-      rf: '射频',
-      pri: '重频',
-      beamWidth: '波束宽度',
-      expected: '民航特征范围',
-      observed: '实测值',
-      checkItem: '校验项',
-      pass: '符合',
-      fail: '不符',
-      targetCount: '目标数比对',
-      adsbValid: 'ADS-B 有效目标',
-      radarTracks: '雷达航迹',
-      emitterCount: '辐射源',
-      ghostTarget: '多余目标',
-      ruleLibrary: '意图规则库',
-      matchedRules: '命中规则',
-      inferenceChain: '推理依据',
-      suspectedType: '推测类型',
-      recommendation: '处置建议',
-      confidence: '置信度',
-      // 态势联动
-      flaggedTitle: '交叉校验异常目标',
-      flaggedNote: '异常/差异结论已同步到态势图',
-      pushToSituation: '推送至实时态势',
-      routeLabel: '民航航路',
-      coverageLabel: '辐射源覆盖范围',
-    },
     // ===== 子系统 2:目标跟踪与分析(实时) =====
     tracking: {
       subsystem: '目标跟踪与分析系统',
       subsystemDescription: '实时接入多源数据，持续跟踪目标状态，分析异常、差异与意图。',
       // 2.1 多源实时数据接入
       ingestTitle: '多源实时数据接入',
-      ingestDescription: '电子侦察、雷情、通信侦察、ADS-B 四类通道的接入状态与链路质量',
+      ingestDescription: '电子侦察、雷情、通信侦察等通道的接入状态与链路质量',
       ingestMenu: '数据接入',
       channel: '接入通道',
       channelStatus: '通道状态',
@@ -365,15 +260,15 @@ export const zhCN = {
         },
       },
     },
-    sourcesMenu: '多源对象查看',
-    resultsMenu: '融合结果',
-    situationMenu: '实时综合态势',
+    sourcesMenu: '实时侦察',
+    resultsMenu: '融合目标',
+    situationMenu: '实时态势',
     portal: '统一门户',
     returnPortal: '门户',
     collapseMenu: '收起菜单',
     expandMenu: '展开菜单',
     sourceTitle: '多源对象查看',
-    sourceDescription: '统一查看雷达辐射源、通信目标、雷达探测目标与 ADS-B 对象的本体状态',
+    sourceDescription: '统一查看雷达辐射源、通信目标、雷达探测目标与其他来源对象的本体状态',
     // 接入通道概览(原"数据接入"页并入多源对象查看)
     ingestOverview: '接入通道概览',
     ingestOverviewNote: '点击通道卡片可按该通道筛选下方对象',
@@ -388,9 +283,9 @@ export const zhCN = {
     sourceTotal: '来源对象总数',
     targetTotal: '融合目标总数',
     statsCards: {
-      statsCollapse: '收起统计',
-      statsExpand: '展开统计',
-      sourceTotalNote: '雷达辐射源 / 通信目标 / 探测目标 / ADS-B',
+      statsCollapse: '收起筛选条件',
+      statsExpand: '展开筛选条件',
+      sourceTotalNote: '雷达辐射源 / 通信目标 / 探测目标 / 其他',
       fusedNote: '已关联融合目标本体',
       independentNote: '尚未参与融合的来源对象',
       delayedNote: '业务时间迟到或失效的对象',
@@ -398,7 +293,7 @@ export const zhCN = {
       communicationNote: '通信侦察来源对象',
       radarTrackNote: '雷达探测来源对象',
       otherLabel: '其他',
-      otherNote: '含 ADS-B 对象等其他来源',
+      otherNote: '其他侦察来源对象',
       targetTotalNote: '当前自动融合形成的有效目标',
       confirmedNote: '已确认的融合结果',
       unconfirmedNote: '待人工确认的融合结果',
@@ -475,7 +370,7 @@ export const zhCN = {
     targetOperation: '详情',
     edit: '人工编辑',
     noTargets: '暂无匹配的融合目标',
-    algorithmFootnote: 'ADS-B锚点 · 多源关联融合',
+    algorithmFootnote: '多源时空关联 · 载荷特征推理融合',
     calcSuccess: '示例融合计算完成：共 {total} 个目标，更新 {updated} 个待融合目标',
     calcFailed: '示例计算失败，请重试',
     loadFailed: '数据加载失败，请重试',
@@ -535,6 +430,13 @@ export const zhCN = {
     speed: '航速',
     altitude: '高度',
     attrs: {
+      model: '目标型号',
+      threatLevel: '威胁等级',
+      emitterModel: '雷达辐射源型号',
+      commModel: '通信设备型号',
+      workMode: '工作模式',
+      signalNote: '信号特征说明',
+      detail: '侦察明细',
       emitterName: '辐射源名称',
       band: '工作频段',
       carrier: '载频',
@@ -549,10 +451,7 @@ export const zhCN = {
       trackingRadar: '探测雷达',
       rcs: '目标截面积',
       trackQuality: '航迹质量',
-      icaoAddress: 'ICAO地址',
-      flightNumber: '航班号',
       aircraftType: '机型',
-      transponderCode: '应答机编码',
       protocol: '数据协议',
     },
     values: {
@@ -561,12 +460,11 @@ export const zhCN = {
       stable: '稳定',
       pending: '待确认',
       manualCorrection: '人工关联修正',
-      adsbAnchor: 'ADS-B锚点驱动',
+      radarAnchor: '雷情航迹锚点驱动',
       sourceComparison: '来源属性比对',
       fusionRecognition: '多源融合识别',
       completedReview: '已完成来源关联人工复核',
       radarStation: '雷达站-{index}',
-      adsbStation: 'ADS-B地面接收站',
       targetName: '融合目标 {index}',
       xBand: 'X 波段',
     },
@@ -575,7 +473,6 @@ export const zhCN = {
       radarEmitter: '雷达辐射源',
       communication: '通信目标',
       radarTrack: '雷达探测目标',
-      adsb: 'ADS-B对象',
     },
     categories: { aircraft: '航空器', ship: '舰船', ground: '地面目标', unknown: '未识别目标' },
     statuses: { auto: '自动融合', manual: '人工修正', pending: '待融合' },
@@ -641,11 +538,11 @@ export const zhCN = {
       overview:
         '当前接入 {sources} 个来源对象，其中 {bound} 个已参与融合；\n融合目标共 {targets} 个。\n现有 {anomalyTargets} 个目标存在异常（合计 {anomalyTotal} 起），待处置告警 {alerts} 条。',
       anomaly:
-        '当前共检测到 {total} 起异常，主要集中在：{detail}。\n可前往“异常分析”页按接入通道或等级查看明细。',
+        '当前共检测到 {total} 起异常，主要集中在：{detail}。\n可在“实时综合态势”页右下角的融合提示浮窗定位对应目标。',
       anomalyEmpty: '当前未检测到异常，目标状态平稳。',
-      channels: '各接入通道情况：\n{detail}\n“多源对象查看”页可直接点击通道卡片筛选对应对象。',
+      channels: '各接入通道情况：\n{detail}\n“多源对象查看”页可直接点击统计卡片筛选对应对象。',
       usage:
-        '系统主要功能：\n· {sources}：查看各类来源对象与接入通道状态\n· {results}：查看融合目标与识别结果\n· {situation}：融合目标与未融对象的综合态势\n其余分析页（异常、差异、意图、告警）可按接入通道横向对比。',
+        '系统主要功能：\n· {sources}：查看雷达辐射源、通信目标、雷达探测目标等来源对象\n· {results}：查看融合目标、来源成员、轨迹与载荷推理型号\n· {situation}：融合目标与未融对象的综合态势地图与航迹回放',
       fallback:
         '抱歉，这个问题我暂时无法解答。\n您可以试试问我：当前态势总览、有哪些异常、各通道融合情况，或系统功能怎么用。',
     },

@@ -50,8 +50,8 @@ const seeded = (seed) => {
 
 // --- 常量表:接入通道 / 异常 / 意图 -----------------------------------------
 // 接入通道按现有 mock 数据的真实类型分布定义:
-// 电子侦察(辐射源)、雷情(雷达探测)、通信侦察(通信目标)、ADS-B。
-// 注:"通信目标(COMM)"在快照中占 65/83,单独作为一类通道,否则大量对象无处归属。
+// 电子侦察(辐射源)、雷情(雷达探测)、通信侦察(通信目标)。
+// 注:"通信目标(COMM)"单独作为一类通道，便于按来源通道统计融合与异常分布。
 // 色板与 Intelligence-production 原型保持同一套(蓝 / 青 / 紫 / 黄 / 红)
 // 高危 / 异常用柔和的 #ef7777(参考系统里 5 类风险色的一档),
 // 更重的红留给 --custom-color-danger(#f32f60)这类"必须立刻处置"的语义。
@@ -62,7 +62,6 @@ export const ingestChannels = [
   { key: 'elint', label: 'multiSourceFusion.realtime.channels.elint', type: 'radarEmitter', icon: 'icon-radio', color: '#64b8ff' },
   { key: 'radar', label: 'multiSourceFusion.realtime.channels.radar', type: 'radarTrack', icon: 'icon-location', color: '#17c7bb' },
   { key: 'comm', label: 'multiSourceFusion.realtime.channels.comm', type: 'communication', icon: 'icon-message', color: '#aa87f5' },
-  { key: 'adsb', label: 'multiSourceFusion.realtime.channels.adsb', type: 'adsb', icon: 'icon-aircraft-platform', color: '#e6b01d' },
 ]
 
 export const anomalyTypes = [

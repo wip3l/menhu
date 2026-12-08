@@ -196,10 +196,12 @@ onBeforeUnmount(() => sortableInstance?.destroy())
 
 <style scoped lang="scss">
 .history-tab {
-  width: calc(100% - 440px);
+  flex: 1;
+  min-width: 0;
+  margin-right: 16px;
   padding-bottom: 1px;
   .tab-item {
-    width: 200px;
+    width: 176px;
     height: 100%;
     padding: 0 12px;
     border-radius: 6px 6px 0 0;

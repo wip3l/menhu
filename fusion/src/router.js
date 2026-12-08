@@ -1,14 +1,12 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 
 // 子系统 2：目标跟踪与分析系统（多源轨迹融合与型号判定）
-// 精简为三页闭环：多源对象接入 -> 融合结果与型号判定 -> 实时融合态势
-// 原「意图分析」已上移至子系统 4（战场态势分析研判系统）；
-// 原「一致性分析」已收敛为融合结果与态势中的异常标记（如无 ADS-B 静默、特征冲突）。
+// 三页闭环：多源对象查看 -> 融合结果 -> 实时综合态势（与参考系统结构一致）
 const subsystem = 'multiSourceFusion'
 
 const routes = [
-  { path: '/', redirect: '/multi-source-fusion/situation' },
-  { path: '/multi-source-fusion', redirect: '/multi-source-fusion/situation' },
+  { path: '/', redirect: '/multi-source-fusion/sources' },
+  { path: '/multi-source-fusion', redirect: '/multi-source-fusion/sources' },
   {
     path: '/multi-source-fusion/sources',
     name: 'fusionSources',
@@ -30,9 +28,9 @@ const routes = [
   // 旧路径兼容重定向，避免书签或历史链接失效
   { path: '/multi-source-fusion/ingest', redirect: '/multi-source-fusion/sources' },
   { path: '/multi-source-fusion/tracking', redirect: '/multi-source-fusion/situation' },
-  { path: '/multi-source-fusion/consistency', redirect: '/multi-source-fusion/results' },
-  { path: '/multi-source-fusion/anomaly', redirect: '/multi-source-fusion/results' },
-  { path: '/multi-source-fusion/discrepancy', redirect: '/multi-source-fusion/results' },
+  { path: '/multi-source-fusion/anomaly', redirect: '/multi-source-fusion/situation' },
+  { path: '/multi-source-fusion/consistency', redirect: '/multi-source-fusion/situation' },
+  { path: '/multi-source-fusion/discrepancy', redirect: '/multi-source-fusion/situation' },
   { path: '/multi-source-fusion/intent', redirect: '/multi-source-fusion/situation' },
   { path: '/multi-source-fusion/alert', redirect: '/multi-source-fusion/situation' },
   { path: '/:catchAll(.*)', redirect: '/multi-source-fusion/situation' },

@@ -1,6 +1,7 @@
 <template>
   <div class="situation-map">
     <div ref="container" class="amap-host"></div>
+    <GisAttribution v-if="satellite && !mapError" />
     <el-alert
       v-if="mapError"
       class="map-notice"
@@ -10,9 +11,8 @@
       show-icon
     />
     <div class="map-tools">
-      <!-- 供父组件插入地图悬浮控件(如"图层设置"),与"复位视口"同列排在右上角 -->
+      <!-- 供父组件插入地图悬浮控件 -->
       <slot name="map-tools"></slot>
-      <el-button @click="resetView">{{ $t('multiSourceFusion.situation.resetView') }}</el-button>
     </div>
   </div>
 </template>
@@ -23,7 +23,8 @@
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { targetNameLabel } from '../utils/format.js'
-import { getArcgisImageryTileUrl } from '../../../../../src/shared/ew-knowledge-bridge.js'
+import GisAttribution from '../../../../../src/components/GisAttribution.vue'
+import { createArcgisTileLayer } from '../../../../../src/shared/arcgis-basemap.js'
 
 const props = defineProps({
   records: { type: Array, default: () => [] },
@@ -50,11 +51,10 @@ let map,
 const markerMap = new Map()
 const trackMap = new Map()
 const colors = {
-  // 与参考系统一致的类别色:融合目标用主强调黄,雷达航迹用主蓝,ADS-B 用青,
+  // 与参考系统一致的类别色:融合目标用主强调黄,雷达航迹用主蓝,
   // 辐射源用柔红,通信目标用浅紫,其余为灰蓝
   fused: '#f0c53a',
   radarTrack: '#64b8ff',
-  adsb: '#17c7bb',
   radarEmitter: '#ef7777',
   communication: '#aa87f5',
   other: '#9ba8b8',
@@ -316,23 +316,18 @@ const renderGeometry = () => {
 onMounted(async () => {
   try {
     const AMap = await loadAMap()
+    satelliteLayer = createArcgisTileLayer(AMap, 0.92)
     map = new AMap.Map(container.value, {
       // 演示区中心:摩洛哥东北部 ~ 阿尔及利亚西北部边境
       center: [-1.55, 33.8],
       zoom: 7,
       zooms: [3, 18],
-      mapStyle: 'amap://styles/dark',
+      layers: [satelliteLayer],
+      showLabel: false,
       viewMode: '2D',
       animateEnable: false,
       resizeEnable: true,
     })
-    satelliteLayer = new AMap.TileLayer({
-      tileUrl: getArcgisImageryTileUrl(),
-      zooms: [3, 18],
-      zIndex: 1,
-      opacity: 0.92,
-    })
-    satelliteLayer.setMap(map)
     if (!props.satellite) satelliteLayer.hide()
     // 跨过高倍缩放阈值时整体重渲染,切换非融合目标标签的显隐
     zoomListener = () => {

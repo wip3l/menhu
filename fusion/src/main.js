@@ -32,6 +32,5 @@ window.$message = ElementPlus.ElMessage
 window.$t = i18n.global.t
 
 appStore.initApp()
-document.title = '目标跟踪与分析系统'
 
 router.isReady().then(() => app.mount('#app'))

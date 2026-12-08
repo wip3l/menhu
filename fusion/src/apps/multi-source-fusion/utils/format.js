@@ -48,7 +48,6 @@ export const targetNameLabel = (name) => {
 
 export const deviceLabel = (record) => {
   if (!record?.deviceType) return record?.device || '—'
-  if (record.deviceType === 'adsb') return translate('multiSourceFusion.values.adsbStation')
   return `${optionLabel([{ value: record.deviceType, label: `multiSourceFusion.types.${record.deviceType}` }], record.deviceType)} · ${translate('multiSourceFusion.values.radarStation', { index: record.deviceIndex })}`
 }
 

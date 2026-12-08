@@ -20,7 +20,7 @@ import { ingestChannels } from '../services/realtime.js'
 
 // 统一的"来源类型/接入通道"展示组件。
 // 各分析页共用同一套通道字典(ingestChannels),保证与"多源对象查看"页的
-// 4 类接入通道(电子侦察/雷情/通信侦察/ADS-B)口径完全一致。
+// 接入通道(电子侦察/雷情/通信侦察)口径完全一致。
 const props = defineProps({
   types: { type: Array, default: () => [] },
   // 单行模式:只显示前 max 个,其余折叠为 +N(悬停 title 给出完整清单)

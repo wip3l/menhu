@@ -1,9 +1,13 @@
 import { targetCategories, fusionStates } from '../data/demo.js'
-import { createMockWorldData, toFusionTargetRecord, buildSourcesForTarget } from '../data/mock-world.js'
+import {
+  createMockWorldData,
+  toFusionTargetRecord,
+  buildSourcesForTarget,
+  enrichFusionRecord,
+} from '../data/mock-world.js'
 import { targetNameLabel } from '../utils/format.js'
 import {
   DYNAMIC_FUSION_SCENARIOS,
-  enrichFusionTarget,
   findOsintProfile,
   resetSharedFusionTargets,
   saveSharedFusionTargets,
@@ -71,21 +75,18 @@ export const createFusionService = (initialData = createMockWorldData()) => {
         speed: t.speed,
         heading: t.heading,
         businessTime: t.businessTime,
-        hasAdsb: Boolean(t.hasAdsb),
-        adsbModel: t.adsbModel || '',
-        adsbIcao: t.adsbIcao || '',
-        callsign: t.callsign || '',
         radarModel: t.radarModel || '',
         radarBand: t.radarBand || '',
         radarRfMHz: t.radarRfMHz ?? null,
+        radarPriUs: t.radarPriUs ?? null,
         radarMode: t.radarMode || '',
         commModel: t.commModel || '',
         commBand: t.commBand || '',
         confirmedModel: t.confirmedModel || '',
+        modelConfirmMode: t.modelConfirmMode || '',
         fusionState: t.fusionState,
         status: t.status,
         newlyFused: Boolean(t.newlyFused),
-        adsbDropped: Boolean(t.adsbDropped),
         statusTags: t.statusTags || [],
         anomalyTags: t.anomalyTags || [],
         memberSources: t.memberSources || [],
@@ -120,6 +121,8 @@ export const createFusionService = (initialData = createMockWorldData()) => {
       ...source,
       targetName: target?.name || '',
       targetModel: target?.model || '',
+      targetCategory: target?.category || '',
+      targetPlatformType: target?.category === 'aircraft' ? target.osintProfile?.category || '' : '',
       participation: source.targetId ? 'fused' : 'independent',
     }
   }
@@ -154,24 +157,25 @@ export const createFusionService = (initialData = createMockWorldData()) => {
       .map((target) => enrichTarget(target))
     const mergedIds = new Set(targets.flatMap((target) => target.members.map((member) => member.id)))
     const fusedSourceCount = targets.reduce((sum, target) => sum + target.memberIds.length, 0)
-    const unfusedSources = data.sources
-      .filter((source) => !mergedIds.has(source.id))
-      .map((source) => enrichSource(source))
-    const totalSourceCount = fusedSourceCount + unfusedSources.length
-    const situationTargetCount = targets.length + unfusedSources.length
+    const allSources = data.sources.map((source) => enrichSource(source))
+    const unfusedSources = allSources.filter((source) => !mergedIds.has(source.id))
+    const totalSourceCount = allSources.length
+    const fusionRate = totalSourceCount ? Math.round((fusedSourceCount / totalSourceCount) * 100) : 0
+    const situationTargetCount = targets.length + allSources.length
     return {
       targets,
       sources: unfusedSources,
+      allSources,
       stats: {
         totalSourceCount,
         fusedSourceCount,
         unfusedSourceCount: unfusedSources.length,
         fusionTargetCount: targets.length,
-        adsbLockedCount: targets.filter((t) => t.hasAdsb).length,
-        osintInferredCount: targets.filter((t) => !t.hasAdsb).length,
+        osintInferredCount: targets.length,
         situationTargetCount,
+        fusionRate,
         reductionRate: totalSourceCount
-          ? +(((totalSourceCount - situationTargetCount) / totalSourceCount) * 100).toFixed(1)
+          ? +(((totalSourceCount - (targets.length + unfusedSources.length)) / totalSourceCount) * 100).toFixed(1)
           : 0,
       },
       sourceTotal: totalSourceCount,
@@ -210,10 +214,10 @@ export const createFusionService = (initialData = createMockWorldData()) => {
             (contains(target.id, query.keyword) ||
               contains(targetNameLabel(target.name), query.keyword) ||
               contains(target.model, query.keyword)) &&
-            (!query.fusionState || target.fusionState === query.fusionState) &&
+            (!query.fusionState ||
+              normalizeFusionState(target) === query.fusionState ||
+              target.status === query.fusionState) &&
             (!query.category || target.category === query.category) &&
-            (!query.method ||
-              (query.method === 'adsb' ? Boolean(target.hasAdsb) : !target.hasAdsb)) &&
             inRange(target.businessTime, query.timeRange)
         )
         .map((target) => enrichTarget(target, query))
@@ -236,17 +240,28 @@ export const createFusionService = (initialData = createMockWorldData()) => {
     getTarget: asynchronous((id, options = {}) => {
       return clone(enrichTarget(findRecord('targets', id, options), options))
     }),
-    // 人工采纳推荐型号（开源情报库推理结果人工确认）
-    confirmTargetModel: asynchronous((id, modelName, probability = 100) => {
+    // 人工确认目标型号（支持一键确认候选型号或自行输入型号）
+    confirmTargetModel: asynchronous((id, modelName, probability = 100, options = {}) => {
+      const cleanModel = String(modelName || '').trim()
+      if (!cleanModel) throw new Error('请输入目标型号')
       const target = findRecord('targets', id)
       const prevModel = target.model
-      const prof = findOsintProfile(modelName)
-      target.confirmedModel = modelName
-      target.model = modelName
+      const prevFusionState = normalizeFusionState(target)
+      const prof = findOsintProfile(cleanModel)
+      const isCandidate = (target.inference?.candidates || []).some(
+        (cand) => cand.model === cleanModel
+      )
+      const confirmMode = options.source || (isCandidate ? 'candidate' : 'custom')
+      const recognitionSource =
+        confirmMode === 'custom' ? '人工输入确认型号' : '人工确认候选型号'
+
+      target.confirmedModel = cleanModel
+      target.modelConfirmMode = confirmMode
+      target.model = cleanModel
       target.probability = probability
       target.confidence = +(probability / 100).toFixed(2)
-      target.osintId = prof?.osintId || target.osintId
-      target.osintProfile = prof || target.osintProfile
+      target.osintId = prof?.osintId || ''
+      target.osintProfile = prof || null
       target.fusionState = 'confirmed'
       target.status = 'manual'
       target.edits ||= []
@@ -254,14 +269,24 @@ export const createFusionService = (initialData = createMockWorldData()) => {
         time: nowStr(),
         operator: '值班分析员',
         summary: 'multiSourceFusion.editSummary',
-        previous: { name: target.name, model: prevModel, category: target.category, fusionState: target.fusionState },
-        changes: { name: target.name, model: modelName, category: target.category, fusionState: 'confirmed' },
+        previous: {
+          name: target.name,
+          model: prevModel,
+          category: target.category,
+          fusionState: prevFusionState,
+        },
+        changes: {
+          name: target.name,
+          model: cleanModel,
+          category: target.category,
+          fusionState: 'confirmed',
+        },
       })
       target.recognition ||= []
       target.recognition.unshift({
         businessTime: nowStr(),
-        source: '人工采纳开源情报库推荐型号',
-        model: modelName,
+        source: recognitionSource,
+        model: cleanModel,
         category: target.category,
         confidence: target.confidence,
       })
@@ -355,14 +380,12 @@ export const createFusionService = (initialData = createMockWorldData()) => {
         return {
           replayed: true,
           target: clone(enrichTarget(candidate)),
-          message: candidate.hasAdsb
-            ? `${candidate.id} 融合目标，型号为 ${candidate.model}（ADS-B锁定）`
-            : `${candidate.id} 融合目标，型号为 ${candidate.model}，概率 ${candidate.probability}%`,
-          methodLabel: candidate.inference?.methodLabel || (candidate.hasAdsb ? 'ADS-B 轨迹融合锁定' : '载荷+开源情报库推理'),
+          message: `${candidate.id} 融合目标，型号为 ${candidate.model}，概率 ${candidate.probability}%`,
+          methodLabel: candidate.inference?.methodLabel || '多源载荷 + 开源情报库推理',
           timestamp: nowStr(),
         }
       }
-      const enriched = enrichFusionTarget({
+      const enriched = enrichFusionRecord({
         ...nextScenario,
         businessTime: nowStr(),
       })
@@ -386,9 +409,7 @@ export const createFusionService = (initialData = createMockWorldData()) => {
       return {
         replayed: false,
         target: clone(enrichTarget(targetRecord)),
-        message: targetRecord.hasAdsb
-          ? `${targetRecord.id} 融合目标，型号为 ${targetRecord.model}（ADS-B锁定）`
-          : `${targetRecord.id} 融合目标，型号为 ${targetRecord.model}，概率 ${targetRecord.probability}%`,
+        message: `${targetRecord.id} 融合目标，型号为 ${targetRecord.model}，概率 ${targetRecord.probability}%`,
         methodLabel: targetRecord.inference.methodLabel,
         timestamp: targetRecord.businessTime,
       }

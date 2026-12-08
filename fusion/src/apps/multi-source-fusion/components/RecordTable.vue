@@ -11,7 +11,11 @@
       ><slot name="empty">{{ $t('multiSourceFusion.noData') }}</slot></template
     >
     <custom-table-column v-for="column in columns" :key="column.prop" v-bind="column">
-      <template #header>{{ column.label }}</template>
+      <template #header>
+        <span :class="{ 'fusion-table-header-nowrap': column.prop === 'memberTotal' }">
+          {{ column.label }}
+        </span>
+      </template>
       <template #default="{ row }">
         <slot :name="column.prop" :row="row"
           ><span>{{ column.format ? column.format(row) : (row[column.prop] ?? '—') }}</span></slot
@@ -30,5 +34,5 @@ defineProps({
   columns: { type: Array, required: true },
   height: { type: [String, Number], default: '100%' },
 })
-const rowKey = (row) => `${row.id || row.source || ''}-${row.businessTime || row.time || ''}`
+const rowKey = (row) => `${row.vid || row.id || row.source || ''}-${row.businessTime || row.time || ''}`
 </script>

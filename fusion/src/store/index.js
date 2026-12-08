@@ -26,7 +26,7 @@ export const appStore = reactive({
     icon: 'icon-data-source',
   },
   curModule: null,
-  // 精简为三页业务闭环：多源对象接入 -> 融合结果与型号判定 -> 实时融合态势
+  // 三页业务闭环：多源对象查看 -> 融合结果 -> 实时综合态势
   navigationList: [
     { key: 'fusionSources', to: '/multi-source-fusion/sources', icon: 'icon-data-source', label: 'multiSourceFusion.sourcesMenu', color: '#64b8ff' },
     { key: 'fusionResults', to: '/multi-source-fusion/results', icon: 'icon-pipeline', label: 'multiSourceFusion.resultsMenu', color: '#17c7bb' },

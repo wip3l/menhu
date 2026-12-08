@@ -375,7 +375,8 @@ template {
   --el-border-radius-base: 2px;
 }
 
-html.dark {
+html.dark,
+html.dark:root {
   color-scheme: dark;
   --el-color-primary: var(--custom-color-primary);
   --el-color-primary-light-3: var(--custom-color-primary-light-3);
