@@ -1,104 +1,536 @@
-const paths={book:'M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4z M20 4h-4a3 3 0 0 0-3 3 M20 4v14h-3a4 4 0 0 0-4 3 M7 8h3 M7 11h3 M16 8h2 M16 11h2',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',chevron:'m9 5 7 7-7 7',down:'m6 9 6 6 6-6',arrow:'M5 12h14 m-5-5 5 5-5 5',back:'M19 12H5 m5-5-5 5 5 5',star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z',folder:'M3 7V4h6l3 3h9v13H3z',layers:'m12 2 10 5-10 5L2 7z m-10 10 10 5 10-5 M2 17l10 5 10-5',graph:'M12 7V3 M5 17v-6h14v6 M12 11v6 M2 17h6v5H2z M9 17h6v5H9z M16 17h6v5h-6z M9 2h6v5H9z',pin:'M12 22s8-8 8-13A8 8 0 0 0 4 9c0 5 8 13 8 13z M15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',plane:'m3 11 7 1 1-8 2-2 2 10 6 3v2l-7-1-1 5-2 1-1-7-7-2z',radar:'M4 20h16 M9 20l2-7 M15 20l-2-7 M5 5a10 10 0 0 0 14 14L5 5z M15 3a6 6 0 0 1 6 6 M15 7a2 2 0 0 1 2 2',signal:'M2 8a16 16 0 0 1 20 0 M5 12a11 11 0 0 1 14 0 M8 16a6 6 0 0 1 8 0 M12 20h.01',ship:'M3 15l9-4 9 4-3 6H6z M7 13V7h10v6 M10 7V3h4v4 M2 22l3-1 3 1 4-1 4 1 3-1 3 1',target:'M22 12h-4 M6 12H2 M12 2v4 M12 18v4 M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',route:'M4 20h16 M8 16l-3 4 M16 16l3 4 M12 17s5-5 5-8a5 5 0 0 0-10 0c0 3 5 8 5 8z M14 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0',document:'M6 2h9l5 5v15H6z M15 2v6h5 M9 12h8 M9 16h8',media:'M3 5h18v14H3z m7 4 6 3-6 3z',bolt:'m13 2-9 12h7l-1 8 10-13h-8z',software:'M3 4h18v16H3z M3 8h18 m-13 4-2 2 2 2 m8-4 2 2-2 2',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2',filter:'M3 5h18l-7 8v6l-4 2v-8z',list:'M8 5h13 M8 12h13 M8 19h13 M3 5h.01 M3 12h.01 M3 19h.01',save:'M4 3h14l3 3v15H3V3z M7 3v6h10V3 M7 21v-8h10v8',close:'m6 6 12 12 M6 18 18 6',copy:'M9 8h12v13H9z M15 8V3H3v13h6',expand:'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5',sort:'M8 3v18 m-4-4 4 4 4-4 M14 5h7 M14 10h5 M14 15h3',columns:'M3 4h18v16H3z M9 4v16 M15 4v16',check:'m5 12 4 4L19 6',menu:'M3 6h18 M3 12h18 M3 18h18',database:'M21 6c0 2-4 4-9 4S3 8 3 6s4-4 9-4 9 2 9 4z M3 6v12c0 2 4 4 9 4s9-2 9-4V6 M3 12c0 2 4 4 9 4s9-2 9-4',compass:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 m-6-3-2 6-6 2 2-6z',logo:'M3 3l8 7v4l-8 7v-6l5-3-5-3z M21 3l-8 7v4l8 7v-6l-5-3 5-3z'};
-const ico=(name,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.grid}"/></svg>`;
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const groups=[['all','全部类型','grid'],['equipment','装备与设施','plane'],['signal','信号与目标','signal'],['space','空间与轨迹','route'],['activity','事件与组织','graph'],['content','文档与媒体','document'],['software','软件与服务','software']];
-const styleMap={equipment:['#85acf4','#23344c'],signal:['#6cc2b5','#1d3636'],space:['#8db4ff','#22344f'],activity:['#bea0e8','#302b42'],content:['#d1ac74','#373023'],software:['#99a7bd','#29313d']};
-const rawTypes=[['主航线','main_route',7,'space','route'],['电子目标','elec_object',731,'signal','target'],['雷达设备','radar',17,'equipment','radar'],['飞机装备','plane',83,'equipment','plane'],['通信设备','comm',18,'equipment','signal'],['航迹','flight_mission',898,'space','route'],['雷达目标','radar_object',90,'signal','target'],['通信目标','comm_object',90,'signal','target'],['通信网','comm_net',24,'signal','graph'],['导弹装备','missile',21,'equipment','bolt'],['事件','event',15,'activity','clock'],['文档','document',0,'content','document'],['多媒体','media',6,'content','media'],['机场','airport',9,'space','plane'],['任务区域','active_area',15,'space','pin'],['雷达通信车','comm_radar_vehicle',8,'equipment','radar'],['舰船装备','ship',0,'equipment','ship'],['光电设备','optoelectronic',0,'equipment','bolt'],['无人机装备','drone',0,'equipment','plane'],['侦察站','investigation',0,'equipment','radar'],['干扰站','inter_station',0,'equipment','signal'],['雷达信号','radar_signal',0,'signal','signal'],['通信信号','comm_signal',0,'signal','signal'],['干扰信号','inter_signal',0,'signal','signal'],['辐射源','radiation_source',0,'signal','radar'],['通信网活动','comm_net_activity',0,'activity','graph'],['部队','unit',0,'activity','graph'],['侦查行动软件','zcxdrj',0,'software','software'],['指挥控制软件','zhkzrj',0,'software','software'],['行车控制软件','xckzrj',0,'software','software'],['情报处理软件','qbclrj',0,'software','software'],['实时信息传输服务','ssxxcs',0,'software','software'],['文电服务软件','wdfwrj',0,'software','software'],['即时消息软件','jsxxrj',0,'software','software'],['IFF','iff',0,'equipment','signal'],['塔康','tacan',0,'equipment','pin'],['观测区域','observation_area',0,'space','pin'],['知识条目','knowledge_entry',0,'content','book'],['组织机构','organization',0,'activity','graph'],['数据服务','data_service',0,'software','database']];
-const types=rawTypes.map(([name,id,count,group,icon])=>({name,id,count,group,icon}));
-const total=types.reduce((s,t)=>s+t.count,0);
-const routeNames=['四月主航线','联合编队训练航线','区域观测航线','常规巡航航线','设备标定航线','综合验证航线','日常保障航线'];
-function records(t){return Array.from({length:t.count},(_,i)=>({id:`${t.id}-${String(i+1).padStart(4,'0')}`,name:t.id==='main_route'?routeNames[i]:`${t.name} · ${String(i+1).padStart(3,'0')}`,kind:t.id==='main_route'?['常规航线','训练航线','观测航线','常规航线','标定航线','验证航线','保障航线'][i]:'示例对象',segments:[12,8,16,6,10,14,9][i%7],relations:[8,12,6,15,4,9,7][i%7],status:i%4===2?'待核验':'已校验',source:i%3===1?'演示数据集 B':'演示数据集 A',date:`2026-10-${String(28-i%12).padStart(2,'0')}`,type:t.id}));}
-const recordCache=new Map();const data=t=>{if(!recordCache.has(t.id))recordCache.set(t.id,records(t));return recordCache.get(t.id);};
-function statsOf(t){
-  const list=data(t),total=list.length;
-  const pending=list.filter(r=>r.status==='待核验').length;
-  const verified=total-pending;
-  const srcA=list.filter(r=>r.source.endsWith('A')).length;
-  const sources=[{id:'演示数据集 A',label:'数据集 A',count:srcA},{id:'演示数据集 B',label:'数据集 B',count:total-srcA}].filter(x=>x.count);
-  const relSum=list.reduce((a,r)=>a+r.relations,0);
-  const relBuckets=[['≤4',0,4],['5–9',5,9],['10–14',10,14],['≥15',15,99]]
-    .map(([label,lo,hi])=>({label,count:list.filter(r=>r.relations>=lo&&r.relations<=hi).length}));
-  const dates=list.map(r=>r.date).sort();
-  const latest=dates.length?dates[dates.length-1]:'—';
-  const days=Array.from({length:12},(_,i)=>`2026-10-${String(28-i).padStart(2,'0')}`).reverse()
-    .map(d=>({date:d,count:list.filter(r=>r.date===d).length}));
-  // 取第一个取值不唯一的业务字段做类别分布，避免出现“全部同一值”的空图表
-  let catKey=null,categories=[];
-  for(const key of ['field1','field2','field3']){
-    const values=[...new Set(list.map(r=>r[key]).filter(v=>v!==undefined))];
-    if(values.length>1){catKey=key;const m=new Map();list.forEach(r=>m.set(r[key],(m.get(r[key])||0)+1));categories=[...m.entries()].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count).slice(0,4);break;}
-  }
-  return {total,verified,pending,sources,avgRel:total?relSum/total:0,maxRel:total?Math.max(...list.map(r=>r.relations)):0,latest,days,relBuckets,categories,catKey};
+const paths = {
+  back: "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z",
+  arrow: "M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z",
+  chevron: "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z",
+  down: "M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z",
+  search: "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z",
+  list: "M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z",
+  grid: "M3 11H11V3H3M5 5H9V9H5M13 21H21V13H13M15 15H19V19H15M3 21H11V13H3M5 15H9V19H5M13 3V11H21V3M19 9H15V5H19Z",
+  layers: "M12,18.54L19.37,12.8L21,14.07L12,21.07L3,14.07L4.62,12.81L12,18.54M12,16L3,9L12,2L21,9L12,16M12,4.53L6.26,9L12,13.47L17.74,9L12,4.53Z",
+  graph: "M21 16V13C21 11.89 20.11 11 19 11H13V8H15V2H9V8H11V11H5C3.89 11 3 11.89 3 13V16H1V22H7V16H5V13H11V16H9V22H15V16H13V13H19V16H17V22H23V16H21M11 4H13V6H11V4M5 20H3V18H5V20M13 20H11V18H13V20M21 20H19V18H21V20Z",
+  pin: "M12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5M12,2A7,7 0 0,1 19,9C19,14.25 12,22 12,22C12,22 5,14.25 5,9A7,7 0 0,1 12,2M12,4A5,5 0 0,0 7,9C7,10 7,12 12,18.71C17,12 17,10 17,9A5,5 0 0,0 12,4Z",
+  plane: "M20.56 3.91C21.15 4.5 21.15 5.45 20.56 6.03L16.67 9.92L18.79 19.11L17.38 20.53L13.5 13.1L9.6 17L9.96 19.47L8.89 20.53L7.13 17.35L3.94 15.58L5 14.5L7.5 14.87L11.37 11L3.94 7.09L5.36 5.68L14.55 7.8L18.44 3.91C19 3.33 20 3.33 20.56 3.91Z",
+  radar: "M19.07,4.93L17.66,6.34C19.1,7.79 20,9.79 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12C4,7.92 7.05,4.56 11,4.07V6.09C8.16,6.57 6,9.03 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12C18,10.34 17.33,8.84 16.24,7.76L14.83,9.17C15.55,9.9 16,10.9 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12C8,10.14 9.28,8.59 11,8.14V10.28C10.4,10.63 10,11.26 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12C14,11.26 13.6,10.62 13,10.28V2H12A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,9.24 20.88,6.74 19.07,4.93Z",
+  signal: "M12,21L15.6,16.2C14.6,15.45 13.35,15 12,15C10.65,15 9.4,15.45 8.4,16.2L12,21M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C14.03,12 15.9,12.67 17.4,13.8L19.2,11.4C17.19,9.89 14.7,9 12,9Z",
+  ship: "M6,6H18V9.96L12,8L6,9.96M3.94,19H4C5.6,19 7,18.12 8,17C9,18.12 10.4,19 12,19C13.6,19 15,18.12 16,17C17,18.12 18.4,19 20,19H20.05L21.95,12.31C22.03,12.06 22,11.78 21.89,11.54C21.76,11.3 21.55,11.12 21.29,11.04L20,10.62V6C20,4.89 19.1,4 18,4H15V1H9V4H6A2,2 0 0,0 4,6V10.62L2.71,11.04C2.45,11.12 2.24,11.3 2.11,11.54C2,11.78 1.97,12.06 2.05,12.31M20,21C18.61,21 17.22,20.53 16,19.67C13.56,21.38 10.44,21.38 8,19.67C6.78,20.53 5.39,21 4,21H2V23H4C5.37,23 6.74,22.65 8,22C10.5,23.3 13.5,23.3 16,22C17.26,22.65 18.62,23 20,23H22V21H20Z",
+  target: "M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z",
+  route: "M18,15A3,3 0 0,1 21,18A3,3 0 0,1 18,21C16.69,21 15.58,20.17 15.17,19H14V17H15.17C15.58,15.83 16.69,15 18,15M18,17A1,1 0 0,0 17,18A1,1 0 0,0 18,19A1,1 0 0,0 19,18A1,1 0 0,0 18,17M18,8A1.43,1.43 0 0,0 19.43,6.57C19.43,5.78 18.79,5.14 18,5.14C17.21,5.14 16.57,5.78 16.57,6.57A1.43,1.43 0 0,0 18,8M18,2.57A4,4 0 0,1 22,6.57C22,9.56 18,14 18,14C18,14 14,9.56 14,6.57A4,4 0 0,1 18,2.57M8.83,17H10V19H8.83C8.42,20.17 7.31,21 6,21A3,3 0 0,1 3,18C3,16.69 3.83,15.58 5,15.17V14H7V15.17C7.85,15.47 8.53,16.15 8.83,17M6,17A1,1 0 0,0 5,18A1,1 0 0,0 6,19A1,1 0 0,0 7,18A1,1 0 0,0 6,17M6,3A3,3 0 0,1 9,6C9,7.31 8.17,8.42 7,8.83V10H5V8.83C3.83,8.42 3,7.31 3,6A3,3 0 0,1 6,3M6,5A1,1 0 0,0 5,6A1,1 0 0,0 6,7A1,1 0 0,0 7,6A1,1 0 0,0 6,5M11,19V17H13V19H11M7,13H5V11H7V13Z",
+  document: "M6,2A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6M6,4H13V9H18V20H6V4M8,12V14H16V12H8M8,16V18H13V16H8Z",
+  book: "M19 1L14 6V17L19 12.5V1M21 5V18.5C19.9 18.15 18.7 18 17.5 18C15.8 18 13.35 18.65 12 19.5V6C10.55 4.9 8.45 4.5 6.5 4.5C4.55 4.5 2.45 4.9 1 6V20.65C1 20.9 1.25 21.15 1.5 21.15C1.6 21.15 1.65 21.1 1.75 21.1C3.1 20.45 5.05 20 6.5 20C8.45 20 10.55 20.4 12 21.5C13.35 20.65 15.8 20 17.5 20C19.15 20 20.85 20.3 22.25 21.05C22.35 21.1 22.4 21.1 22.5 21.1C22.75 21.1 23 20.85 23 20.6V6C22.4 5.55 21.75 5.25 21 5M10 18.41C8.75 18.09 7.5 18 6.5 18C5.44 18 4.18 18.19 3 18.5V7.13C3.91 6.73 5.14 6.5 6.5 6.5C7.86 6.5 9.09 6.73 10 7.13V18.41Z",
+  media: "M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M10,8V16L15,12L10,8Z",
+  bolt: "M11 9.47V11H14.76L13 14.53V13H9.24L11 9.47M13 1L6 15H11V23L18 9H13V1Z",
+  clock: "M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z",
+  columns: "M4 5V18H21V5H4M14 7V16H11V7H14M6 7H9V16H6V7M19 16H16V7H19V16Z",
+  close: "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
+  sort: "M18 21L14 17H17V7H14L18 3L22 7H19V17H22M2 19V17H12V19M2 13V11H9V13M2 7V5H6V7H2Z",
+  expand: "M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z",
+  filter: "M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z",
+  delete: "M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z",
+  plus: "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z",
+  branch: "M13,14C9.64,14 8.54,15.35 8.18,16.24C9.25,16.7 10,17.76 10,19A3,3 0 0,1 7,22A3,3 0 0,1 4,19C4,17.69 4.83,16.58 6,16.17V7.83C4.83,7.42 4,6.31 4,5A3,3 0 0,1 7,2A3,3 0 0,1 10,5C10,6.31 9.17,7.42 8,7.83V13.12C8.88,12.47 10.16,12 12,12C14.67,12 15.56,10.66 15.85,9.77C14.77,9.32 14,8.25 14,7A3,3 0 0,1 17,4A3,3 0 0,1 20,7C20,8.34 19.12,9.5 17.91,9.86C17.65,11.29 16.68,14 13,14M7,18A1,1 0 0,0 6,19A1,1 0 0,0 7,20A1,1 0 0,0 8,19A1,1 0 0,0 7,18M7,4A1,1 0 0,0 6,5A1,1 0 0,0 7,6A1,1 0 0,0 8,5A1,1 0 0,0 7,4M17,6A1,1 0 0,0 16,7A1,1 0 0,0 17,8A1,1 0 0,0 18,7A1,1 0 0,0 17,6Z",
+  check: "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z",
+  pending: "M11 7V13L16.2 16.1L17 14.9L12.5 12.2V7H11M20 12V18H22V12H20M20 20V22H22V20H20M18 20C16.3 21.3 14.3 22 12 22C6.5 22 2 17.5 2 12S6.5 2 12 2C16.8 2 20.9 5.4 21.8 10H19.7C18.8 6.6 15.7 4 12 4C7.6 4 4 7.6 4 12S7.6 20 12 20C14.4 20 16.5 18.9 18 17.3V20Z",
+  reset: "M14.73,20.83L17.58,18L14.73,15.17L16.15,13.76L19,16.57L21.8,13.76L23.22,15.17L20.41,18L23.22,20.83L21.8,22.24L19,19.4L16.15,22.24L14.73,20.83M13,19.88C13.04,20.18 12.94,20.5 12.71,20.71C12.32,21.1 11.69,21.1 11.3,20.71L7.29,16.7C7.06,16.47 6.96,16.16 7,15.87V10.75L2.21,4.62C1.87,4.19 1.95,3.56 2.38,3.22C2.57,3.08 2.78,3 3,3V3H17V3C17.22,3 17.43,3.08 17.62,3.22C18.05,3.56 18.13,4.19 17.79,4.62L13,10.75V19.88M5.04,5L9,10.06V15.58L11,17.58V10.05L14.96,5H5.04Z",
+  tray: "M2 12H4V17H20V12H22V17A2 2 0 0 1 20 19H4A2 2 0 0 1 2 17Z",
 }
-function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
-const state={page:'home',group:'all',type:null,homeSearch:'',onlyData:false,typeSort:'default',view:'cards',search:'',status:'',source:'',pageNum:1,pageSize:10,sort:'default',columns:['kind','segments','relations','source','date','status'],favorites:readLocal('ks-favorites',['main_route']),saved:readLocal('ks-queries',[]),selected:null,detailTab:'basic',expanded:false,mobile:false,globalSearch:''};
-const app=document.getElementById('app'),root=document.getElementById('overlay-root');
-function persist(){try{localStorage.setItem('ks-favorites',JSON.stringify(state.favorites));localStorage.setItem('ks-queries',JSON.stringify(state.saved));}catch{toast('当前浏览器无法保存本地设置');}}
-function tint(t){const [a,b]=styleMap[t.group];return `--accent:${a};--tint:${b}`;}
-function groupName(g){return groups.find(x=>x[0]===g)?.[1]||'';}
-function side(){return `<aside class="rail"><div class="brand">${ico('logo')}</div><button class="rail-btn ${state.page==='home'||state.page==='results'?'active':''}" data-action="home" title="领域知识库" aria-label="领域知识库">${ico('book')}</button><button class="rail-btn ${state.page==='object-types'?'active':''}" data-action="object-types" title="对象类型" aria-label="对象类型统计">${ico('grid')}</button><button class="rail-btn" data-action="category" data-id="favorites" title="我的收藏" aria-label="我的收藏">${ico('star')}</button><div class="rail-bottom"><span class="avatar" title="原型体验账号">KS</span></div></aside>
-<aside class="sidebar ${state.mobile?'mobile-open':''}"><div class="side-head"><span class="side-logo">${ico('book')}</span><div><strong>领域知识库</strong><small>KNOWLEDGE STUDIO</small></div></div><div class="side-content"><div class="side-label">当前知识体系</div><div class="library">${ico('layers')}<span>电子对抗知识体系</span><span class="version">v2.0</span></div><div class="side-label">知识导航</div>${groups.map(([id,n,ic])=>`<button class="nav-row ${(state.page==='object-types'?state.otGroup===id:(state.page==='home'&&state.group===id))?'active':''} ${id==='all'?'':'sub'}" data-action="category" data-id="${id}">${ico(ic)}<span>${n}</span><span class="num">${id==='all'?types.length:types.filter(t=>t.group===id).length}</span></button>`).join('')}<div class="side-divider"></div><button class="nav-row ${state.page==='home'&&state.group==='favorites'?'active':''}" data-action="category" data-id="favorites">${ico('star')}<span>我的收藏</span><span class="num">${state.favorites.length}</span></button><div class="side-divider"></div><div class="side-label">已保存的查询 <span>${state.saved.length}</span></div>${state.saved.length?state.saved.map(q=>`<div class="saved-row"><button class="nav-row" data-action="load-query" data-id="${esc(q.id)}" title="${esc(q.name)}">${ico('save')}<span>${esc(q.name)}</span></button><button class="icon-btn delete-query" title="删除查询" aria-label="删除 ${esc(q.name)}" data-action="delete-query" data-id="${esc(q.id)}">${ico('close')}</button></div>`).join(''):'<p class="hint" style="padding:0 10px">在对象列表中保存查询，<br>下次可从这里直接打开。</p>'}</div><div class="side-foot"><span><i></i>交互原型 · 示例数据</span><span>V1.0</span></div></aside>`;}
-function topbar(){return `<header class="topbar"><button class="icon-btn mobile-menu" data-action="mobile" aria-label="展开知识导航">${ico('menu')}</button><div class="breadcrumb"><span>工作空间</span>${ico('chevron')}<b>领域知识库</b>${state.page==='object-types'?`${ico('chevron')}<span>对象类型统计</span>`:state.type?`${ico('chevron')}<span>${esc(state.type.name)}</span>`:''}</div><div class="global-wrap"><label class="global-search">${ico('search')}<input id="global-search" aria-label="全库搜索" placeholder="搜索类型或对象名称…" autocomplete="off" value="${esc(state.globalSearch)}"><span class="keyhint">Ctrl K</span></label><div id="global-results"></div></div><span class="sample">示例数据</span><span class="avatar">KS</span></header>`;}
-function render(){const page=state.page;app.innerHTML=`${side()}<div class="workspace">${topbar()}<main class="main">${page==='home'?homeShell():page==='object-types'?objectTypesShell():resultShell()}</main></div>`;if(page==='home')renderTypes();else if(page==='object-types')renderObjectTypes();else renderResults();if(state.globalSearch)globalResults();}
-function homeShell(){return `<div class="headline"><div><div class="page-overline">DOMAIN KNOWLEDGE / 领域知识</div><div class="page-heading"><h1>${state.group==='favorites'?'我的收藏':'对象类型'}</h1><span class="heading-count" id="type-total">40</span></div><p class="intro">从领域模型出发，检索对象，发现知识之间的关联。</p></div><span class="sample">本体版本 v2.0</span></div><div class="overview-strip"><div class="metric"><strong>40</strong><span>对象类型</span></div><div class="metric"><strong>${total.toLocaleString()}</strong><span>对象</span></div><div class="metric"><strong>6</strong><span>领域分类</span></div><div class="recent">快速访问 <button data-action="open-type" data-id="main_route">主航线 ${ico('arrow')}</button><button data-action="open-type" data-id="elec_object">电子目标</button></div></div><div class="toolbar"><label class="search-field">${ico('search')}<input id="type-search" aria-label="搜索对象类型" placeholder="搜索类型名称或英文标识…" value="${esc(state.homeSearch)}"></label><span class="spacer"></span><label class="switch"><input id="only-data" type="checkbox" ${state.onlyData?'checked':''}>仅显示有数据的类型</label><label class="select-wrap"><select id="type-sort" aria-label="类型排序"><option value="default" ${state.typeSort==='default'?'selected':''}>推荐排序</option><option value="count" ${state.typeSort==='count'?'selected':''}>对象数量从多到少</option><option value="name" ${state.typeSort==='name'?'selected':''}>类型名称排序</option></select></label></div><div class="category-tabs">${groups.map(([g,n])=>`<button class="category-tab ${state.group===g?'active':''}" data-action="category" data-id="${g}">${g==='all'?'全部':n}<small>${g==='all'?40:types.filter(t=>t.group===g).length}</small></button>`).join('')}</div><div class="type-grid" id="types"></div><footer class="main-foot"><span id="type-summary"></span><span>KNOWLEDGE CONNECTS EVERYTHING</span></footer>`;}
-function renderTypes(){let list=types.filter(t=>(state.group==='all'||state.group==='favorites'&&state.favorites.includes(t.id)||t.group===state.group)&&(!state.onlyData||t.count>0)&&`${t.name} ${t.id}`.toLowerCase().includes(state.homeSearch.toLowerCase().trim()));if(state.typeSort==='count')list.sort((a,b)=>b.count-a.count);if(state.typeSort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));document.getElementById('type-total').textContent=list.length;document.getElementById('type-summary').textContent=`显示 ${list.length} / ${state.group==='favorites'?state.favorites.length:state.group==='all'?40:types.filter(t=>t.group===state.group).length} 个对象类型 · 卡片数字表示对象数量`;document.getElementById('types').innerHTML=list.length?list.map(t=>`<article class="type-card ${t.count?'':'zero'}" style="${tint(t)}"><button class="type-open" data-action="open-type" data-id="${t.id}" aria-label="查看${t.name}，${t.count}个对象"><div class="type-top"><span class="type-icon">${ico(t.icon)}</span><span class="category-label">${groupName(t.group)}</span></div><div class="type-name">${t.name}</div><div class="type-code">${t.id}</div><div class="type-bottom"><span><b>${t.count.toLocaleString()}</b> 个对象</span>${ico('arrow','arrow')}</div></button><button class="icon-btn favorite ${state.favorites.includes(t.id)?'on':''}" data-action="favorite" data-id="${t.id}" aria-label="${state.favorites.includes(t.id)?'取消收藏':'收藏'}${t.name}" title="${state.favorites.includes(t.id)?'取消收藏':'收藏类型'}">${ico('star')}</button></article>`).join(''):`<div class="empty">${ico('search')}<strong>${state.group==='favorites'?'暂无匹配的收藏':'没有找到匹配的类型'}</strong><div>尝试其他关键词，或调整筛选范围。</div><button class="btn" data-action="reset-home">重置筛选</button></div>`;}
-function openType(id){const t=types.find(x=>x.id===id);if(!t)return;state.type=t;state.page='results';state.view='cards';state.search='';state.status='';state.source='';state.pageNum=1;state.sort='default';state.selected=null;state.globalSearch='';state.mobile=false;render();closeOverlay();window.scrollTo(0,0);}
-function home(){if(typeof otNavigate==='function')otNavigate('library');state.page='home';state.type=null;state.selected=null;state.globalSearch='';state.mobile=false;closeOverlay();render();}
-function resultShell(){const t=state.type;return `<button class="backlink" data-action="back-home">${ico('back')}返回对象类型</button><div class="headline"><div class="type-detail-heading"><span class="type-icon" style="${tint(t)}">${ico(t.icon)}</span><div><div class="page-heading"><h1>${t.name}</h1><span class="heading-count">${t.id}</span></div><p class="intro">${groupName(t.group)} <span style="margin:0 8px;color:#40516a">/</span> 浏览对象及其属性、关联与来源</p></div></div><div class="headline-actions"><button class="btn primary" data-action="save-query">${ico('save')}保存查询</button></div></div><section class="result-panel"><div class="result-tools"><label class="search-field">${ico('search')}<input id="record-search" aria-label="搜索对象名称" placeholder="搜索对象名称或标识…" value="${esc(state.search)}"></label><div class="tool-relative"><button class="btn" data-action="filters" aria-expanded="false">${ico('filter')}添加筛选<span id="filter-count"></span></button><div id="filter-popover"></div></div><span style="flex:1"></span><span class="hint" style="margin:0" id="scope-summary">在 ${t.count} 个对象中检索</span></div><div id="filter-tags"></div><div class="results-header"><strong id="result-count"></strong><div class="results-actions"><div class="segmented"><button data-action="view" data-id="table" class="${state.view==='table'?'active':''}">${ico('list')}表格</button><button data-action="view" data-id="cards" class="${state.view==='cards'?'active':''}">${ico('grid')}卡片</button></div><div class="tool-relative"><button class="btn quiet" data-action="columns" aria-label="设置显示字段">${ico('columns')}显示字段</button><div id="column-popover"></div></div><label class="select-wrap"><select id="record-sort" aria-label="对象排序"><option value="default" ${state.sort==='default'?'selected':''}>默认排序</option><option value="date" ${state.sort==='date'?'selected':''}>更新时间 ↓</option><option value="name" ${state.sort==='name'?'selected':''}>名称排序</option><option value="relations" ${state.sort==='relations'?'selected':''}>关联数量 ↓</option></select></label></div></div><div id="records"></div><div id="pagination"></div></section><footer class="main-foot"><span>点击对象名称查看详情 · 查询条件在查看详情时保留</span><span>DOMAIN / ${t.id.toUpperCase()}</span></footer>`;}
-const colDefs=[['kind','对象类别'],['segments','航段数'],['relations','关联对象'],['source','数据来源'],['date','更新时间'],['status','校验状态']];
-function availableCols(){return colDefs.filter(([id])=>state.type.id==='main_route'||id!=='segments');}
-function filteredRecords(){let list=data(state.type).filter(r=>`${r.name} ${r.id}`.toLowerCase().includes(state.search.toLowerCase().trim())&&(!state.status||r.status===state.status)&&(!state.source||r.source===state.source));if(state.sort==='date')list.sort((a,b)=>b.date.localeCompare(a.date));if(state.sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));if(state.sort==='relations')list.sort((a,b)=>b.relations-a.relations);return list;}
-function renderResults(){const list=filteredRecords(),pages=Math.ceil(list.length/state.pageSize)||1;state.pageNum=Math.min(pages,state.pageNum);const page=list.slice((state.pageNum-1)*state.pageSize,state.pageNum*state.pageSize);document.getElementById('result-count').innerHTML=`共 <b>${list.length.toLocaleString()}</b> 个结果${state.status||state.source||state.search?` <span class="muted">/ ${state.type.count.toLocaleString()} 个对象</span>`:''}`;document.getElementById('filter-count').textContent=state.status||state.source?` · ${+!!state.status+ +!!state.source}`:'';document.getElementById('filter-tags').innerHTML=state.status||state.source?`<div class="filter-tags">${[['status','校验状态'],['source','数据来源']].filter(([k])=>state[k]).map(([k,n])=>`<span class="tag">${n}：${state[k]}<button data-action="remove-filter" data-id="${k}" aria-label="移除${n}筛选">${ico('close')}</button></span>`).join('')}<button class="btn quiet" data-action="clear-filters" style="font-size:11px;padding:3px 6px">清空筛选</button></div>`:'';
-const cols=availableCols().filter(([k])=>state.columns.includes(k));
-document.getElementById('records').innerHTML=!list.length?`<div class="empty" style="border:0;background:none">${ico('search')}<strong>${state.type.count?'没有符合条件的对象':'该类型暂无对象'}</strong><div>${state.type.count?'试试减少筛选条件，或换一个关键词。':'你可以返回类型首页，浏览其他已有数据的类型。'}</div><button class="btn" data-action="${state.type.count?'reset-results':'back-home'}">${state.type.count?'重置查询':'返回对象类型'}</button></div>`:state.view==='table'?`<div class="table-scroll"><table><thead><tr><th><button class="table-sort" data-action="sort" data-id="name">对象名称 ${ico('sort',state.sort==='name'?'sort-dir':'')}</button></th>${cols.map(([k,n])=>`<th>${['relations','date'].includes(k)?`<button class="table-sort" data-action="sort" data-id="${k}">${n} ${ico('sort',state.sort===k?'sort-dir':'')}</button>`:n}</th>`).join('')}<th></th></tr></thead><tbody>${page.map(r=>`<tr><td><button class="object-link" data-action="detail" data-id="${r.id}"><span class="row-icon">${ico(state.type.icon)}</span><span>${r.name}<small>${r.id}</small></span></button></td>${cols.map(([k])=>`<td>${cell(r,k)}</td>`).join('')}<td><button class="icon-btn" data-action="detail" data-id="${r.id}" aria-label="查看${r.name}详情">${ico('chevron','row-arrow')}</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="record-grid">${page.map(r=>`<button class="record-card" data-action="detail" data-id="${r.id}"><div class="record-card-head"><span class="row-icon">${ico(state.type.icon)}</span><div><strong>${r.name}</strong><div class="mono muted" style="margin-top:4px;font-size:10px">${r.id}</div></div></div><span class="status ${r.status==='待核验'?'pending':''}">${r.status}</span><dl>${cols.filter(([k])=>k!=='status').map(([k,n])=>`<div><dt>${n}</dt><dd>${cell(r,k)}</dd></div>`).join('')}</dl></button>`).join('')}</div>`;
-document.getElementById('pagination').innerHTML=list.length?`<div class="pagination"><div>显示 ${(state.pageNum-1)*state.pageSize+1}–${Math.min(state.pageNum*state.pageSize,list.length)} 条，共 ${list.length.toLocaleString()} 条 <select id="page-size" aria-label="每页条数">${[10,20,50].map(n=>`<option value="${n}" ${state.pageSize===n?'selected':''}>${n} 条 / 页</option>`).join('')}</select></div><div class="pages"><button class="icon-btn" data-action="prev-page" ${state.pageNum===1?'disabled':''} aria-label="上一页">${ico('back')}</button><span class="page-number">${state.pageNum}</span><span>/ ${pages}</span><button class="icon-btn" data-action="next-page" ${state.pageNum===pages?'disabled':''} aria-label="下一页">${ico('chevron')}</button></div></div>`:'';}
-function cell(r,k){return k==='status'?`<span class="status ${r.status==='待核验'?'pending':''}">${r.status}</span>`:k==='relations'?`<span class="cell-count">${r.relations} 个</span>`:esc(r[k]);}
-function filters(){const host=document.getElementById('filter-popover');if(host.innerHTML){host.innerHTML='';return;}document.getElementById('column-popover').innerHTML='';host.innerHTML=`<div class="popover"><h3>筛选对象</h3><label>校验状态<select id="filter-status"><option value="">全部状态</option>${['已校验','待核验'].map(x=>`<option ${state.status===x?'selected':''}>${x}</option>`).join('')}</select></label><label>数据来源<select id="filter-source"><option value="">全部来源</option>${['演示数据集 A','演示数据集 B'].map(x=>`<option ${state.source===x?'selected':''}>${x}</option>`).join('')}</select></label><div class="actions"><button class="btn quiet" data-action="close-popovers">取消</button><button class="btn primary" data-action="apply-filters">应用筛选</button></div></div>`;}
-function columns(){const host=document.getElementById('column-popover');if(host.innerHTML){host.innerHTML='';return;}document.getElementById('filter-popover').innerHTML='';host.innerHTML=`<div class="popover columns"><h3>显示字段</h3><label><input type="checkbox" checked disabled>对象名称（固定）</label>${availableCols().map(([k,n])=>`<label><input class="column-check" type="checkbox" value="${k}" ${state.columns.includes(k)?'checked':''}>${n}</label>`).join('')}<p class="hint">设置同时应用于表格和卡片。</p></div>`;}
-let lastFocus=null;
-function showDetail(id,typeId=state.type?.id){const t=types.find(x=>x.id===typeId),r=t&&data(t).find(x=>x.id===id);if(!r)return;lastFocus=document.activeElement;state.selected=r;state.detailTab='basic';state.expanded=false;drawer();}
-function drawer(){const r=state.selected;if(!r)return;const t=types.find(x=>x.id===r.type);root.innerHTML=`<div class="shade" data-action="close-overlay"></div><section class="drawer ${state.expanded?'expanded':''}" role="dialog" aria-modal="true" aria-labelledby="detail-title"><div class="drawer-top"><span>对象详情</span><div class="drawer-tools"><button class="icon-btn" data-action="expand-detail" aria-label="${state.expanded?'收起':'展开'}详情" title="${state.expanded?'收起':'展开'}详情">${ico('expand')}</button><button class="icon-btn" data-action="close-overlay" aria-label="关闭详情">${ico('close')}</button></div></div><div class="drawer-heading"><div class="drawer-type">${ico(t.icon)}${t.name} <span class="muted">/ ${groupName(t.group)}</span></div><h2 id="detail-title">${r.name}</h2><span class="status ${r.status==='待核验'?'pending':''}">${r.status}</span><div class="drawer-id"><span class="mono">${r.id}</span><button class="icon-btn" data-action="copy-id" title="复制对象标识" aria-label="复制对象标识">${ico('copy')}</button></div></div><div class="detail-tabs" role="tablist">${[['basic','基本信息'],['relations','关联对象'],['source','来源信息']].map(([id,n])=>`<button role="tab" aria-selected="${state.detailTab===id}" data-action="detail-tab" data-id="${id}" class="${state.detailTab===id?'active':''}">${n}</button>`).join('')}</div><div class="drawer-body" tabindex="0">${detailBody(r,t)}</div><div class="drawer-footer"><span>仅供原型体验 · 数据均为虚构示例</span><button class="btn quiet" data-action="close-overlay" style="font-size:11px">关闭详情</button></div></section>`;document.body.style.overflow='hidden';root.querySelector('[data-action="close-overlay"].icon-btn')?.focus();}
-function detailBody(r,t){if(state.detailTab==='basic')return `<h3 class="section-title">对象属性</h3><dl class="detail-list"><div><dt>对象名称</dt><dd>${r.name}</dd></div><div><dt>所属类型</dt><dd>${t.name} <span class="mono muted">${t.id}</span></dd></div><div><dt>领域分类</dt><dd>${groupName(t.group)}</dd></div><div><dt>对象类别</dt><dd>${r.kind}</dd></div>${t.id==='main_route'?`<div><dt>航段数量</dt><dd>${r.segments} 段</dd></div>`:''}<div><dt>关联对象</dt><dd>${r.relations} 个 <button class="array-toggle" data-action="detail-tab" data-id="relations">查看关联 ${ico('arrow')}</button></dd></div><div><dt>标签</dt><dd><span class="array-chip">演示数据</span><span class="array-chip">${groupName(t.group)}</span></dd></div><div><dt>更新时间</dt><dd>${r.date} 14:30</dd></div></dl><h3 class="section-title">对象说明</h3><div class="description">${r.name}是“${t.name}”类型下的示例对象，用于展示领域知识库中的属性组织、关联浏览与来源追溯。所有数值与名称均为原型演示数据。</div><h3 class="section-title" style="margin-top:28px">扩展属性</h3><details><summary style="font-size:12px;color:#9cb9e1;cursor:pointer">展开原始属性与标识</summary><pre class="description mono" style="white-space:pre-wrap">${esc(JSON.stringify({id:r.id,type:t.id,source:r.source,version:'v1.0',reviewStatus:r.status},null,2))}</pre></details>`;
-if(state.detailTab==='relations'){const relations=Array.from({length:r.relations},(_,i)=>{const rt=types.find(x=>x.id===(r.type==='plane'?['main_route','radar','comm'][i%3]:['plane','radar','comm'][i%3]));return{t:rt,r:data(rt)[i%rt.count],label:['关联装备','关联设备','关联通信'][i%3]};});return `<h3 class="section-title">关联对象 <span class="muted">${r.relations}</span></h3><p class="hint" style="margin:-5px 0 19px">点击对象可继续查看，当前列表查询保持不变。</p>${relations.map(x=>`<button class="relation" data-action="related-detail" data-type="${x.t.id}" data-id="${x.r.id}"><span class="row-icon">${ico(x.t.icon)}</span><span class="relation-text">${x.r.name}<small>${x.label} · ${x.t.name}</small></span>${ico('chevron')}</button>`).join('')}`;}
-return `<h3 class="section-title">数据来源</h3><dl class="detail-list"><div><dt>来源名称</dt><dd>${r.source}</dd></div><div><dt>数据标识</dt><dd class="mono">demo-dataset-${r.source.endsWith('A')?'a':'b'}</dd></div><div><dt>导入方式</dt><dd>示例数据初始化</dd></div><div><dt>校验状态</dt><dd>${r.status}</dd></div></dl><h3 class="section-title">处理记录</h3><div style="margin-top:23px"><div class="source-step">数据进入知识库<small>2026-10-16 09:00 · 原型示例</small></div><div class="source-step">完成类型映射与属性整理<small>2026-10-17 10:20 · ${t.name}</small></div><div class="source-step">${r.status==='待核验'?'等待人工核验':'对象信息校验完成'}<small>${r.date} 14:30</small></div></div><div class="description">此面板演示来源追溯的信息结构。正式接入时可展示真实来源文件、采集记录和校验人员。</div>`;}
-function closeOverlay(){root.innerHTML='';state.selected=null;document.body.style.overflow='';lastFocus?.isConnected&&lastFocus.focus();}
-function saveModal(){lastFocus=document.activeElement;root.innerHTML=`<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="save-title"><h2 id="save-title">保存当前查询</h2><p>保存对象类型、关键词和筛选条件，方便下次继续浏览。</p><form id="save-form"><label>查询名称<input id="query-name" required maxlength="32" autocomplete="off" value="${esc(state.type.name+' · '+(state.status||'全部对象'))}" placeholder="输入查询名称"></label><div class="modal-summary">${state.type.name} · ${state.search?'关键词：'+esc(state.search)+' · ':''}${state.status||'全部状态'} · ${state.source||'全部来源'}</div><div class="actions"><button class="btn quiet" type="button" data-action="close-overlay">取消</button><button class="btn primary" type="submit">保存查询</button></div></form></section></div>`;document.body.style.overflow='hidden';document.getElementById('query-name').focus();document.getElementById('query-name').select();}
-function globalResults(){const host=document.getElementById('global-results'),q=state.globalSearch.trim().toLowerCase();if(!q){host.innerHTML='';return;}const ts=types.filter(t=>`${t.name} ${t.id}`.toLowerCase().includes(q)).slice(0,4);let rs=[];for(const t of types){rs.push(...data(t).filter(r=>`${r.name} ${r.id}`.toLowerCase().includes(q)).slice(0,4-rs.length));if(rs.length>=4)break;}host.innerHTML=`<div class="global-results">${ts.length?'<div class="label">对象类型</div>':''}${ts.map(t=>`<button class="global-item" data-action="open-type" data-id="${t.id}">${ico(t.icon)}<span>${esc(t.name)}<small>${t.id} · ${t.count} 个对象</small></span></button>`).join('')}${rs.length?'<div class="label">对象</div>':''}${rs.map(r=>`<button class="global-item" data-action="global-object" data-type="${r.type}" data-id="${r.id}">${ico('search')}<span>${esc(r.name)}<small>${types.find(t=>t.id===r.type).name} · ${r.id}</small></span></button>`).join('')}${!ts.length&&!rs.length?'<div class="label" style="padding:18px">未找到相关类型或对象</div>':''}</div>`;}
-let toastTimer;function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800);}
-function closePopovers(){document.getElementById('filter-popover')?.replaceChildren();document.getElementById('column-popover')?.replaceChildren();}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b){if(!e.target.closest('.global-wrap')){document.getElementById('global-results')?.replaceChildren();}if(!e.target.closest('.tool-relative'))closePopovers();return;}const {action,id}=b.dataset;
-if(action==='home'||action==='back-home'){home();return;}
-if(action==='category'){if(state.page==='object-types'&&groups.some(g=>g[0]===id)){state.otGroup=id;state.otSearch='';render();return;}state.group=id;state.homeSearch='';home();return;}
-if(action==='mobile'){state.mobile=!state.mobile;document.querySelector('.sidebar').classList.toggle('mobile-open',state.mobile);return;}
-if(action==='object-types'){otEnter();return;}
-if(action==='ot-group'){state.otGroup=id;state.otSearch='';render();return;}
-if(action==='ot-sort'){state.otSort=id;render();return;}
-if(action==='ot-reset'){state.otSearch='';state.otGroup='all';state.otOnlyData=false;state.otSort='default';render();return;}
-if(action==='open-type'){otNavigate('library');openType(id);return;}
-if(action==='favorite'){state.favorites=state.favorites.includes(id)?state.favorites.filter(x=>x!==id):[...state.favorites,id];persist();const focusSearch=document.getElementById('type-search')?.value;render();if(focusSearch)document.getElementById('type-search').value=focusSearch;return;}
-if(action==='reset-home'){state.homeSearch='';state.onlyData=false;state.typeSort='default';if(state.group==='favorites'&&!state.favorites.length)state.group='all';render();return;}
-if(action==='view'){state.view=id;render();return;}
-if(action==='stat-filter'){const isSource=id.startsWith('演示数据集');if(isSource)state.source=state.source===id?'':id;else state.status=state.status===id?'':id;state.pageNum=1;render();return;}
-if(action==='filters'){filters();return;}if(action==='columns'){columns();return;}
-if(action==='close-popovers'){closePopovers();return;}
-if(action==='apply-filters'){state.status=document.getElementById('filter-status').value;state.source=document.getElementById('filter-source').value;state.pageNum=1;closePopovers();renderResults();return;}
-if(action==='remove-filter'){state[id]='';state.pageNum=1;renderResults();return;}
-if(action==='clear-filters'||action==='reset-results'){state.status='';state.source='';state.pageNum=1;if(action==='reset-results'){state.search='';document.getElementById('record-search').value='';}renderResults();return;}
-if(action==='prev-page'||action==='next-page'){state.pageNum+=action==='next-page'?1:-1;renderResults();return;}
-if(action==='sort'){state.sort=id;document.getElementById('record-sort').value=id;state.pageNum=1;renderResults();return;}
-if(action==='detail'){showDetail(id);return;}if(action==='close-overlay'){closeOverlay();return;}
-if(action==='related-detail'){showDetail(id,b.dataset.type);return;}
-if(action==='detail-tab'){state.detailTab=id;drawer();return;}
-if(action==='expand-detail'){state.expanded=!state.expanded;drawer();return;}
-if(action==='copy-id'){try{await navigator.clipboard.writeText(state.selected.id);toast('已复制对象标识');}catch{const ta=document.createElement('textarea');ta.value=state.selected.id;root.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?'已复制对象标识':'请选中对象标识后复制');}return;}
-if(action==='save-query'){saveModal();return;}
-if(action==='load-query'){const q=state.saved.find(x=>x.id===id);if(!q)return;openType(q.type);Object.assign(state,{search:q.search,status:q.status,source:q.source,view:'cards',sort:q.sort,pageNum:1});render();toast(`已打开查询：${q.name}`);return;}
-if(action==='delete-query'){state.saved=state.saved.filter(x=>x.id!==id);persist();render();toast('已删除保存的查询');return;}
-if(action==='global-object'){openType(b.dataset.type);showDetail(id,b.dataset.type);return;}
-});
-document.addEventListener('input',e=>{if(e.target.id==='ot-search'){state.otSearch=e.target.value;renderObjectTypes();}if(e.target.id==='type-search'){state.homeSearch=e.target.value;renderTypes();}if(e.target.id==='record-search'){state.search=e.target.value;state.pageNum=1;renderResults();}if(e.target.id==='global-search'){state.globalSearch=e.target.value;globalResults();}});
-document.addEventListener('change',e=>{if(e.target.id==='ot-only-data'){state.otOnlyData=e.target.checked;render();}if(e.target.id==='ot-sort'){state.otSort=e.target.value;render();}if(e.target.id==='only-data'){state.onlyData=e.target.checked;renderTypes();}if(e.target.id==='type-sort'){state.typeSort=e.target.value;renderTypes();}if(e.target.id==='record-sort'){state.sort=e.target.value;state.pageNum=1;renderResults();}if(e.target.id==='page-size'){state.pageSize=Number(e.target.value);state.pageNum=1;renderResults();}if(e.target.classList.contains('column-check')){state.columns=e.target.checked?[...state.columns,e.target.value]:state.columns.filter(k=>k!==e.target.value);renderResults();}});
-document.addEventListener('submit',e=>{if(e.target.id!=='save-form')return;e.preventDefault();const name=document.getElementById('query-name').value.trim();if(!name){document.getElementById('query-name').setCustomValidity('请输入查询名称');document.getElementById('query-name').reportValidity();return;}state.saved.unshift({id:`q-${Date.now()}`,name,type:state.type.id,search:state.search,status:state.status,source:state.source,view:state.view,sort:state.sort});persist();closeOverlay();render();toast('查询已保存，可从左侧再次打开');});
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('global-search').focus();}if(e.key==='Escape'){if(root.innerHTML)closeOverlay();closePopovers();document.getElementById('global-results')?.replaceChildren();if(state.mobile){state.mobile=false;document.querySelector('.sidebar').classList.remove('mobile-open');}}if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ot-row')){e.preventDefault();otNavigate('library');openType(e.target.dataset.id);return;}if(e.key==='Enter'&&e.target.id==='global-search'){const first=document.querySelector('.global-results [data-action]');first?.click();}if(e.key==='Tab'&&root.querySelector('[role="dialog"]')){const els=[...root.querySelectorAll('button:not(:disabled),input:not(:disabled),select,a[href],summary,[tabindex="0"]')].filter(el=>el.getClientRects().length);const first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
-const initialType=new URLSearchParams(location.search).get('type');
-if(initialType&&types.some(t=>t.id===initialType))openType(initialType);else render();
+const ico = (name, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${paths[name] || paths.grid}"/></svg>`
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const groups=[['all','全部类型','grid'],['equipment','装备与设施','plane'],['signal','信号与目标','signal'],['space','空间与轨迹','route'],['activity','事件与组织','graph'],['content','文档与媒体','document']];
+const styleMap={equipment:['#85acf4','#23344c'],signal:['#6cc2b5','#1d3636'],space:['#8db4ff','#22344f'],activity:['#bea0e8','#302b42'],content:['#d1ac74','#373023']};
+const rawTypes = [
+  ['主航线','main_route',7,'space','route'],
+  ['电子目标','elec_object',731,'signal','target'],
+  ['融合电子目标','fused_elec_object',globalThis.KnowledgeArchiveData.fusedTargets.length,'signal','target'],
+  ['雷达设备','radar',17,'equipment','radar'],
+  ['飞机装备','plane',83,'equipment','plane'],
+  ['通信设备','comm',18,'equipment','signal'],
+  ['航迹','flight_mission',898,'space','route'],
+  ['雷达目标','radar_object',90,'signal','target'],
+  ['通信目标','comm_object',90,'signal','target'],
+  ['航空器目标','aircraft_object',globalThis.KnowledgeAircraft.targets.length,'signal','plane'],
+  ['通信网','comm_net',24,'signal','graph'],
+  ['导弹装备','missile',21,'equipment','bolt'],
+  ['事件','event',15,'activity','clock'],
+  ['文档','document',0,'content','document'],
+  ['多媒体','media',6,'content','media'],
+  ['机场','airport',globalThis.KnowledgeArchiveData.airports.length,'space','plane'],
+  ['任务区域','active_area',15,'space','pin'],
+  ['通信网活动','comm_net_activity',0,'activity','graph'],
+];
+const types=rawTypes.map(([name,id,count,group,icon])=>({name,id,count,group,icon}));
+let total=types.reduce((s,t)=>s+t.count,0);
+const routeNames=['四月主航线','联合编队训练航线','区域观测航线','常规巡航航线','设备标定航线','综合验证航线','日常保障航线'];
+const recordCache=new Map();const data=t=>{if(!recordCache.has(t.id))recordCache.set(t.id,records(t));return recordCache.get(t.id);};
+const state = {
+  type: types.find(type => type.id === 'elec_object'),
+  onlyData: false,
+  openGroups: new Set(['signal']),
+  view: 'table',
+  search: '',
+  rules: null,
+  pageNum: 1,
+  pageSize: 12,
+  sort: 'default',
+  columns: ['field1', 'field2', 'field3', 'relations', 'date'],
+  globalSearch: '',
+}
+const app = document.getElementById('app')
+const number = value => value.toLocaleString('zh-CN')
+const Q = globalThis.KnowledgeConditionFilter
+const sortOptions = [
+  ['default', '默认顺序'], ['date', '最近更新'], ['name', '对象名称'], ['relations', '关联数量'],
+]
+
+function tint(type) {
+  const [accent, background] = styleMap[type.group]
+  return `--accent:${accent};--tint:${background}`
+}
+
+function groupName(group) {
+  return groups.find(([id]) => id === group)?.[1] || ''
+}
+
+function options(items, selected) {
+  return items.map(([value, label]) => `<option value="${esc(value)}"${String(value) === String(selected) ? ' selected' : ''}>${esc(label)}</option>`).join('')
+}
+
+function iconButton(icon, action, label, { id = '', pressed } = {}) {
+  return `<button type="button" class="icon-btn" data-action="${action}" data-id="${esc(id)}" aria-label="${esc(label)}" title="${esc(label)}"${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}>${ico(icon)}</button>`
+}
+
+function topbar() {
+  return `<header class="topbar knowledge-header">
+    <div class="knowledge-brand">
+      <button type="button" class="btn knowledge-home-btn" data-action="portal-back">${ico('back')}<span>返回门户</span></button>
+      <span class="header-divider" aria-hidden="true"></span>
+      <button type="button" class="brand-button" data-action="portal-back" aria-label="返回门户首页" title="返回门户首页"><img src="system-logo.png" width="34" height="34" alt=""></button>
+      <h1>情报知识库</h1>
+    </div>
+    <div class="global-wrap">
+      <label class="global-search">${ico('search')}<input id="global-search" aria-label="全库搜索" placeholder="全库搜索类型或对象…" autocomplete="off" value="${esc(state.globalSearch)}"><kbd class="keyhint">Ctrl K</kbd></label>
+      <div id="global-results"></div>
+    </div>
+  </header>`
+}
+
+function side() {
+  return `<aside class="knowledge-catalog" aria-labelledby="catalog-title">
+    <div class="catalog-heading">
+      <h2 id="catalog-title">${ico('layers')}对象类型</h2>
+      <p id="catalog-total">${types.length} 类 · ${number(total)} 个对象</p>
+    </div>
+    <div class="catalog-filters">
+      <label class="switch"><input id="only-data" type="checkbox" ${state.onlyData ? 'checked' : ''}>仅显示有对象的类型</label>
+    </div>
+    <nav id="types" class="catalog-tree" aria-label="对象类型"></nav>
+  </aside>`
+}
+
+function renderTypes() {
+  const visible = types.filter(type => !state.onlyData || type.count > 0)
+  const host = document.getElementById('types')
+  host.innerHTML = groups.slice(1).map(([id, name, icon]) => {
+    const children = visible.filter(type => type.group === id)
+    if (!children.length) return ''
+    const expanded = state.openGroups.has(id)
+    return `<div class="catalog-group">
+      <button type="button" class="catalog-group-toggle" data-action="type-group" data-id="${id}" aria-expanded="${expanded}" aria-controls="catalog-${id}">
+        ${ico(expanded ? 'down' : 'chevron', 'catalog-chevron')}${ico(icon, 'catalog-group-icon')}<span>${name}</span><small class="catalog-count">${children.length} 类</small>
+      </button>
+      <div id="catalog-${id}" class="catalog-children" ${expanded ? '' : 'hidden'}>
+        ${children.map(type => {
+          const active = state.type.id === type.id
+          return `<div class="catalog-item${active ? ' is-active' : ''}">
+            <button type="button" class="catalog-type" data-action="open-type" data-id="${type.id}" ${active ? 'aria-current="true"' : ''} title="${type.name} · ${number(type.count)} 个对象">
+              ${ico(type.icon)}<span>${type.name}</span><small class="catalog-count">${number(type.count)}</small>
+            </button>
+          </div>`
+        }).join('')}
+      </div>
+    </div>`
+  }).join('') || '<p class="catalog-empty">没有匹配的对象类型</p>'
+}
+
+function render() {
+  const tree = document.getElementById('types')
+  const treeScroll = tree?.scrollTop || 0
+  app.innerHTML = `${topbar()}<div class="knowledge-layout">${side()}<main class="knowledge-results" id="type-results" aria-labelledby="selected-type">${resultShell()}</main></div>`
+  renderTypes()
+  document.getElementById('types').scrollTop = treeScroll
+  renderResults()
+}
+
+function openType(id) {
+  const type = types.find(item => item.id === id)
+  if (!type) return false
+  const switching = state.type !== type
+  state.openGroups.add(type.group)
+  if (switching) {
+    Object.assign(state, { type, search: '', rules: null, pageNum: 1, sort: 'default' })
+  }
+  state.globalSearch = ''
+  render()
+  if (switching) window.scrollTo(0, 0)
+  return true
+}
+
+function recordConditionFields(type = state.type, list = data(type)) {
+  const fields = {
+    name: { label: '对象名称', type: 'text', read: record => record.name ?? '' },
+    id: { label: '对象编号', type: 'text', read: record => record.id ?? '' },
+  }
+  schemaOf(type).forEach(([label], index) => {
+    const key = `field${index + 1}`
+    const values = list.map(record => record[key]).filter(value => value !== undefined && value !== null && value !== '')
+    const fieldType = values.length && values.every(value => typeof value === 'number' && Number.isFinite(value))
+      ? 'number'
+      : values.length && values.every(value => /^\d{4}-\d{2}-\d{2}$/.test(String(value)))
+        ? 'date'
+        : 'text'
+    fields[key] = {
+      label,
+      type: fieldType,
+      read: record => record[key] ?? '',
+      ...(fieldType === 'text' ? { options: [...new Set(values.map(String))].slice(0, 30) } : {}),
+    }
+  })
+  if (type.id === 'aircraft_object') {
+    fields.registration = { label: '注册尾号', type: 'text', read: record => record.registration ?? '' }
+    fields.icaoAddress = { label: '民航识别地址（ICAO）', type: 'text', read: record => record.icaoAddress ?? '' }
+  }
+  fields.relations = { label: '关联对象', type: 'number', read: record => record.relations }
+  fields.source = { label: '数据来源', type: 'text', read: record => record.source ?? '', options: [...new Set(list.map(record => record.source).filter(Boolean))].slice(0, 30) }
+  fields.date = { label: '更新时间', type: 'date', read: record => record.date ?? '' }
+  return fields
+}
+
+function filterButtonMarkup(ruleCount) {
+  return `${ico('filter')}<span>条件筛选</span>${ruleCount ? `<span class="query-filter-badge">${ruleCount}</span>` : ''}`
+}
+
+function resultShell() {
+  const type = state.type
+  const records = data(type)
+  const ruleCount = Q.count(state.rules)
+  return `<section class="result-panel" aria-label="对象列表">
+    <div class="results-header">
+      <div class="results-main-left">
+        <div class="results-title"><span class="type-icon results-type-icon" style="${tint(type)}">${ico(type.icon)}</span><h2 id="selected-type" tabindex="-1">${type.name}</h2><span id="result-count" role="status"></span></div>
+        <span class="results-divider" aria-hidden="true"></span>
+        <div class="query-fields" role="group" aria-label="对象列表筛选">
+          <span class="search-field query-keyword-input">${ico('search')}<input id="record-search" type="search" aria-label="检索对象" placeholder="检索名称、编号或字段…" value="${esc(state.search)}" autocomplete="off"></span>
+          <button type="button" class="btn query-filter-trigger" data-action="open-filter" aria-haspopup="dialog" data-filter-active="${ruleCount > 0}" ${records.length ? '' : 'disabled'}>${filterButtonMarkup(ruleCount)}</button>
+          <button type="button" class="btn query-reset" data-action="reset-results">${ico('reset')}重置</button>
+        </div>
+      </div>
+      <div class="results-actions">
+        <label class="results-sort">${ico('sort')}<select id="record-sort" aria-label="对象排序">${options(sortOptions, state.sort)}</select></label>
+        <div class="tool-relative">
+          <button type="button" class="btn" data-action="columns" aria-label="设置显示字段" aria-expanded="false">${ico('columns')}显示字段</button>
+          <div id="column-popover"></div>
+        </div>
+        <div class="segmented" role="group" aria-label="对象展示方式">
+          ${[['table', '表格', 'list'], ['cards', '卡片', 'grid']].map(([id, label, icon]) => `<button type="button" data-action="view" data-id="${id}" class="${state.view === id ? 'active' : ''}" aria-pressed="${state.view === id}">${ico(icon)}${label}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div id="filter-tags"></div>
+    <div id="records"></div>
+    <div id="pagination"></div>
+  </section>`
+}
+
+function availableCols() {
+  return [
+    ...schemaOf(state.type).map(([label], index) => [`field${index + 1}`, label]),
+    ['relations', '关联对象'], ['source', '数据来源'], ['date', '更新时间'],
+  ]
+}
+
+function filteredRecords() {
+  const words = state.search.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const matchesRules = Q.matcher(state.rules, recordConditionFields())
+  const list = data(state.type).filter(record => {
+    const text = [record.name, record.id, record.field1, record.field2, record.field3, record.registration, record.icaoAddress, record.source].join(' ').toLowerCase()
+    return words.every(word => text.includes(word)) && matchesRules(record)
+  })
+  if (state.sort === 'date') list.sort((a, b) => b.date.localeCompare(a.date))
+  if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN', { numeric: true }))
+  if (state.sort === 'relations') list.sort((a, b) => b.relations - a.relations)
+  return list
+}
+
+function cell(record, key) {
+  if (key === 'relations') return `<span class="cell-count">${number(record.relations)} 个</span>`
+  return esc(record[key] ?? '—')
+}
+
+function recordIcon() {
+  return `<span class="row-icon" style="${tint(state.type)}">${ico(state.type.icon)}</span>`
+}
+
+function renderTable(page, columns) {
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="对象数据表">
+    <table class="knowledge-table"><thead><tr><th scope="col">对象名称 / 编号</th>
+      ${columns.map(([, label]) => `<th scope="col">${esc(label)}</th>`).join('')}<th scope="col" class="archive-cell">操作</th>
+    </tr></thead><tbody>
+      ${page.map(record => `<tr>
+        <td><button type="button" class="object-link" data-action="detail" data-id="${esc(record.id)}">${recordIcon()}<span><strong>${esc(record.name)}</strong><small>${esc(record.id)}</small></span></button></td>
+        ${columns.map(([key]) => `<td>${cell(record, key)}</td>`).join('')}
+        <td class="archive-cell"><button type="button" class="archive-link" data-action="detail" data-id="${esc(record.id)}" aria-label="查看${esc(record.name)}档案">${ico('document')}档案</button></td>
+      </tr>`).join('')}
+    </tbody></table>
+  </div>`
+}
+
+function renderCards(page, columns) {
+  return `<div class="record-grid">${page.map(record => `<button type="button" class="record-card" data-action="detail" data-id="${esc(record.id)}">
+    <div class="record-card-head">${recordIcon()}<div><strong>${esc(record.name)}</strong><small class="muted">${esc(record.id)}</small></div></div>
+    <dl>${columns.map(([key, label]) => `<div><dt>${esc(label)}</dt><dd>${cell(record, key)}</dd></div>`).join('')}</dl>
+    <span class="card-archive">${ico('document')}查看档案${ico('arrow')}</span>
+  </button>`).join('')}</div>`
+}
+
+function renderResults() {
+  const list = filteredRecords()
+  const pages = Math.max(1, Math.ceil(list.length / state.pageSize))
+  state.pageNum = Math.min(pages, Math.max(1, state.pageNum))
+  const start = (state.pageNum - 1) * state.pageSize
+  const end = Math.min(start + state.pageSize, list.length)
+  const fields = recordConditionFields()
+  const ruleCount = Q.count(state.rules)
+  const columns = availableCols().filter(([key]) => state.columns.includes(key))
+  const filterTrigger = app.querySelector('[data-action="open-filter"]')
+  if (filterTrigger) {
+    filterTrigger.dataset.filterActive = String(ruleCount > 0)
+    filterTrigger.innerHTML = filterButtonMarkup(ruleCount)
+  }
+  document.getElementById('result-count').textContent = `${number(list.length)} 条${ruleCount || state.search.trim() ? ` / ${number(state.type.count)} 条` : ''}`
+  let tagsMarkup = ''
+  if (ruleCount) {
+    if (state.rules.logic === 'and' && state.rules.children.every(item => !item.children)) {
+      tagsMarkup = `<div class="filter-tags">${state.rules.children.map((item, index) => {
+        const text = Q.describeCondition(item, fields)
+        return `<span class="tag"><button type="button" class="tag-edit" data-action="open-filter" title="编辑筛选条件">${esc(text)}</button>${iconButton('close', 'remove-filter', `移除条件：${text}`, { id: String(index) })}</span>`
+      }).join('')}</div>`
+    } else {
+      const summary = Q.summarize(state.rules, fields)
+      tagsMarkup = `<div class="filter-tags"><span class="tag"><button type="button" class="tag-edit" data-action="open-filter" title="编辑筛选条件">${esc(summary)}</button>${iconButton('close', 'remove-filter', '清空筛选条件', { id: 'all' })}</span></div>`
+    }
+  }
+  document.getElementById('filter-tags').innerHTML = tagsMarkup
+  const page = list.slice(start, end)
+  document.getElementById('records').innerHTML = !page.length
+    ? `<div class="empty results-empty">${ico(state.type.count ? 'search' : 'tray')}
+      <strong>${state.type.count ? '没有符合条件的对象' : '该类型暂无对象'}</strong>
+      <p>${state.type.count ? '可更换关键词或重置筛选条件。' : '可从左侧切换到其他对象类型。'}</p>
+      ${state.type.count ? '<button type="button" class="btn" data-action="reset-results">重置查询</button>' : ''}
+    </div>`
+    : state.view === 'table' ? renderTable(page, columns) : renderCards(page, columns)
+  document.getElementById('pagination').innerHTML = list.length
+    ? `<div class="pagination"><span>第 ${number(start + 1)}–${number(end)} 条，共 ${number(list.length)} 条</span><div class="pages">
+      <label class="page-size"><select id="page-size" aria-label="每页条数">${options([10, 12, 20, 50].map(size => [size, `${size} 条 / 页`]), state.pageSize)}</select></label>
+      <button type="button" class="icon-btn" data-action="prev-page" ${state.pageNum === 1 ? 'disabled' : ''} aria-label="上一页" title="上一页">${ico('back')}</button>
+      <label class="page-jump"><input id="page-number" type="number" min="1" max="${pages}" value="${state.pageNum}" aria-label="跳转到页码"><span>/ ${pages} 页</span></label>
+      <button type="button" class="icon-btn" data-action="next-page" ${state.pageNum === pages ? 'disabled' : ''} aria-label="下一页" title="下一页">${ico('arrow')}</button>
+    </div></div>`
+    : ''
+}
+
+function openConditionFilter(trigger) {
+  Q.open({
+    host: document.body,
+    trigger,
+    title: `条件筛选 · ${state.type.name}`,
+    fields: recordConditionFields(),
+    initial: state.rules,
+    icon: ico,
+    onApply(rules) {
+      state.rules = rules
+      changePage(1)
+    },
+  })
+}
+
+function refreshQuery(focusId) {
+  document.getElementById('record-search').value = state.search
+  state.pageNum = 1
+  renderResults()
+  if (focusId) document.getElementById(focusId)?.focus()
+}
+
+function closeColumns() {
+  document.getElementById('column-popover')?.replaceChildren()
+  app.querySelector('[data-action="columns"]')?.setAttribute('aria-expanded', 'false')
+}
+
+function columns(trigger) {
+  const host = document.getElementById('column-popover')
+  if (host.innerHTML) return closeColumns()
+  trigger.setAttribute('aria-expanded', 'true')
+  host.innerHTML = `<fieldset class="popover columns"><legend>显示字段</legend>${availableCols().map(([key, label]) =>
+    `<label><input type="checkbox" class="column-check" value="${key}" ${state.columns.includes(key) ? 'checked' : ''}>${esc(label)}</label>`).join('')}</fieldset>`
+}
+
+function globalResults() {
+  const host = document.getElementById('global-results')
+  const query = state.globalSearch.trim().toLowerCase()
+  if (!query) {
+    host.replaceChildren()
+    return
+  }
+  const matchingTypes = types.filter(type => `${type.name} ${type.id}`.toLowerCase().includes(query)).slice(0, 4)
+  const matchingRecords = []
+  for (const type of types) {
+    const matches = data(type).filter(record => [record.name, record.id, record.registration, record.icaoAddress].join(' ').toLowerCase().includes(query))
+    matchingRecords.push(...matches.slice(0, 5 - matchingRecords.length))
+    if (matchingRecords.length === 5) break
+  }
+  host.innerHTML = `<div class="global-results">
+    ${matchingTypes.length ? '<div class="label">对象类型</div>' : ''}
+    ${matchingTypes.map(type => `<button type="button" class="global-item" data-action="open-type" data-id="${type.id}">${ico(type.icon)}<span>${type.name}<small>${number(type.count)} 个对象</small></span></button>`).join('')}
+    ${matchingRecords.length ? '<div class="label">对象</div>' : ''}
+    ${matchingRecords.map(record => `<button type="button" class="global-item" data-action="global-object" data-type="${record.type}" data-id="${esc(record.id)}">${ico('document')}<span>${esc(record.name)}<small>${esc(record.id)}</small></span></button>`).join('')}
+    ${!matchingTypes.length && !matchingRecords.length ? '<div class="label">未找到相关类型或对象</div>' : ''}
+  </div>`
+}
+
+function clearGlobalSearch() {
+  state.globalSearch = ''
+  const input = document.getElementById('global-search')
+  if (input) input.value = ''
+  document.getElementById('global-results')?.replaceChildren()
+}
+
+function focusAction(action, id = '') {
+  const buttons = app.querySelectorAll(`[data-action="${action}"]`)
+  const match = Array.from(buttons).find(button => (button.dataset.id || '') === id)
+  match?.focus({ preventScroll: true })
+}
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('.global-wrap')) clearGlobalSearch()
+  if (!event.target.closest('.tool-relative')) closeColumns()
+  const button = event.target.closest('[data-action]')
+  if (!button) return
+  const { action, id } = button.dataset
+  switch (action) {
+    case 'open-type': {
+      const fromCatalog = button.classList.contains('catalog-type')
+      openType(id)
+      if (fromCatalog && !window.matchMedia('(max-width: 680px)').matches) focusAction(action, id)
+      else document.getElementById('selected-type').focus()
+      break
+    }
+    case 'type-group':
+      if (state.openGroups.has(id)) state.openGroups.delete(id)
+      else state.openGroups.add(id)
+      renderTypes()
+      focusAction(action, id)
+      break
+    case 'open-filter':
+      openConditionFilter(button)
+      break
+    case 'remove-filter':
+      if (id === 'all' || !state.rules) state.rules = null
+      else {
+        const next = state.rules.children.filter((_, index) => index !== Number(id))
+        state.rules = next.length ? { ...state.rules, children: next } : null
+      }
+      refreshQuery()
+      focusAction('open-filter')
+      break
+    case 'reset-results':
+      Object.assign(state, { search: '', rules: null })
+      refreshQuery('record-search')
+      break
+    case 'view':
+      state.view = id
+      render()
+      focusAction(action, id)
+      break
+    case 'columns':
+      columns(button)
+      break
+    case 'prev-page':
+    case 'next-page':
+      changePage(state.pageNum + (action === 'next-page' ? 1 : -1))
+      if (app.querySelector(`[data-action="${action}"]:not(:disabled)`)) focusAction(action)
+      else document.getElementById('page-number')?.focus({ preventScroll: true })
+      break
+    case 'detail':
+      showDetail(id)
+      break
+    case 'global-object':
+      showDetail(id, button.dataset.type)
+      break
+  }
+})
+
+function changePage(page) {
+  const viewport = app.querySelector('#records .table-scroll')
+  const scrollLeft = viewport?.scrollLeft || 0
+  state.pageNum = Number.isFinite(page) ? Math.trunc(page) : state.pageNum
+  renderResults()
+  const nextViewport = app.querySelector('#records .table-scroll')
+  if (nextViewport) nextViewport.scrollLeft = scrollLeft
+}
+
+document.addEventListener('input', event => {
+  const { id, value } = event.target
+  if (id === 'record-search') {
+    state.search = value
+    changePage(1)
+  }
+  if (id === 'global-search') {
+    state.globalSearch = value
+    globalResults()
+  }
+})
+
+document.addEventListener('change', event => {
+  const { id, value, checked } = event.target
+  if (id === 'only-data') {
+    state.onlyData = checked
+    renderTypes()
+  }
+  if (id === 'record-sort') {
+    state.sort = value
+    changePage(1)
+  }
+  if (id === 'page-size') {
+    state.pageSize = Number(value)
+    changePage(1)
+    document.getElementById(id)?.focus({ preventScroll: true })
+  }
+  if (id === 'page-number') {
+    changePage(value === '' ? state.pageNum : Number(value))
+    if (document.activeElement === document.body) document.getElementById(id)?.focus({ preventScroll: true })
+  }
+  if (event.target.classList.contains('column-check')) {
+    state.columns = checked ? [...state.columns, value] : state.columns.filter(key => key !== value)
+    changePage(state.pageNum)
+  }
+})
+
+document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    document.getElementById('global-search').focus()
+  }
+  if (event.key === 'Escape') {
+    if (document.getElementById('column-popover')?.innerHTML) {
+      closeColumns()
+      focusAction('columns')
+    } else clearGlobalSearch()
+  }
+  if (event.key === 'Enter' && event.target.id === 'global-search') {
+    event.preventDefault()
+    app.querySelector('.global-results [data-action]')?.click()
+  }
+  if (event.key === 'Enter' && event.target.id === 'page-number') {
+    event.preventDefault()
+    changePage(event.target.value === '' ? state.pageNum : Number(event.target.value))
+    document.getElementById('page-number')?.focus({ preventScroll: true })
+  }
+})

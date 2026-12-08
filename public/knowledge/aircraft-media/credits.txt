@@ -1,0 +1,21 @@
+航空器目标档案素材来源
+
+宽体客机外观（widebody.webp）
+摄影：Anna Zvereva
+原图：https://commons.wikimedia.org/wiki/File:Air_France,_F-GZCC,_Airbus_A330-203_(51272994805).jpg
+授权：知识共享署名－相同方式共享 2.0（CC BY-SA 2.0）
+许可：https://creativecommons.org/licenses/by-sa/2.0/deed.zh-hans
+
+窄体客机进近（approach.webp、approach.mp4）
+摄影：Hugo LUC
+原图：https://commons.wikimedia.org/wiki/File:Airbus_A320_-_F-GKXS_from_Air_France_landing_at_ORY_airport.jpg
+授权：知识共享署名－相同方式共享 4.0（CC BY-SA 4.0）
+许可：https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans
+
+客机驾驶舱（cockpit.webp、cockpit.mp4）
+摄影：Olivier Cleynen
+原图：https://commons.wikimedia.org/wiki/File:Approaching_ORY,_in_the_cockpit.jpg
+授权：知识共享署名－相同方式共享 3.0（CC BY-SA 3.0）
+许可：https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hans
+
+图片经裁切、缩放和格式转换，视频由相应照片制成。处理后的素材沿用各自的原始许可，均作为民航客机的通用演示资料。机坪环境音为项目合成样例。

@@ -201,7 +201,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </button>
         <div class="dk-brand">
           <img src="../static/image/system-logo.png" alt="" />
-          <div><strong>中电安世</strong><small>电子对抗数据情报分析与智能决策平台</small></div>
+          <div><strong>中电安世</strong><small>情报分析与智能辅助系统</small></div>
         </div>
         <nav class="dk-crumb" aria-label="面包屑">
           <span>辅助工具</span>

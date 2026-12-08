@@ -4,7 +4,9 @@ body { background: var(--bg); color: var(--text); font-family: var(--font); font
 button, input, select { font-family: inherit; }
 .rail { width: 78px; padding: 19px 7px 16px; gap: 8px; border-right: 1px solid #f0f7fe14; background: #03070d; box-shadow: 12px 0 35px #0000002e; }
 .brand { margin-bottom: 20px; padding: 0 0 18px; border-bottom: 1px solid var(--line); }
+.brand-button { display: block; padding: 0; border: 0; border-radius: 4px; background: transparent; }
 .brand img { width: 35px; height: 35px; object-fit: contain; filter: drop-shadow(0 0 8px #318aff52); }
+.brand-button:hover img { filter: drop-shadow(0 0 10px #318aff99); }
 .rail .rail-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; min-height: 72px; height: auto; padding: 8px 2px; gap: 7px; border: 1px solid transparent; border-radius: 7px; color: var(--muted); }
 .rail-btn span { max-width: 50px; font-size: 12px; line-height: 1.18; text-align: center; overflow-wrap: break-word; }
 .rail .rail-btn.active { background: linear-gradient(135deg, #1e5ba461, #0b234766) !important; color: #ebf4fe !important; border-color: #5fabff59; box-shadow: inset 0 1px #ffffff14; }
@@ -36,8 +38,7 @@ button, input, select { font-family: inherit; }
 .breadcrumb b { color: var(--text); }
 .global-search { height: 30px; border-color: var(--custom-border-color); border-radius: 4px; background: var(--custom-bg-color); color: var(--muted); }
 .global-search input { background: transparent; }
-.keyhint, .sample { color: var(--muted); border-color: var(--custom-border-color); }
-.avatar { background: var(--custom-fill-color-darker); color: var(--soft); }
+.keyhint { color: var(--muted); border-color: var(--custom-border-color); }
 .main { padding: 20px 24px 24px; max-width: none; }
 .page-overline { display: none; }
 .headline { margin-bottom: 16px; gap: 12px; }
@@ -78,8 +79,6 @@ input:focus, select:focus { outline: 1px solid var(--blue); outline-offset: 0; }
 .type-bottom b { color: var(--text); font-size: 18px; }
 .type-bottom .arrow, .type-card:hover .arrow { color: var(--blue); }
 .category-label { color: var(--muted); }
-.favorite { opacity: .6; color: var(--muted); }
-.favorite.on { color: var(--custom-color-warning); }
 .type-card.zero { opacity: .7; }
 .type-card.zero:hover { opacity: 1; }
 .backlink { margin-bottom: 12px; color: var(--blue); font-size: 12px; }

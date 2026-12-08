@@ -1,11 +1,13 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { KNOWLEDGE_ARCHIVE_HASH, readReconnaissanceArchive } from '../shared/reconnaissance-archive.js'
 
 const emit = defineEmits(['back'])
 const libraryFrame = ref(null)
 const archiveFrame = ref(null)
 // Message payloads must remain plain objects for the iframe's structured clone.
 const archive = shallowRef(null)
+const archiveReturnLabel = computed(() => archive.value?.fromReconnaissance ? '返回实时侦察' : '返回查询结果')
 const archiveStatus = ref('loading')
 const notice = ref('')
 const base = import.meta.env.BASE_URL
@@ -13,7 +15,6 @@ let previousFocus
 let archiveTimer
 let initializationSent = false
 const LIBRARY_HASH = '#/tools/domain-knowledge'
-const OBJECT_TYPES_HASH = '#/tools/domain-knowledge/object-types'
 
 function failArchive(error) {
   window.clearTimeout(archiveTimer)
@@ -23,38 +24,32 @@ function failArchive(error) {
 function initializeArchive() {
   if (!archive.value || !archiveFrame.value || initializationSent) return
   try {
-    archiveFrame.value.contentWindow.postMessage({ type: 'archive:initialize', payload: archive.value }, window.location.origin)
+    archiveFrame.value.contentWindow.postMessage({
+      type: 'archive:initialize',
+      payload: archive.value,
+      returnLabel: archiveReturnLabel.value,
+    }, window.location.origin)
     initializationSent = true
   } catch (error) { failArchive(error) }
 }
 
-function currentFrameRoute() {
-  if (window.location.hash.endsWith('/archive')) return 'archive'
-  return window.location.hash === OBJECT_TYPES_HASH ? 'object-types' : 'library'
-}
-function syncFrameRoute() {
-  const route = currentFrameRoute()
-  libraryFrame.value?.contentWindow?.postMessage({ type: 'knowledge:route', route: route === 'object-types' ? 'object-types' : 'library' }, window.location.origin)
-}
-function routeTo(target) {
-  const hash = target === 'object-types' ? OBJECT_TYPES_HASH : LIBRARY_HASH
-  if (window.location.hash === hash) return
-  window.history.pushState({ knowledgeRoute: target }, '', hash)
+function openArchive(payload, fromReconnaissance = false) {
+  previousFocus = document.activeElement
+  notice.value = ''
+  archive.value = { ...payload, fromReconnaissance }
+  archiveStatus.value = 'loading'
+  initializationSent = false
+  window.clearTimeout(archiveTimer)
+  archiveTimer = window.setTimeout(() => failArchive('档案初始化超时'), 10000)
 }
 
 function receive(event) {
   if (event.origin !== window.location.origin) return
   if (event.source === libraryFrame.value?.contentWindow) {
     if (event.data?.type === 'knowledge:back') emit('back')
-    if (event.data?.type === 'knowledge:navigate') routeTo(event.data.route === 'object-types' ? 'object-types' : 'library')
     if (event.data?.type === 'knowledge:archive' && event.data.record && event.data.ontology) {
-      previousFocus = document.activeElement
-      archive.value = event.data
-      archiveStatus.value = 'loading'
-      initializationSent = false
-      window.clearTimeout(archiveTimer)
-      archiveTimer = window.setTimeout(() => failArchive('Archive initialization timed out'), 10000)
-      window.history.pushState({ knowledgeArchive: true }, '', '#/tools/domain-knowledge/archive')
+      openArchive(event.data)
+      window.history.pushState({ knowledgeArchive: true }, '', KNOWLEDGE_ARCHIVE_HASH)
     }
   }
   if (event.source === archiveFrame.value?.contentWindow && event.data?.type === 'archive:ready') {
@@ -76,24 +71,38 @@ function returnToLibrary() {
   libraryFrame.value?.contentWindow.postMessage({ type: 'knowledge:restore-focus' }, window.location.origin)
 }
 function closeArchive() {
-  if (window.history.state?.knowledgeArchive) window.history.back()
-  else returnToLibrary()
-}
-function onHistory() {
-  if (archive.value) {
-    if (!window.location.hash.endsWith('/archive')) returnToLibrary()
+  if (archive.value?.fromReconnaissance) {
+    window.location.replace('./fusion/#/multi-source-fusion/sources')
     return
   }
-  syncFrameRoute()
+  if (window.history.state?.knowledgeArchive) window.history.back()
+  else {
+    window.history.replaceState(null, '', LIBRARY_HASH)
+    returnToLibrary()
+  }
+}
+function onHistory() {
+  const [path, query] = window.location.hash.split('?')
+  if (path === KNOWLEDGE_ARCHIVE_HASH) {
+    const targetId = new URLSearchParams(query).get('target')
+    if (archive.value && (!targetId || archive.value.record.id === targetId)) return
+    const payload = targetId && readReconnaissanceArchive(targetId)
+    if (payload) {
+      openArchive(payload, true)
+      return
+    }
+    window.history.replaceState(null, '', LIBRARY_HASH)
+    notice.value = targetId ? '未找到对应的电子目标档案。' : '请选择一个对象打开档案。'
+  } else if (path.startsWith(`${LIBRARY_HASH}/`)) {
+    window.history.replaceState(null, '', LIBRARY_HASH)
+  }
+  if (archive.value) returnToLibrary()
 }
 onMounted(() => {
   window.addEventListener('message', receive)
   window.addEventListener('popstate', onHistory)
   window.addEventListener('hashchange', onHistory)
-  if (window.location.hash.endsWith('/archive')) {
-    window.history.replaceState(null, '', '#/tools/domain-knowledge')
-    notice.value = '请选择一个对象打开档案。'
-  }
+  onHistory()
 })
 onBeforeUnmount(() => {
   window.clearTimeout(archiveTimer)
@@ -105,12 +114,14 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="knowledge-workspace">
-    <iframe ref="libraryFrame" v-show="!archive" :src="`${base}knowledge/index.html`" title="领域知识库：类型、对象检索与详情" class="knowledge-frame" @load="syncFrameRoute" />
-    <section v-if="archive" class="archive-workspace" aria-label="完整对象档案">
+    <div v-show="!archive" class="kw-frame-wrap">
+      <iframe ref="libraryFrame" :src="`${base}knowledge/index.html`" title="情报知识库" class="knowledge-frame" />
+    </div>
+    <section v-if="archive" :key="`${archive.ontology.id}:${archive.record.id}`" class="archive-workspace" aria-label="完整对象档案">
       <iframe ref="archiveFrame" :src="`${base}knowledge/archive.html?design=final`" title="对象档案：属性、影像及专业视图" class="knowledge-frame" @load="initializeArchive" />
       <div v-if="archiveStatus !== 'ready'" class="archive-status" role="status">
         <p>{{ archiveStatus === 'error' ? '档案暂时无法打开，请返回后重试。' : '正在打开对象档案…' }}</p>
-        <button v-if="archiveStatus === 'error'" type="button" @click="closeArchive">返回查询结果</button>
+        <button v-if="archiveStatus === 'error'" type="button" @click="closeArchive">{{ archiveReturnLabel }}</button>
       </div>
     </section>
     <span v-if="notice && !archive" class="knowledge-notice" role="status" @click="notice = ''">{{ notice }}</span>
@@ -118,7 +129,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.knowledge-workspace { height: 100dvh; background: #0a1424; position: relative; }
+.knowledge-workspace { height: 100dvh; background: #0a1424; position: relative; display: flex; flex-direction: column; }
+.kw-frame-wrap { flex: 1; min-height: 0; }
 .knowledge-frame { display: block; width: 100%; height: 100%; border: 0; color-scheme: dark; }
 .archive-workspace { position: relative; display: flex; flex-direction: column; height: 100%; }
 .archive-workspace .knowledge-frame { flex: 1; min-height: 0; }

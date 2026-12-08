@@ -1,0 +1,23 @@
+雷达目标档案图片来源
+
+机载气象雷达（airborne-radar-737-500.webp）
+摄影：Kim-Marvin
+原图：https://commons.wikimedia.org/wiki/File:B735_Wetter_Radar.JPG
+授权：知识共享署名－相同方式共享 3.0（CC BY-SA 3.0）
+许可：https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hans
+处理：裁切、缩放和格式转换，处理后的图片沿用同一许可。
+
+平板雷达天线（airborne-radar-research.webp）
+来源：美国国家航空航天局（NASA）
+原图：https://commons.wikimedia.org/wiki/File:Airborne_weather_radar_NASA.jpg
+授权：在美国属于公有领域。
+处理：裁切、缩放和格式转换。
+
+雷达安装特写（airborne-radar-mount.webp）
+摄影：Ian Abbott
+原图：https://commons.wikimedia.org/wiki/File:Being_737MAX_weather_radar_(54844309191).jpg
+授权：知识共享署名 4.0 国际（CC BY 4.0）
+许可：https://creativecommons.org/licenses/by/4.0/deed.zh-hans
+处理：裁切、缩放和格式转换。
+
+以上照片作为机载雷达设备的通用示意资料。

@@ -1,0 +1,17 @@
+通信目标档案素材来源
+
+塞斯纳 172 机载电台（cessna-radio.webp、cessna-radio.mp4）
+摄影：Orion 8 / 维基共享资源
+原图：https://commons.wikimedia.org/wiki/File:Navcom_radio_Bendix_King.jpg
+授权：知识共享署名－相同方式共享 3.0（CC BY-SA 3.0）
+许可：https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hans
+
+伊尔-14 机载无线电面板（il14-radio.webp、il14-radio.mp4）
+摄影：© BrokenSphere / Wikimedia Commons
+原图：https://commons.wikimedia.org/wiki/File:Ilyushin_Il-14_radio_controls.JPG
+授权：知识共享署名－相同方式共享 3.0（CC BY-SA 3.0）
+许可：https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hans
+
+图片经裁切、缩放和格式转换。视频由照片制作，加入了缓慢缩放效果。处理后的图片和视频沿用相同许可，作为飞机通信设备的通用演示资料。
+
+设备提示音与无线电底噪为项目合成的演示音效。
