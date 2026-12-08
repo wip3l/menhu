@@ -4,13 +4,15 @@ import { defineConfig, loadEnv, normalizePath } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
-const SUBSYSTEM_DIRS = ['fusion', 'intel', 'situation']
+const SUBSYSTEM_DIRS = ['fusion', 'intel', 'situation', 'ontology']
 
 function subsystemAliasPlugin() {
   const fusionSrc = resolve(rootDir, 'fusion/src')
   const intelSrc = resolve(rootDir, 'intel/src')
+  const ontologySrc = resolve(rootDir, 'ontology/src')
   const fusionPrefix = `${normalizePath(fusionSrc)}/`
   const intelPrefix = `${normalizePath(intelSrc)}/`
+  const ontologyPrefix = `${normalizePath(ontologySrc)}/`
 
   return {
     name: 'subsystem-at-alias',
@@ -21,6 +23,7 @@ function subsystemAliasPlugin() {
       let baseDir = null
       if (cleanImporter.startsWith(fusionPrefix)) baseDir = fusionSrc
       else if (cleanImporter.startsWith(intelPrefix)) baseDir = intelSrc
+      else if (cleanImporter.startsWith(ontologyPrefix)) baseDir = ontologySrc
       if (!baseDir) return null
       const target = resolve(baseDir, source.slice(2))
       return this.resolve(target, importer, { ...options, skipSelf: true })
@@ -98,6 +101,7 @@ export default defineConfig(({ command, mode }) => {
           fusion: resolve(rootDir, 'fusion/index.html'),
           intel: resolve(rootDir, 'intel/index.html'),
           situation: resolve(rootDir, 'situation/index.html'),
+          ontology: resolve(rootDir, 'ontology/index.html'),
         },
       },
     },
