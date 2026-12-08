@@ -1,4 +1,4 @@
-# 电子对抗数据情报分析与智能决策平台
+# 情报分析与智能辅助系统
 
 基于 Vue 3、Element Plus、GSAP 和 Material Design Icons 构建的门户首页演示项目。
 
@@ -27,7 +27,7 @@ npm run build
 
 `archive-data.js` 提供450条关联完整的训练观测记录（2026-08-31至2026-10-29）。所有业务活动、部署、容量、机型国别关联均是演示场景，不是实际军事活动；参考材料中的本格里尔名称与坐标被保留，其余机场为场景节点。列表摘要与档案统计共用数据，近7/30天和月份筛选应用于同一批记录；区域驻留按轨迹在多边形内的采样段估算，航线偏离按原始点到融合对应点的距离计算。日期统一UTC，统计截止日期固定为2026-10-29。
 
-GIS使用 Natural Earth 公共领域地理边界矢量数据，可缩放、切换区域/轨迹/控制点/机场图层；没有连接卫星影像服务。轮播图片为示意资料，未将其标注为真实档案照片。ECharts随项目本地提供，不依赖CDN。`npm run dev` 和 `npm run build` 自动准备图表资源及档案HTML。
+系统 GIS 统一使用 ArcGIS World Imagery 卫星底图。在项目根目录的 `.env.local` 中设置 `VITE_ARCGIS_IMAGERY_TOKEN` 后运行或构建。档案地图在卫星影像上叠加地理边界及区域、航迹、控制点和机场业务图层。轮播图片为示意资料。ECharts 随项目本地提供。`npm run dev` 和 `npm run build` 自动准备图表资源及档案 HTML。
 
 实现入口为 `src/views/KnowledgeWorkspace.vue`，两份独立原型及门户适配位于 `public/knowledge/`，由同源消息传递当前对象上下文。原有 `DomainKnowledge.vue` 和 `domain-data.js` 保留，门户入口已切换到新页面。
 

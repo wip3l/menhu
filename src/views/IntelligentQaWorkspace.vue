@@ -16,7 +16,56 @@ import {
   getSharedIntelBaselines,
   evaluateTargetThreatAndIntent,
   haversineKm,
+  getSharedOntologies,
+  getActiveOntologyId,
+  setActiveOntologyId,
 } from '../shared/ew-knowledge-bridge'
+
+const qaOntologies = ref(getSharedOntologies())
+const selectedOntologyId = ref(getActiveOntologyId())
+const selectedOntologyName = computed(
+  () => qaOntologies.value.find((o) => o.id === selectedOntologyId.value)?.name || qaOntologies.value[0]?.name || '（新）电子对抗知识体系本体建模V3.1'
+)
+const deepThinking = ref(true)
+const memoryRounds = ref(10)
+const attachedFiles = ref([])
+const qaFileInput = ref(null)
+
+function onOntologyPick(id) {
+  selectedOntologyId.value = id
+  setActiveOntologyId(id)
+  ElMessage.success(`已切换问答绑定本体：${selectedOntologyName.value}`)
+}
+
+function triggerAttach() {
+  qaFileInput.value?.click()
+}
+
+function onAttachSelected(ev) {
+  const files = Array.from(ev.target.files || [])
+  if (!files.length) return
+  attachedFiles.value = [...attachedFiles.value, ...files.map((f) => f.name)].slice(-4)
+  ElMessage.success(`已附加 ${files.length} 个参考文件用于当前图谱问答`)
+  ev.target.value = ''
+}
+
+function buildTrackMapOption(domain) {
+  if (domain !== 'enemy' && domain !== 'osint' && domain !== 'friendly') return null
+  const targets = getSharedFusionTargets().slice(0, 5)
+  const pts = targets.map((t) => ({ name: `${t.id} ${t.model}`, value: [t.lng, t.lat] }))
+  const routeLine = targets[0]?.route?.length >= 2 ? targets[0].route : [[-7.91, 32.13], [-5.2, 33.4], [-2.55, 34.4]]
+  return {
+    backgroundColor: '#071222',
+    tooltip: { trigger: 'item', formatter: (p) => (p.name ? `${p.name} (${p.value?.[0]?.toFixed?.(2)}, ${p.value?.[1]?.toFixed?.(2)})` : '典型航迹点') },
+    grid: { left: 42, right: 20, top: 20, bottom: 28 },
+    xAxis: { type: 'value', name: '经度°', min: -9, max: 1, nameTextStyle: { color: '#7fa4c8', fontSize: 10 }, axisLabel: { color: '#8ba5c0', fontSize: 10 }, splitLine: { lineStyle: { color: '#14263d' } } },
+    yAxis: { type: 'value', name: '纬度°', min: 30, max: 36, nameTextStyle: { color: '#7fa4c8', fontSize: 10 }, axisLabel: { color: '#8ba5c0', fontSize: 10 }, splitLine: { lineStyle: { color: '#14263d' } } },
+    series: [
+      { name: '主航迹走廊', type: 'line', smooth: true, symbol: 'none', lineStyle: { color: '#64b8ff', width: 2, type: 'dashed' }, data: routeLine },
+      { name: '空域电子目标', type: 'scatter', symbolSize: 11, itemStyle: { color: '#ff5c72' }, label: { show: true, position: 'right', formatter: '{b}', color: '#d8ecff', fontSize: 10 }, data: pts },
+    ],
+  }
+}
 
 function portalOsintHash(tab = 'equipment', id = '') {
   const params = new URLSearchParams()
@@ -258,7 +307,7 @@ function buildEnemyAnswer(q) {
   ]
   const rows = filtered.map((t) => ({
     id: t.id,
-    model: `${t.model || t.adsbModel} (${t.confidence || 85}%)`,
+    model: `${t.model || t.adsbModel} (${(Number(t.confidence) <= 1 ? Math.round(Number(t.confidence || 0.85) * 100) : Math.round(Number(t.confidence || 85)))}%)`,
     mode: t.hasAdsb ? 'ADS-B 融合' : '载荷+开源推理',
     payload: [t.radarModel, t.commModel].filter(Boolean).join(' + ') || '常规导航/应答',
     kinematics: `${t.speed} km/h · ${t.altitude}m · ${t.heading}°`,
@@ -297,7 +346,7 @@ function buildEnemyAnswer(q) {
       {
         name: '型号置信度',
         type: 'line',
-        data: filtered.map((t) => t.confidence || 85),
+        data: filtered.map((t) => (Number(t.confidence) <= 1 ? Math.round(Number(t.confidence || 0.85) * 100) : Math.round(Number(t.confidence || 85)))),
         smooth: true,
         lineStyle: { color: '#5298ff', width: 2 },
         itemStyle: { color: '#5298ff' },
@@ -318,7 +367,7 @@ function buildEnemyAnswer(q) {
       type: 'detail',
       detail: {
         title: `${t.id} · ${t.model || t.adsbModel} 敌情侦察与研判档案`,
-        subtitle: `${t.hasAdsb ? 'ADS-B 融合锁定' : '载荷+开源库推理'} · 置信度 ${t.confidence || 85}%`,
+        subtitle: `${t.hasAdsb ? 'ADS-B 融合锁定' : '载荷+开源库推理'} · 置信度 ${Number(t.confidence) <= 1 ? Math.round(Number(t.confidence || 0.85) * 100) : Math.round(Number(t.confidence || 85))}%`,
         kvs: [
           ['空域位置', `${t.region || '边境空域'} (${Number(t.lng).toFixed(2)}°, ${Number(t.lat).toFixed(2)}°)`],
           ['运动状态', `航速 ${t.speed} km/h · 高度 ${t.altitude} m · 航向 ${t.heading}°`],
@@ -597,7 +646,7 @@ function buildTargetOrEquipmentAnswer(q, domain) {
       chartTitle: '典型机载火打武器最大打击射程对比',
       sources: [
         { label: '开源装备图鉴 · 机载导弹库', type: 'link', href: '#/systems/osint?tab=equipment' },
-        { label: '领域知识库 · 装备关系图谱', type: 'link', href: '#/tools/domain-knowledge' },
+        { label: '数据中心 · 装备关系图谱', type: 'link', href: '#/tools/domain-knowledge' },
       ],
     }
   }
@@ -684,20 +733,34 @@ async function sendQuestion(customText, forcedDomain) {
   messages.value.push(userMsg)
 
   const ans = generateAnswer(q)
+  const attachSummary = attachedFiles.value.length ? `（已联合解析附件：${attachedFiles.value.join('、')}）` : ''
+  const thinkingSteps = deepThinking.value
+    ? [
+        `本体绑定：已加载「${selectedOntologyName.value}」（44 类对象 · 49 类关系，记忆窗口 ${memoryRounds.value} 轮）`,
+        `语义拆解：识别意图域「${DOMAINS.find((d) => d.key === ans.domain)?.name || '图谱问答'}」，构建多跳实体关系检索路径`,
+        `交叉校验：实时聚合多源融合目标库、开源装备谱系与历史活动基线并生成图表文研判结论`,
+      ]
+    : []
+  const trackMapOption = buildTrackMapOption(ans.domain)
   const aiMsg = {
     id: `A-${Date.now() + 1}`,
     role: 'assistant',
     domain: ans.domain,
     domainName: DOMAINS.find((d) => d.key === ans.domain)?.name || '智能问答',
-    text: ans.text,
+    ontologyName: selectedOntologyName.value,
+    thinkingSteps,
+    thinkingOpen: true,
+    text: `${ans.text}${attachSummary}`,
     columns: ans.columns,
     rows: ans.rows,
     chartOption: ans.chartOption,
     chartTitle: ans.chartTitle,
+    trackMapOption,
     sources: ans.sources,
     feedback: null, // 'up' | 'down' | null
     time: new Date().toLocaleTimeString('zh-CN', { hour12: false }).slice(0, 5),
   }
+  attachedFiles.value = []
   messages.value.push(aiMsg)
   saveCurrentSessionToHistory(q)
 
@@ -758,10 +821,18 @@ function openExternalLink(url) {
       </button>
       <div class="qa-title">
         <IconGlyph :path="mdiMessageQuestionOutline" :size="20" style="color: #66b7ff" />
-        <strong>情报智能问答工作台</strong>
+        <strong>智能问答</strong>
         <span class="qa-sub">五大业务场景 · 图表文融合 · 实时联动多源融合/开源/我情/敌情底座</span>
       </div>
-      <div class="qa-top-actions">
+      <div class="qa-top-actions" style="display: flex; align-items: center; gap: 10px">
+        <select
+          :value="selectedOntologyId"
+          style="padding: 5px 10px; border-radius: 6px; border: 1px solid #2b4a6e; background: #0c1b2f; color: #dcebfa; font-size: 12px; max-width: 265px"
+          title="选择问答绑定的知识本体"
+          @change="onOntologyPick($event.target.value)"
+        >
+          <option v-for="o in qaOntologies" :key="o.id" :value="o.id">本体：{{ o.name }}</option>
+        </select>
         <button class="qa-new-btn" type="button" @click="startNewSession()">
           <IconGlyph :path="mdiPlus" :size="16" />
           <span>开启新对话</span>
@@ -881,9 +952,31 @@ function openExternalLink(url) {
                 <div class="qa-ai-card">
                   <div class="qa-ai-head">
                     <span class="qa-ai-tag">{{ msg.domainName }}</span>
-                    <span class="qa-ai-time">{{ msg.time }} · 多源知识融合生成</span>
+                    <span class="qa-ai-time">{{ msg.time }} · {{ msg.ontologyName || selectedOntologyName }}</span>
+                  </div>
+                  <!-- 深度思考推理过程 -->
+                  <div v-if="msg.thinkingSteps?.length" style="margin-bottom: 10px; padding: 8px 11px; border-radius: 6px; background: rgba(100,184,255,0.08); border: 1px solid rgba(100,184,255,0.24)">
+                    <button
+                      type="button"
+                      style="width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: none; color: #7cc5ff; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0"
+                      @click="msg.thinkingOpen = !msg.thinkingOpen"
+                    >
+                      <span>✦ 深度思考推理过程（{{ msg.thinkingSteps.length }} 步本体多跳检索）</span>
+                      <span>{{ msg.thinkingOpen ? '收起 ▲' : '展开 ▼' }}</span>
+                    </button>
+                    <ol v-if="msg.thinkingOpen" style="margin: 6px 0 0 18px; padding: 0; font-size: 11.5px; line-height: 1.65; color: #a7c5e3">
+                      <li v-for="(st, si) in msg.thinkingSteps" :key="si">{{ st }}</li>
+                    </ol>
                   </div>
                   <p class="qa-ai-prose">{{ msg.text }}</p>
+
+                  <!-- 内嵌地理航迹态势卡片 -->
+                  <div v-if="msg.trackMapOption" class="qa-visual-box" style="margin-bottom: 10px">
+                    <div class="qa-box-title">
+                      <span>🗺 空间航迹与目标分布内嵌视图</span>
+                    </div>
+                    <InlineEChart :option="msg.trackMapOption" :height="195" />
+                  </div>
 
                   <!-- 可视化图表 -->
                   <div v-if="msg.chartOption" class="qa-visual-box">
@@ -968,6 +1061,35 @@ function openExternalLink(url) {
             >
               {{ p }}
             </button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px">
+            <button
+              type="button"
+              :style="deepThinking ? 'background:rgba(100,184,255,0.22);border-color:#64b8ff;color:#dff0ff' : 'background:#0c1a2c;border-color:#264160;color:#93aec9'"
+              style="padding: 4px 10px; border-radius: 99px; border: 1px solid; font-size: 11.5px; cursor: pointer"
+              @click="deepThinking = !deepThinking"
+            >
+              ✦ 深度思考：{{ deepThinking ? '已开启' : '关闭' }}
+            </button>
+            <label style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; border: 1px solid #2b4a6e; background: rgba(100,184,255,0.14); color: #9cd1ff; font-size: 11.5px">
+              <span>记忆 ·</span>
+              <select v-model.number="memoryRounds" style="background: transparent; border: none; color: #eaf4ff; font-size: 11.5px; font-weight: 700; outline: none">
+                <option :value="5" style="background: #0d1c30">5 轮</option>
+                <option :value="10" style="background: #0d1c30">10 轮</option>
+                <option :value="20" style="background: #0d1c30">20 轮</option>
+              </select>
+            </label>
+            <input ref="qaFileInput" type="file" multiple style="display: none" @change="onAttachSelected" />
+            <button
+              type="button"
+              style="padding: 4px 10px; border-radius: 99px; border: 1px solid #264160; background: #0c1a2c; color: #b7d2eb; font-size: 11.5px; cursor: pointer"
+              @click="triggerAttach"
+            >
+              📎 上传附件
+            </button>
+            <span v-for="fn in attachedFiles" :key="fn" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #142a44; color: #8ccaff">
+              {{ fn }}
+            </span>
           </div>
           <form class="qa-input-bar" @submit.prevent="sendQuestion()">
             <input
