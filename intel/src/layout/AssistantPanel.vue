@@ -219,7 +219,6 @@ const buildUsage = () =>
     airport: t('intelProduction.airportMenu'),
     em: t('intelProduction.emMenu'),
     commNet: t('intelProduction.commNetMenu'),
-    comprehensive: t('intelProduction.comprehensiveMenu'),
   })
 
 const buildBaseline = () => {

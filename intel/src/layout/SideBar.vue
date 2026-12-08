@@ -1,7 +1,12 @@
 <template>
   <aside class="side-bar" :aria-label="appStore.systemName">
-    <a class="side-bar-brand" href="#/" :aria-label="appStore.systemName" @click.prevent="handleNavTo(appStore.navigationList[0])">
-      <img src="@/assets/images/system-logo.png" alt="" />
+    <a
+      class="side-bar-brand"
+      href="../"
+      title="返回门户首页"
+      aria-label="返回门户首页"
+    >
+      <img :src="systemLogo" alt="" />
     </a>
     <div class="side-bar-rule" aria-hidden="true"></div>
 
@@ -13,13 +18,14 @@
         class="nav-item"
         :class="{ 'is-active': activeKey === item.key }"
         :aria-current="activeKey === item.key ? 'page' : undefined"
-        :title="$t(item.label)"
+        :title="item.title"
         @click="handleNavTo(item)"
       >
         <i class="iconfont" :class="item.icon"></i>
-        <span>{{ $t(item.label) }}</span>
+        <span>{{ item.title }}</span>
       </button>
     </nav>
+
     <div class="side-bar-foot">
       <a class="side-back" href="../" title="返回门户首页" aria-label="返回门户首页">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -34,6 +40,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { appStore } from '@/store'
+import systemLogo from '../../../src/static/image/system-logo.png'
 
 const route = useRoute()
 const router = useRouter()
@@ -55,8 +62,10 @@ const handleNavTo = (item) => {
   flex: 0 0 78px;
   flex-direction: column;
   align-items: center;
+  box-sizing: border-box;
+  width: 78px;
   height: 100vh;
-  padding: 19px 7px 16px;
+  padding: 16px 7px 14px;
   border-right: 1px solid rgba(240, 247, 254, 0.08);
   background: #03070d;
   box-shadow: 12px 0 35px rgba(0, 0, 0, 0.18);
@@ -64,14 +73,18 @@ const handleNavTo = (item) => {
 
 .side-bar-brand {
   display: grid;
-  width: 48px;
-  height: 46px;
+  flex: 0 0 44px;
+  width: 100%;
   place-items: center;
-  border-radius: 8px;
+  padding: 0;
+  &:focus-visible {
+    outline: 2px solid var(--custom-color-primary);
+    outline-offset: 2px;
+  }
   img {
     display: block;
-    width: 35px;
-    height: 35px;
+    width: 42px;
+    height: 42px;
     object-fit: contain;
     filter: drop-shadow(0 0 8px rgba(49, 138, 255, 0.32));
   }
@@ -80,7 +93,7 @@ const handleNavTo = (item) => {
 .side-bar-rule {
   width: 42px;
   height: 1px;
-  margin: 17px 0 12px;
+  margin: 14px 0 10px;
   background: var(--custom-border-color-light);
 }
 
@@ -89,7 +102,7 @@ const handleNavTo = (item) => {
   width: 100%;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   overflow-y: auto;
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -101,28 +114,29 @@ const handleNavTo = (item) => {
   position: relative;
   display: flex;
   width: 100%;
-  min-height: 72px;
+  min-height: 58px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 8px 2px;
+  gap: 5px;
+  padding: 6px 2px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 3px;
   background: transparent;
   color: #8a9bb0;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   i {
-    font-size: 22px;
+    font-size: 20px;
     line-height: 1;
   }
   span {
-    max-width: 100%;
+    max-width: 54px;
+    padding: 0;
     font-size: 12px;
     line-height: 1.18;
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     letter-spacing: 0.015em;
   }
   &:hover {
@@ -131,19 +145,8 @@ const handleNavTo = (item) => {
   }
   &.is-active {
     color: #ebf4fe;
-    border-color: rgba(95, 171, 255, 0.35);
-    background: linear-gradient(135deg, rgba(30, 91, 164, 0.38), rgba(11, 35, 71, 0.4));
-    box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
-    &::before {
-      position: absolute;
-      left: -8px;
-      top: 18px;
-      bottom: 18px;
-      width: 2px;
-      background: var(--custom-color-primary);
-      content: '';
-      box-shadow: 0 0 9px var(--custom-color-primary);
-    }
+    border-color: rgba(100, 184, 255, 0.34);
+    background: rgba(100, 184, 255, 0.12);
   }
 }
 
@@ -153,36 +156,31 @@ const handleNavTo = (item) => {
   display: flex;
   justify-content: center;
   width: 100%;
+  border-top: 1px solid var(--custom-border-color-light);
 }
 
 .side-back {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 7px;
-  border: 1px solid rgba(240, 247, 254, 0.12);
-  background: rgba(255, 255, 255, 0.03);
+  width: 34px;
+  height: 34px;
+  border-radius: 3px;
+  border: 1px solid var(--custom-border-color-light);
+  background: transparent;
   color: #8a9bb0;
   transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
   &:hover {
     color: #ebf4fe;
-    border-color: rgba(95, 171, 255, 0.45);
-    background: rgba(30, 91, 164, 0.28);
+    border-color: rgba(100, 184, 255, 0.6);
+    background: rgba(100, 184, 255, 0.1);
   }
 }
 
 @media (max-width: 760px) {
-  .side-bar-foot {
-    margin-top: 0;
-    margin-left: auto;
-    padding-top: 0;
-    width: auto;
-  }
   .side-bar {
     position: relative;
     width: 100%;
-    height: 88px;
+    height: 76px;
     flex: none;
     flex-direction: row;
     padding: 6px 12px;
@@ -192,27 +190,30 @@ const handleNavTo = (item) => {
   .side-bar-rule {
     display: none;
   }
+  .side-bar-brand {
+    flex: 0 0 44px;
+    width: 44px;
+  }
   .side-bar-nav {
     width: auto;
     min-width: 0;
     flex-direction: row;
-    gap: 4px;
+    gap: 6px;
     overflow-x: auto;
     overflow-y: hidden;
   }
   .nav-item {
     width: 82px;
     min-width: 82px;
-    min-height: 74px;
+    min-height: 58px;
     gap: 3px;
-    &.is-active::before {
-      top: auto;
-      right: 17px;
-      bottom: -7px;
-      left: 17px;
-      width: auto;
-      height: 2px;
-    }
+  }
+  .side-bar-foot {
+    margin-top: 0;
+    margin-left: auto;
+    padding-top: 0;
+    width: auto;
+    border-top: 0;
   }
 }
 </style>

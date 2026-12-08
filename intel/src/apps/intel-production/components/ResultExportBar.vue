@@ -141,6 +141,7 @@ const R = 'intelProduction.views.shared.result'
 
 const props = defineProps({
   name: { type: String, default: '' },
+  taskType: { type: String, default: '' },
 })
 
 const equipmentProfiles = OSINT_EQUIPMENT_PROFILES.filter((p) => p.category !== '民航')
@@ -164,19 +165,29 @@ const form = reactive({
 })
 
 const MODULE_LABELS = {
+  area: '区域活动分析',
+  time: '时间规律分析',
+  route: '主要航线分析',
+  airport: '起降与进近分析',
+  em: '载荷规律分析',
+  commnet: '通信组网分析',
   areaActivity: '区域活动分析',
   timePatterns: '时间规律分析',
   routePatterns: '主要航线分析',
+  airportOps: '起降与进近分析',
   emActivity: '载荷规律分析',
   commNetworks: '通信组网分析',
 }
+
+const currentModuleKey = () => props.taskType || String(route.name || 'intel')
 
 // 任务结果加载时自动将当前任务规律同步至共享基线库（去重防重复写入）
 const autoSyncTaskBaseline = () => {
   const name = String(props.name || '').trim()
   if (!name) return
-  const mod = MODULE_LABELS[route.name] || '情报综合分析'
-  const autoId = `BL-AUTO-${String(route.name || 'intel')}-${name.slice(0, 12)}`
+  const key = currentModuleKey()
+  const mod = MODULE_LABELS[key] || '情报综合分析'
+  const autoId = `BL-AUTO-${key}-${name.slice(0, 12)}`
   const exists = getSharedIntelBaselines().some((b) => b.id === autoId || b.title.includes(name))
   if (exists) {
     baselines.value = getSharedIntelBaselines()
@@ -208,7 +219,7 @@ onMounted(autoSyncTaskBaseline)
 watch(() => props.name, autoSyncTaskBaseline)
 
 const openBaselineDialog = () => {
-  const mod = MODULE_LABELS[route.name] || '情报综合分析'
+  const mod = MODULE_LABELS[currentModuleKey()] || '情报综合分析'
   const matched = equipmentProfiles.find((p) => props.name && props.name.includes(p.code))
   form.model = matched?.model || 'F-16V Block 70/72'
   form.title = props.name ? `${props.name} · 规律基线` : `${form.model} ${mod}规律基线`
@@ -218,7 +229,7 @@ const openBaselineDialog = () => {
 }
 
 const saveBaseline = () => {
-  const mod = MODULE_LABELS[route.name] || '情报综合分析'
+  const mod = MODULE_LABELS[currentModuleKey()] || '情报综合分析'
   publishIntelBaseline({
     title: form.title.trim(),
     model: form.model,

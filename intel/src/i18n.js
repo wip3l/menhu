@@ -10,6 +10,7 @@ export const zhCN = {
     routeMenu: '主要航线',
     emMenu: '载荷规律',
     commNetMenu: '通信组网',
+    airportMenu: '起降分析',
     query: '查询',
     reset: '重置',
     reload: '重新加载',
@@ -120,7 +121,7 @@ export const zhCN = {
       comm:
         '通信组网要点（全量观测）：\n· 通信网络 {nets} 个，组网观测记录 {records} 条，涉及通信目标 {targets} 个\n· 平均成员 {avg} 个/次，单次最多 {max} 个\n可前往“通信组网”模块查看网络拓扑、成员变化与重叠矩阵。',
       usage:
-        '系统七大分析模块：\n· {area}：区域活动统计与任务区域行为分析（轨迹形态、机动特征、多目标共同活动）\n· {time}：目标活动的时间规律与周期特征\n· {route}：轨迹运动状态、机动变化与典型航线\n· {airport}：机场起降批次与进离场规律\n· {em}：雷达信号参数与电磁活动规律\n· {commNet}：通信目标、组网关系与成员变化\n· {comprehensive}：汇聚各模块结果形成综合分析结论',
+        '系统六大分析模块：\n· {area}：区域活动统计与任务区域行为分析（轨迹形态、机动特征、多目标共同活动）\n· {time}：目标活动的时间规律与周期特征\n· {route}：轨迹运动状态、机动变化与典型航线\n· {airport}：机场起降批次与进离场规律\n· {em}：雷达信号参数与电磁活动规律\n· {commNet}：通信目标、组网关系与成员变化',
       fallback:
         '抱歉，这个问题我暂时无法解答。\n您可以问我各模块的情况：态势总览、区域活动、时间规律、轨迹航线、起降与进离场、电磁活动、通信组网，或“功能怎么用”。',
     },
@@ -139,6 +140,7 @@ export const enUS = {
     routeMenu: 'Main Routes',
     emMenu: 'Payload Patterns',
     commNetMenu: 'Comm Networks',
+    airportMenu: 'Airport Ops',
     query: 'Query',
     reset: 'Reset',
     reload: 'Reload',
@@ -250,7 +252,7 @@ export const enUS = {
       comm:
         'Communication network highlights (all observations):\n· {nets} networks, {records} observation records, covering {targets} communication targets\n· Avg {avg} members per observation, max {max}\nOpen the "Communication Networks" module for topology, member changes and the overlap matrix.',
       usage:
-        'Seven analysis modules:\n· {area}: area activity statistics and task-area behavior analysis (track patterns, maneuvers, multi-target co-activity)\n· {time}: temporal patterns and periodicity of target activity\n· {route}: track motion state, maneuver changes and typical routes\n· {airport}: airport departure/arrival batches and approach/departure patterns\n· {em}: radar signal parameters and electromagnetic activity patterns\n· {commNet}: communication targets, network membership and changes\n· {comprehensive}: aggregated conclusions across all modules',
+        'Six analysis modules:\n· {area}: area activity statistics and task-area behavior analysis (track patterns, maneuvers, multi-target co-activity)\n· {time}: temporal patterns and periodicity of target activity\n· {route}: track motion state, maneuver changes and typical routes\n· {airport}: airport departure/arrival batches and approach/departure patterns\n· {em}: radar signal parameters and electromagnetic activity patterns\n· {commNet}: communication targets, network membership and changes',
       fallback:
         'Sorry, I cannot answer that yet.\nYou can ask me about: situation overview, area activity, time patterns, route patterns, airport ops, EM activity, communication networks, or "how to use".',
     },

@@ -56,9 +56,23 @@
       ></i>
     </div>
 
+    <div v-if="relations.length" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #1e3550">
+      <div style="font-size: 12px; color: #9ec5ea; margin-bottom: 8px">跨实体本体关系过滤条件</div>
+      <div v-for="(rel, rIdx) in relations" :key="rIdx" class="fd-row">
+        <el-select v-model="rel.relation" class="fd-col-field" placeholder="选择本体关系">
+          <el-option v-for="opt in RELATION_OPTIONS" :key="opt" :label="opt" :value="opt" />
+        </el-select>
+        <el-input v-model="rel.targetKeyword" class="fd-col-value" placeholder="关联对象关键词（如：本格里尔 / 联合演练区域1）" />
+        <i class="iconfont icon-delete fd-del" @click="relations.splice(rIdx, 1)"></i>
+      </div>
+    </div>
+
     <template #footer>
       <div class="fd-footer">
-        <el-button link type="primary" @click="addCondition">{{ $t(`${W}.addCondition`) }}</el-button>
+        <div style="display: flex; gap: 12px">
+          <el-button link type="primary" @click="addCondition">{{ $t(`${W}.addCondition`) }}</el-button>
+          <el-button link type="success" @click="addRelation">+ 添加关系</el-button>
+        </div>
         <div class="fd-footer-right">
           <el-button @click="onCancel">{{ $t('oper.cancel') }}</el-button>
           <el-button type="primary" @click="onConfirm">{{ $t('oper.confirm') }}</el-button>
@@ -152,8 +166,21 @@ const METHODS = [
 // ================= 状态 =================
 const logic = ref('and')
 const conditions = ref([])
+const relations = ref([])
+const RELATION_OPTIONS = [
+  '电子目标 --(起降于)--> 机场',
+  '电子目标 --(触发告警)--> 电子围栏',
+  '电子目标 --(关联型号)--> 飞机装备',
+  '辐射源 --(产生)--> 雷达信号',
+  '辐射源 --(产生)--> 通信信号',
+  '通信信号 --(组网通联)--> 通信网',
+  '航迹 --(途经)--> 任务区域',
+]
 
 const emptyCondition = () => ({ field: '', method: '', values: [] })
+const addRelation = () => {
+  relations.value.push({ relation: RELATION_OPTIONS[0], targetKeyword: '' })
+}
 
 const initState = () => {
   const src = props.initial
@@ -229,6 +256,7 @@ const onConfirm = () => {
     typeKey: props.typeKey,
     logic: logic.value,
     conditions: conditions.value.map((c) => ({ ...c, values: [...c.values] })),
+    relations: relations.value.filter((r) => r.relation).map((r) => ({ ...r })),
   })
   emit('update:modelValue', false)
 }

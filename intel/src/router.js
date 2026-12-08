@@ -1,73 +1,30 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 
-// 情报综合与分析系统:严格对齐技术开发书 3.3 情报分析挖掘五大核心模块
-// 纯前端原型:无登录鉴权,打开即进入功能页
-const subsystem = 'intelProduction'
-
+// 情报综合与分析系统：统一任务管理中心 + GIS 监测区域管理
+// 保留旧专题路由自动重定向至对应任务类型筛选，确保跨子系统跳转兼容
 const routes = [
-  { path: '/', redirect: '/intel/area' },
-  { path: '/intel', redirect: '/intel/area' },
+  { path: '/', redirect: '/intel/tasks' },
+  { path: '/intel', redirect: '/intel/tasks' },
   {
-    path: '/intel/area',
-    name: 'areaActivity',
-    component: () => import('@/apps/intel-production/views/AreaActivity.vue'),
-    meta: {
-      subsystem,
-      module: 'areaActivity',
-      title: 'intelProduction.areaMenu',
-      icon: 'icon-spatio-temporal',
-      color: '#17c7bb',
-    },
+    path: '/intel/tasks',
+    name: 'taskCenter',
+    component: () => import('@/apps/intel-production/views/TaskCenter.vue'),
+    meta: { title: '分析任务' },
   },
   {
-    path: '/intel/time',
-    name: 'timePatterns',
-    component: () => import('@/apps/intel-production/views/TimePatterns.vue'),
-    meta: {
-      subsystem,
-      module: 'timePatterns',
-      title: 'intelProduction.timeMenu',
-      icon: 'icon-time',
-      color: '#5298ff',
-    },
+    path: '/intel/areas',
+    name: 'areaManage',
+    component: () => import('@/apps/intel-production/views/AreaManageView.vue'),
+    meta: { title: '监测区域' },
   },
-  {
-    path: '/intel/route',
-    name: 'routePatterns',
-    component: () => import('@/apps/intel-production/views/RoutePatterns.vue'),
-    meta: {
-      subsystem,
-      module: 'routePatterns',
-      title: 'intelProduction.routeMenu',
-      icon: 'icon-trajectory',
-      color: '#7e5cf3',
-    },
-  },
-  {
-    path: '/intel/em',
-    name: 'emActivity',
-    component: () => import('@/apps/intel-production/views/EmActivity.vue'),
-    meta: {
-      subsystem,
-      module: 'emActivity',
-      title: 'intelProduction.emMenu',
-      icon: 'icon-radio',
-      color: '#ef7777',
-    },
-  },
-  {
-    path: '/intel/commnet',
-    name: 'commNetworks',
-    component: () => import('@/apps/intel-production/views/CommNetworks.vue'),
-    meta: {
-      subsystem,
-      module: 'commNetworks',
-      title: 'intelProduction.commNetMenu',
-      icon: 'icon-connection',
-      color: '#aa87f5',
-    },
-  },
-  { path: '/:catchAll(.*)', redirect: '/' },
+  // 兼容其他子系统（如战场态势研判）的旧路径直达链接
+  { path: '/intel/area', redirect: (to) => ({ path: '/intel/tasks', query: { ...to.query, type: 'area' } }) },
+  { path: '/intel/time', redirect: (to) => ({ path: '/intel/tasks', query: { ...to.query, type: 'time' } }) },
+  { path: '/intel/route', redirect: (to) => ({ path: '/intel/tasks', query: { ...to.query, type: 'route' } }) },
+  { path: '/intel/airport', redirect: (to) => ({ path: '/intel/tasks', query: { ...to.query, type: 'airport' } }) },
+  { path: '/intel/em', redirect: (to) => ({ path: '/intel/tasks', query: { ...to.query, type: 'em' } }) },
+  { path: '/intel/commnet', redirect: (to) => ({ path: '/intel/tasks', query: { ...to.query, type: 'commnet' } }) },
+  { path: '/:catchAll(.*)', redirect: '/intel/tasks' },
 ]
 
 const router = createRouter({
