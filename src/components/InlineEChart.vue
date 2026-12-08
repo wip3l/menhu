@@ -6,6 +6,7 @@ const props = defineProps({
   option: { type: Object, required: true },
   height: { type: [Number, String], default: 220 },
 })
+const emit = defineEmits(['chartClick'])
 
 const elRef = ref(null)
 let chart = null
@@ -13,7 +14,10 @@ let ro = null
 
 function render() {
   if (!elRef.value || !props.option) return
-  if (!chart) chart = echarts.init(elRef.value)
+  if (!chart) {
+    chart = echarts.init(elRef.value)
+    chart.on('click', params => emit('chartClick', params))
+  }
   chart.setOption(props.option, true)
 }
 

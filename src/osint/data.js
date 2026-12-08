@@ -14,7 +14,7 @@ export const OSINT_NAV = [
   { key: 'equipment', label: '装备图鉴', title: '装备图鉴', desc: '敌方装备体系 · 装备平台与配套载荷档案', icon: mdiTank },
   { key: 'airbase', label: '空军基地', title: '空军基地', desc: '敌方空军基地信息 · 跑道参数与驻扎编成档案', icon: mdiAirplaneTakeoff },
   { key: 'forces', label: '兵力编制', title: '兵力编制', desc: '敌方力量结构 · 建制单位与隶属关系', icon: mdiAccountGroupOutline },
-  { key: 'adsb', label: '开源航迹', title: '开源航迹分析', desc: '基于开源 ADS-B 历史航迹样本 · 航线走廊、活动节律与航空器档案', icon: mdiRadar },
+  { key: 'adsb', label: '开源航迹', title: '开源航迹分析', desc: '基于开源 ADS-B 历史航迹样本 · 航线走廊、重点空域、活动节律与场站档案', icon: mdiRadar },
   { key: 'data', label: '数据中心', title: '数据中心', desc: '开源数据集台账 · 本体映射、智能抽取、候选复核与数据交换', icon: mdiDatabaseOutline },
 ]
 

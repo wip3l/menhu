@@ -1,214 +1,359 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { mdiAirplane, mdiAirport, mdiArrowLeft, mdiChartTimelineVariant, mdiChevronRight } from '@mdi/js'
+import {
+  mdiAirport,
+  mdiArrowLeft,
+  mdiChartTimelineVariant,
+  mdiChevronRight,
+  mdiCrosshairsGps,
+} from '@mdi/js'
 import IconGlyph from '../../IconGlyph.vue'
 import InlineEChart from '../../InlineEChart.vue'
 import AdsbTrackMap from './AdsbTrackMap.vue'
-import AdsbFlightTable from './AdsbFlightTable.vue'
-import AdsbAircraftAnalysis from './AdsbAircraftAnalysis.vue'
 import AdsbAirportAnalysis from './AdsbAirportAnalysis.vue'
-import { flightProfile } from '../../../osint/adsb/charts.js'
-import { aircraftModels, airportEvents, average, effectiveRoute, flightStats, hourly, hourLabels, lodgingProfiles } from '../../../osint/adsb/analysis.js'
-import { adsbHome, archiveUrl, aircraftById, airportById, airportCodes, countBy, flights, formatClock, routeLabel, sampleDate } from '../../../osint/adsb/model.js'
+import { COUNTRY_NAME_MAP, OBSERVATION_WINDOW } from '../../../osint/adsb/data.js'
+import { buildAirportDossier, flightStats } from '../../../osint/adsb/analysis.js'
+import { flightProfileChart } from '../../../osint/adsb/charts.js'
+import {
+  adsbHome,
+  airportById,
+  airportCodesOf,
+  archiveUrl,
+  formatClock,
+} from '../../../osint/adsb/model.js'
 
 const props = defineProps({
-  kind: { type: String, required: true },
+  kind: { type: String, required: true }, // 'flight' | 'airport'
   item: { type: Object, required: true },
   previousUrl: { type: String, default: adsbHome },
 })
+
 const emit = defineEmits(['back'])
-const selectedId = ref('')
-const mapPanel = ref(null)
-const map = ref(null)
-const chartMinute = ref(null)
+
 const isFlight = computed(() => props.kind === 'flight')
-const isAircraft = computed(() => props.kind === 'aircraft')
-const category = computed(() => isFlight.value ? '单架次航迹档案' : isAircraft.value ? '航空器个体档案' : '机场档案')
-const icon = computed(() => isFlight.value ? mdiChartTimelineVariant : isAircraft.value ? mdiAirplane : mdiAirport)
-const title = computed(() => isFlight.value ? props.item.callsign : isAircraft.value ? `${props.item.model} · ${props.item.registry === '未收录' ? props.item.id : props.item.registry}` : props.item.name)
+const mapRef = ref(null)
+const mapSectionRef = ref(null)
+const chartMinute = ref(null)
+const showRawPoints = ref(false)
 
-const relatedFlights = computed(() => {
-  if (isFlight.value) return [props.item]
-  return flights.filter(flight => isAircraft.value ? flight.aircraft === props.item.id : airportCodes(flight).includes(props.item.id))
-})
-const selected = computed(() => isFlight.value ? props.item : relatedFlights.value.find(flight => flight.id === selectedId.value) || null)
-const lodging = computed(() => isAircraft.value ? lodgingProfiles[props.item.id] : null)
-const typical = computed(() => isAircraft.value ? relatedFlights.value.find(flight => flight.id === lodging.value?.example) || relatedFlights.value[0] : null)
-const airportRecords = computed(() => props.kind === 'airport' ? airportEvents(relatedFlights.value, props.item.id) : null)
-const operations = computed(() => {
-  const records = airportRecords.value
-  return records ? [...records.departures, ...records.arrivals, ...records.alternates] : []
-})
-const links = computed(() => props.kind === 'airport' ? countBy(operations.value.flatMap(flight => {
-  const [origin, destination] = effectiveRoute(flight)
-  return [origin, destination].filter(code => code !== props.item.id && airportById[code])
-}), code => code).map(([code, count]) => ({ airport: airportById[code], count })) : [])
-const network = computed(() => props.kind === 'airport' ? { hub: props.item, links: links.value } : null)
-const airports = computed(() => {
-  const codes = isAircraft.value || isFlight.value ? relatedFlights.value.flatMap(airportCodes) : [props.item.id, ...relatedFlights.value.flatMap(airportCodes)]
-  return [...new Set(codes)].map(id => airportById[id])
-})
+// 单架次数据
+const stats = computed(() => (isFlight.value ? flightStats(props.item) : null))
+const profileOption = computed(() => (isFlight.value ? flightProfileChart(props.item, chartMinute.value ?? props.item.start, 0) : null))
+const flightAirports = computed(() => (isFlight.value ? airportCodesOf(props.item).map(code => airportById[code]).filter(Boolean) : []))
 
-const details = computed(() => {
-  const item = props.item
-  if (isAircraft.value) {
-    const [manufacturer, category] = aircraftModels[item.model] || ['未收录', '民航样例']
-    return [['航空器机码', item.id], ['注册号', item.registry], ['机型 / 制造商', `${item.model} · ${manufacturer}`], ['国家 / 地区', item.country], ['运营航司', item.operator], ['航空器类别', category]]
-  }
-  if (isFlight.value) return [
-    ['架次编号', item.id],
-    ['执飞呼号', item.callsign],
-    ['所属航空器', `${item.aircraft} · ${aircraftById[item.aircraft].model}`, archiveUrl('aircraft', item.aircraft)],
-    ['起飞机场', airportById[item.origin]?.name || '未收录', airportById[item.origin] && archiveUrl('airport', item.origin)],
-    ['计划目的机场', airportById[item.destination]?.name || '未收录', airportById[item.destination] && archiveUrl('airport', item.destination)],
-    ...(item.alternate ? [['备降机场', airportById[item.alternate].name, archiveUrl('airport', item.alternate)]] : []),
-    ['样例日期', sampleDate(item)],
-    ['观测时段', `${formatClock(item.start)}–${formatClock(item.end)}`],
-    ['起讫机场记录', item.origin && item.destination ? (item.alternate ? '起讫已收录 · 含备降' : '起讫已收录') : '部分未收录'],
-    ['最高观测高度', `${item.maxAltitude.toLocaleString('zh-CN')} 英尺`],
-    ['轨迹点数', `${item.points.length} 个`],
-  ]
-  return [['机场四字码', item.id], ['三字码', item.iata], ['国家 / 地区', item.country], ['经度', `${item.coords[0]}°`], ['纬度', `${item.coords[1]}°`]]
-})
+// 机场与基地档案数据
+const airportDossier = computed(() => (!isFlight.value ? buildAirportDossier(props.item.id) : null))
 
-const stats = computed(() => isFlight.value ? flightStats(props.item) : null)
-const profile = computed(() => isFlight.value ? flightProfile(props.item, chartMinute.value ?? props.item.start) : null)
-const routeCounts = computed(() => countBy(relatedFlights.value, routeLabel))
-const airportCounts = computed(() => countBy(relatedFlights.value.flatMap(airportCodes), code => code))
-const aircraftCounts = computed(() => countBy(relatedFlights.value, flight => flight.aircraft))
-const metrics = computed(() => {
-  if (isFlight.value) return [
-    ['观测时长', `${stats.value.duration} 分钟`],
-    ['观测航程', `${stats.value.distance.toLocaleString('zh-CN')} 公里`, '沿样本航迹累计'],
-    ['平均地速', `${stats.value.speed} 节`, '按相邻观测时间间隔加权'],
-    ['峰值地速', `${stats.value.peakSpeed} 节`],
-  ]
-  if (isAircraft.value) {
-    const altitudes = relatedFlights.value.flatMap(flight => flight.points.filter(point => point.altitude >= 25000).map(point => point.altitude))
-    return [
-      ['累计执飞样本', `${relatedFlights.value.length} 架次`],
-      ['主驻机场', lodging.value?.airport || '待观测', lodging.value && `跨夜占比 ${lodging.value.share}`, lodging.value && archiveUrl('airport', lodging.value.airport)],
-      ['核心航线', routeCounts.value[0]?.[0] || '—', routeCounts.value.length ? `${routeCounts.value[0][1]} 条样本，同频时取首条` : ''],
-      ['典型高空观测', altitudes.length ? `${Math.round(average(altitudes)).toLocaleString('zh-CN')} 英尺` : '—', '统计 25,000 英尺及以上的采样点'],
-    ]
-  }
-  const { departures, arrivals, alternates } = airportRecords.value
-  const counts = hourly([...departures.map(flight => flight.start), ...arrivals.map(flight => flight.end), ...alternates.map(flight => flight.end)])
-  const peak = Math.max(...counts)
+const flightKvItems = computed(() => {
+  if (!isFlight.value) return []
+  const f = props.item
   return [
-    ['关联起降', `${operations.value.length} 条`, `离港 ${departures.length} · 到达 ${arrivals.length} · 备降 ${alternates.length}`],
-    ['独立航空器', `${new Set(operations.value.map(flight => flight.aircraft)).size} 架`],
-    ['主要通航方向', links.value[0]?.airport.id || '—', links.value[0]?.airport.name, links.value[0] && archiveUrl('airport', links.value[0].airport.id)],
-    ['峰值波次', peak ? counts.map((count, index) => count === peak ? hourLabels[index] : '').filter(Boolean).join('、') : '—', peak ? `每小时 ${peak} 条 · 协调世界时` : ''],
+    { k: '架次编号', v: `flight_id: ${f.id}`, mono: true },
+    { k: '执飞航空器', v: `${f.hex} · ${f.acType} (${f.reg})`, mono: true },
+    { k: '所属单位 / 航司', v: `${f.operator} · ${f.countryName}` },
+    {
+      k: '起飞场站',
+      v: f.origin && airportById[f.origin] ? `${f.origin} · ${airportById[f.origin].name}` : '空域首现 / 未公开',
+      href: f.origin && airportById[f.origin] ? archiveUrl('airport', f.origin) : '',
+    },
+    {
+      k: '目的场站',
+      v: f.destination && airportById[f.destination] ? `${f.destination} · ${airportById[f.destination].name}` : '任务空域 / 未公开',
+      href: f.destination && airportById[f.destination] ? archiveUrl('airport', f.destination) : '',
+    },
+    { k: '观测时段 (UTC)', v: `${f.sampleDate} ${formatClock(f.start)}–${formatClock(f.end)}`, mono: true },
   ]
 })
 
-function selectFlight(id, revealMap = false) {
-  selectedId.value = id
-  if (revealMap) mapPanel.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+function formatCoordPair(lon, lat, digits = 2) {
+  const ns = lat >= 0 ? 'N' : 'S'
+  const ew = lon >= 0 ? 'E' : 'W'
+  return `${Math.abs(lat).toFixed(digits)}°${ns}, ${Math.abs(lon).toFixed(digits)}°${ew}`
 }
 
-function focusPoint(point) {
-  map.value?.seek(point.minute)
-  mapPanel.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+const airportKvItems = computed(() => {
+  if (isFlight.value || !airportDossier.value) return []
+  const ap = airportDossier.value.airport
+  return [
+    { k: '机场 / 基地代码', v: `${ap.id} / ${ap.iata}`, mono: true },
+    { k: '场站全称', v: ap.name },
+    { k: '所属国家 / 地区', v: COUNTRY_NAME_MAP[ap.country] || ap.country },
+    { k: '基准经纬度', v: formatCoordPair(ap.coords[0], ap.coords[1], 4), mono: true },
+    { k: '战略 / 业务定位', v: ap.role },
+  ]
+})
+
+function focusNode(minute) {
+  chartMinute.value = minute
+  mapRef.value?.seek(minute)
+  mapSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 </script>
 
 <template>
   <article class="adsb-archive">
-    <nav class="archive-crumb" aria-label="档案导航">
-      <a class="adsb-button" :href="previousUrl" @click="emit('back', $event)"><IconGlyph :path="mdiArrowLeft" :size="17" />返回上一视图</a>
-      <span>开源航迹</span><IconGlyph :path="mdiChevronRight" :size="15" /><span aria-current="page">{{ category }}</span>
+    <!-- 面包屑导航 -->
+    <nav class="archive-crumb" aria-label="档案路径">
+      <a class="adsb-button" :href="previousUrl" @click="emit('back', $event)">
+        <IconGlyph :path="mdiArrowLeft" :size="15" />返回上一视图
+      </a>
+      <span>开源航迹</span>
+      <IconGlyph :path="mdiChevronRight" :size="14" />
+      <span aria-current="page">{{ isFlight ? '单架次航迹档案' : '机场与基地档案' }}</span>
     </nav>
-    <header class="adsb-hero">
-      <div class="adsb-heading">
-        <span class="adsb-emblem"><IconGlyph :path="icon" :size="27" /></span>
-        <div><h1>{{ title }}</h1><p>{{ category }} · <span class="adsb-mono">{{ item.id }}</span></p></div>
-      </div>
-      <div class="adsb-controls">
-        <a class="adsb-button" :href="adsbHome" title="保留全局筛选和航迹焦点">返回全局分析</a>
-        <a v-if="lodging" class="adsb-button" :href="archiveUrl('airport', lodging.airport)"><IconGlyph :path="mdiAirport" :size="16" />主驻机场 {{ lodging.airport }}</a>
-        <a v-if="typical" class="adsb-button" :href="archiveUrl('flight', typical.id)"><IconGlyph :path="mdiChartTimelineVariant" :size="16" />典型架次 {{ typical.id }}</a>
-      </div>
-    </header>
 
-    <dl class="adsb-metrics archive-metrics">
-      <div v-for="[label, value, note, href] in metrics" :key="label" class="adsb-metric">
-        <dt>{{ label }}</dt>
-        <dd><a v-if="href" class="adsb-link" :href="href">{{ value }}</a><template v-else>{{ value }}</template></dd>
-        <small v-if="note" class="adsb-cell-sub">{{ note }}</small>
-      </div>
-    </dl>
-
-    <div class="archive-map-layout">
-      <section class="adsb-panel">
-        <div class="adsb-panel-head"><h2>基本信息</h2><span>本地演示样本</span></div>
-        <dl class="archive-facts">
-          <div v-for="[label, value, href] in details" :key="label"><dt>{{ label }}</dt><dd><a v-if="href" class="adsb-link" :href="href">{{ value }}</a><template v-else>{{ value }}</template></dd></div>
-        </dl>
-        <template v-if="!isFlight">
-          <div class="adsb-panel-head archive-secondary"><h2>{{ isAircraft ? '关联机场' : '关联航空器' }}</h2></div>
-          <div class="adsb-roster">
-            <a v-for="[id, count] in isAircraft ? airportCounts : aircraftCounts" :key="id" :href="archiveUrl(isAircraft ? 'airport' : 'aircraft', id)">
-              <strong class="adsb-mono">{{ id }}</strong><span>{{ isAircraft ? airportById[id].name : aircraftById[id].model }}</span><small>{{ count }} 架次</small>
-            </a>
+    <!-- ==================== 视图 A：单架次航迹档案 ==================== -->
+    <template v-if="isFlight && stats">
+      <header class="adsb-hero">
+        <div class="adsb-heading">
+          <span class="adsb-emblem"><IconGlyph :path="mdiChartTimelineVariant" :size="24" /></span>
+          <div>
+            <div class="hero-badges">
+              <span class="adsb-badge" :class="`adsb-badge--${stats.badge.tone}`">{{ stats.badge.text }}</span>
+              <span class="adsb-badge" :class="item.mil ? 'adsb-badge--amber' : 'adsb-badge--sky'">
+                {{ item.mil ? '军用及特种航空器' : '民航商业航班' }}
+              </span>
+              <span class="adsb-mono hero-win">{{ OBSERVATION_WINDOW.label }}</span>
+            </div>
+            <h1>架次 #{{ item.id }} · {{ item.callsign }}（{{ item.route }}）</h1>
           </div>
-        </template>
-      </section>
-      <section ref="mapPanel" class="adsb-panel">
-        <div class="adsb-panel-head"><h2>{{ isFlight ? '历史航迹回放' : isAircraft ? '空间航迹与关联机场' : '机场对外通航网络' }}</h2><span>{{ network ? '虚线表示样本机场关联' : '协调世界时' }}</span></div>
-        <AdsbTrackMap ref="map" :flights="relatedFlights" :airports="airports" :selected="selected" :network="network" :show-endpoints="isFlight" @select="selectFlight" @seek="chartMinute = $event" />
-      </section>
-    </div>
+        </div>
+        <div class="adsb-controls">
+          <a v-if="item.origin && airportById[item.origin]" class="adsb-button" :href="archiveUrl('airport', item.origin)">
+            <IconGlyph :path="mdiAirport" :size="15" />起飞场站 {{ item.origin }}
+          </a>
+          <a
+            v-if="item.destination && item.destination !== item.origin && airportById[item.destination]"
+            class="adsb-button"
+            :href="archiveUrl('airport', item.destination)"
+          >
+            <IconGlyph :path="mdiAirport" :size="15" />目的场站 {{ item.destination }}
+          </a>
+        </div>
 
-    <template v-if="isFlight">
-      <section class="adsb-panel"><div class="adsb-panel-head"><h2>高度与地速变化</h2><span>协调世界时</span></div><InlineEChart :option="profile" :height="250" /></section>
+        <div class="adsb-kv-strip">
+          <div v-for="kv in flightKvItems" :key="kv.k" class="adsb-kv-item">
+            <span class="adsb-kv-k">{{ kv.k }}</span>
+            <a v-if="kv.href" class="adsb-link adsb-kv-v" :href="kv.href">↗ {{ kv.v }}</a>
+            <span v-else class="adsb-kv-v" :class="{ 'adsb-mono': kv.mono }">{{ kv.v }}</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 4 格核心飞行指标 -->
+      <div class="adsb-metrics">
+        <div class="adsb-metric">
+          <div class="adsb-metric-body">
+            <span class="adsb-metric-lbl">观测飞行时长</span>
+            <strong class="is-sky">{{ stats.durationText }}</strong>
+            <span class="adsb-metric-sub">有效采样点 {{ item.points.length }} 组</span>
+          </div>
+        </div>
+        <div class="adsb-metric">
+          <div class="adsb-metric-body">
+            <span class="adsb-metric-lbl">估算航迹里程</span>
+            <strong class="is-teal">{{ stats.distance.toLocaleString('zh-CN') }} km</strong>
+            <span class="adsb-metric-sub">首末直线度 {{ stats.straightness }}</span>
+          </div>
+        </div>
+        <div class="adsb-metric">
+          <div class="adsb-metric-body">
+            <span class="adsb-metric-lbl">最高观测高度</span>
+            <strong>{{ item.maxAltitude.toLocaleString('zh-CN') }} ft</strong>
+            <span class="adsb-metric-sub">峰值爬升率 +{{ stats.maxClimb.toLocaleString('zh-CN') }} ft/m</span>
+          </div>
+        </div>
+        <div class="adsb-metric">
+          <div class="adsb-metric-body">
+            <span class="adsb-metric-lbl">平均 / 峰值地速</span>
+            <strong class="is-amber">{{ stats.avgSpeed }} kt</strong>
+            <span class="adsb-metric-sub">峰值地速 {{ stats.peakSpeed }} kt</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 双栏：航迹空间回放 + 高度-地速联合剖面 -->
+      <div ref="mapSectionRef" class="adsb-grid-12">
+        <section class="adsb-col-7 adsb-panel">
+          <div class="adsb-panel-head">
+            <h2>航迹空间态势回放</h2>
+            <span class="adsb-panel-sub">青绿点: 观测起点 · 琥珀点: 观测终点 · 协调世界时</span>
+          </div>
+          <AdsbTrackMap
+            ref="mapRef"
+            class="archive-map"
+            :flights="[item]"
+            :airports="flightAirports"
+            :selected="item"
+            viewport-key="auto"
+            :offset="0"
+            show-endpoints
+            @seek="chartMinute = $event"
+          />
+        </section>
+
+        <section class="adsb-col-5 adsb-panel profile-card">
+          <div class="adsb-panel-head">
+            <h2>高度-地速联合剖面</h2>
+            <span class="adsb-panel-sub">随地图回放同步移动黄色竖线游标</span>
+          </div>
+          <div class="adsb-panel-body profile-body">
+            <InlineEChart v-if="profileOption" :option="profileOption" :height="390" />
+          </div>
+        </section>
+      </div>
+
+      <!-- 航程关键阶段节点 -->
       <section class="adsb-panel">
-        <div class="adsb-panel-head"><h2>航程关键阶段节点</h2><span>按观测点和高度变化划分</span></div>
+        <div class="adsb-panel-head">
+          <h2>航程关键阶段节点</h2>
+          <span class="adsb-panel-sub">点击「定位节点」同步跳转地图与高度剖面时刻</span>
+        </div>
         <div class="adsb-table-scroll">
           <table class="adsb-table">
-            <thead><tr><th scope="col">节点类别</th><th scope="col">观测时间</th><th scope="col">经度 / 纬度</th><th scope="col">高度 / 地速</th><th scope="col">阶段说明</th><th scope="col">操作</th></tr></thead>
-            <tbody><tr v-for="{ point, type, label } in stats.nodes" :key="`${point.minute}-${type}`">
-              <td>{{ type }}</td><td class="adsb-mono">{{ formatClock(point.minute) }}</td><td class="adsb-mono">{{ point.coords.map(value => value.toFixed(4)).join(' / ') }}</td>
-              <td>{{ point.altitude.toLocaleString('zh-CN') }} 英尺 / {{ point.speed }} 节</td><td>{{ label }}</td>
-              <td><button type="button" class="adsb-link" @click="focusPoint(point)">定位节点</button></td>
-            </tr></tbody>
+            <thead>
+              <tr>
+                <th>节点类别</th>
+                <th>航程阶段</th>
+                <th>观测时刻 (UTC)</th>
+                <th>空间坐标</th>
+                <th>阶段特征说明</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(node, idx) in stats.nodes" :key="`${node.minute}-${idx}`" class="is-clickable" @click="focusNode(node.minute)">
+                <td><span class="adsb-badge" :class="`adsb-badge--${node.tone}`">{{ node.cat }}</span></td>
+                <td style="font-weight:600;color:#7ac4ff;">{{ node.step }}</td>
+                <td class="adsb-mono">{{ formatClock(node.minute) }} UTC</td>
+                <td class="adsb-mono">{{ formatCoordPair(node.coords[0], node.coords[1], 2) }}</td>
+                <td class="adsb-wrap">{{ node.desc }}</td>
+                <td>
+                  <button type="button" class="adsb-button" @click.stop="focusNode(node.minute)">
+                    <IconGlyph :path="mdiCrosshairsGps" :size="14" />定位节点
+                  </button>
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </section>
+
+      <!-- 全量采样轨迹点明细（可折叠，保持层级干净） -->
       <section class="adsb-panel">
-        <div class="adsb-panel-head"><h2>轨迹记录</h2><span>{{ item.points.length }} 个观测点</span></div>
-        <div class="adsb-table-scroll">
+        <div class="adsb-panel-head">
+          <div class="adsb-panel-head-title">
+            <h2>原始采样轨迹点记录</h2>
+            <span class="adsb-badge adsb-badge--slate adsb-mono">{{ item.points.length }} 个观测点</span>
+          </div>
+          <button type="button" class="adsb-button" @click="showRawPoints = !showRawPoints">
+            {{ showRawPoints ? '收起明细表' : '展开全部轨迹点' }}
+          </button>
+        </div>
+        <div v-if="showRawPoints" class="adsb-table-scroll">
           <table class="adsb-table">
-            <thead><tr><th scope="col">观测时间</th><th scope="col">经度</th><th scope="col">纬度</th><th scope="col">高度（英尺）</th><th scope="col">地速（节）</th><th scope="col">航向（度）</th></tr></thead>
-            <tbody><tr v-for="(point, index) in item.points" :key="index" class="adsb-mono"><td>{{ formatClock(point.minute) }}</td><td>{{ point.coords[0].toFixed(4) }}</td><td>{{ point.coords[1].toFixed(4) }}</td><td>{{ point.altitude }}</td><td>{{ point.speed }}</td><td>{{ point.heading }}</td></tr></tbody>
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>观测时刻 (UTC)</th>
+                <th>经度</th>
+                <th>纬度</th>
+                <th>气压高度 (ft)</th>
+                <th>地速 (kt)</th>
+                <th>航向 (°)</th>
+                <th>定位</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(pt, idx) in item.points" :key="idx" class="adsb-mono">
+                <td>#{{ idx + 1 }}</td>
+                <td>{{ formatClock(pt.minute) }}</td>
+                <td>{{ pt.coords[0].toFixed(4) }}°</td>
+                <td>{{ pt.coords[1].toFixed(4) }}°</td>
+                <td>{{ pt.altitude.toLocaleString('zh-CN') }}</td>
+                <td>{{ pt.speed }}</td>
+                <td>{{ pt.heading }}°</td>
+                <td><button type="button" class="adsb-link" @click="focusNode(pt.minute)">定位</button></td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </section>
     </template>
 
-    <template v-else>
-      <AdsbAircraftAnalysis v-if="isAircraft" :flights="relatedFlights" :lodging="lodging" />
-      <AdsbAirportAnalysis v-else :airport="item" :flights="relatedFlights" :links="links" />
-      <section class="adsb-panel">
-        <div class="adsb-panel-head"><h2>{{ isAircraft ? '历史执飞架次' : '关联架次' }}</h2><span>{{ relatedFlights.length }} 条记录</span></div>
-        <AdsbFlightTable :flights="relatedFlights" :selected="selected?.id" allow-focus @select="selectFlight($event, true)" />
-      </section>
+    <!-- ==================== 视图 B：机场与基地档案 ==================== -->
+    <template v-else-if="airportDossier">
+      <header class="adsb-hero">
+        <div class="adsb-heading">
+          <span class="adsb-emblem" :class="airportDossier.airport.nature === 'MILITARY' ? 'adsb-emblem--amber' : ''">
+            <IconGlyph :path="mdiAirport" :size="24" />
+          </span>
+          <div>
+            <div class="hero-badges">
+              <span class="adsb-badge" :class="`adsb-badge--${airportDossier.natureInfo.tone}`">
+                {{ airportDossier.natureInfo.label }}
+              </span>
+              <span class="adsb-mono hero-win">{{ OBSERVATION_WINDOW.label }}</span>
+            </div>
+            <h1>{{ airportDossier.airport.id }} · {{ airportDossier.airport.name }}</h1>
+          </div>
+        </div>
+
+        <div class="adsb-kv-strip">
+          <div v-for="kv in airportKvItems" :key="kv.k" class="adsb-kv-item">
+            <span class="adsb-kv-k">{{ kv.k }}</span>
+            <span class="adsb-kv-v" :class="{ 'adsb-mono': kv.mono }">{{ kv.v }}</span>
+          </div>
+        </div>
+      </header>
+
+      <AdsbAirportAnalysis :dossier="airportDossier" />
     </template>
   </article>
 </template>
 
 <style scoped>
-.adsb-archive { display: grid; align-content: start; gap: 12px; }
-.archive-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--o-muted); }
-.archive-crumb .adsb-button { margin-right: 4px; }
-.archive-map-layout { display: grid; grid-template-columns: minmax(215px, 290px) minmax(0, 1fr); gap: 12px; }
-.archive-facts { display: grid; gap: 0; margin: 0; padding: 0 12px 8px; }
-.archive-facts > div { display: grid; grid-template-columns: minmax(75px, .85fr) minmax(0, 1fr); gap: 8px; padding: 9px 0; border-top: 1px solid var(--o-line); }
-.archive-facts dt { color: var(--o-muted); }
-.archive-facts dd { margin: 0; overflow-wrap: anywhere; }
-.archive-metrics { margin: 0; }
-.archive-metrics .adsb-metric { display: grid; align-content: start; gap: 4px; }
-.archive-metrics dd { margin: 0; color: var(--o-text); font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
-@media (max-width: 800px) { .archive-map-layout { grid-template-columns: minmax(0, 1fr); } }
+.adsb-archive {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 20px;
+}
+
+.archive-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  color: var(--o-muted);
+  font-size: 12.5px;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+
+.hero-win {
+  font-size: 11.5px;
+  color: var(--o-muted);
+}
+
+.archive-map {
+  --adsb-map-height: 360px;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
 </style>
