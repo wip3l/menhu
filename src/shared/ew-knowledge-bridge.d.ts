@@ -83,9 +83,11 @@ export interface SharedFusionTarget {
   adsbModel: string
   adsbIcao?: string
   callsign?: string
+  adsbAirline?: string
   radarModel: string
   radarBand: string
   radarRfMHz: number | null
+  radarPriUs?: number | null
   radarMode: string
   commModel: string
   commBand: string
@@ -93,11 +95,14 @@ export interface SharedFusionTarget {
   status: string
   newlyFused?: boolean
   adsbDropped?: boolean
+  adsbSpoofSuspected?: boolean
+  unmaskedInference?: ModelInferenceResult | null
   statusTags?: string[]
   anomalyTags: string[]
   memberSources: FusionMemberSource[]
   route: [number, number][]
   confirmedModel?: string
+  modelConfirmMode?: string
   model: string
   probability: number
   confidence: number

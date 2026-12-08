@@ -6,17 +6,8 @@
 //   3. 情报综合与分析系统 (Intel)    -> 历史任务分析 / 历史规律基线沉淀与发布
 //   4. 战场态势分析研判系统 (Situation) -> 实时态势 + 历史基线比对 + 我方防务威胁评估 + 意图预测 + OSINT直查
 
-export const ARCGIS_IMAGERY_CONFIG = {
-  token: 'AAPTaScb28J1RdbdMkt3RP9zr_g..lflznbYY1uduLsb6bD2dJQ5F2Nxk9rYHrmhAkI0c9akG36xyM2_9eUATSfUumM74SjRsjEV5j24ieTkpZnsPFTBlYVEwVZDouaL7SVrvs5pZc9qlj_re9_7uHjlxMl-pUmIwmoQ2Kaj04f9j4hXwG_kxcBUMlVl7DjMlMpdBTPFHTFuApcNwCSAKlIHAYAKEbkW6g92JebH8i0ULNf_3zwKR_2vErkl6rpTNtbS3Qd9_NCLXxCiuSw..AT1_9lCyghzD',
-  tileUrl: 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/[z]/[y]/[x]',
-}
-
-export function getArcgisImageryTileUrl() {
-  return `${ARCGIS_IMAGERY_CONFIG.tileUrl}?token=${encodeURIComponent(ARCGIS_IMAGERY_CONFIG.token)}`
-}
-
 export const STORAGE_KEYS = {
-  FUSION_TARGETS: 'ew_portal_shared_fusion_targets_v2',
+  FUSION_TARGETS: 'ew_portal_shared_fusion_targets_v3',
   FUSION_EVENTS: 'ew_portal_shared_fusion_events_v2',
   INTEL_BASELINES: 'ew_portal_shared_intel_baselines_v2',
   FRIENDLY_DEFENSE: 'ew_portal_shared_friendly_defense_v2',
@@ -678,6 +669,7 @@ export const DEFAULT_SHARED_FUSION_TARGETS = [
     adsbModel: '湾流 G550 预警机',
     adsbIcao: '0200E8',
     callsign: 'RMAF04',
+    adsbAirline: '摩洛哥皇家空军',
     radarModel: 'AN/ALR-46(V)3',
     radarBand: 'L/S 宽带',
     radarRfMHz: 2850,
@@ -740,6 +732,7 @@ export const DEFAULT_SHARED_FUSION_TARGETS = [
     adsbModel: 'CN-235MPA 巡逻机',
     adsbIcao: '020114',
     callsign: 'RMAF235',
+    adsbAirline: '摩洛哥皇家空军',
     radarModel: '海面搜索雷达 (X波段)',
     radarBand: 'X 波段',
     radarRfMHz: 9280,
@@ -772,6 +765,7 @@ export const DEFAULT_SHARED_FUSION_TARGETS = [
     adsbModel: 'C-295M 运输机',
     adsbIcao: '02009C',
     callsign: 'RMAF295',
+    adsbAirline: '摩洛哥皇家空军',
     radarModel: '机载气象与导航雷达',
     radarBand: 'X 波段',
     radarRfMHz: 9350,
@@ -803,9 +797,11 @@ export const DEFAULT_SHARED_FUSION_TARGETS = [
     adsbModel: 'A320-200 (民航)',
     adsbIcao: '394A18',
     callsign: 'AFR1421',
+    adsbAirline: '法国航空',
     radarModel: '民航气象雷达/二次应答',
     radarBand: 'L 波段',
     radarRfMHz: 1090,
+    radarPriUs: 6.4,
     radarMode: '民航 S 模式应答',
     commModel: 'VHF-AM 空管电台',
     commBand: 'VHF',
@@ -817,6 +813,74 @@ export const DEFAULT_SHARED_FUSION_TARGETS = [
       { id: 'TRK-10108', type: 'radarTrack', label: '雷情航迹 #10108', detail: '国际航路巡航 · 835 km/h' },
     ],
     route: [[-4.20, 35.85], [-3.30, 35.98], [-2.45, 36.12], [-1.40, 36.26], [-0.45, 36.38]],
+  },
+  {
+    id: 'FT-260912',
+    name: '乌季达南疑似伪装民航 12',
+    category: 'aircraft',
+    country: '摩洛哥',
+    region: '乌季达南—特莱姆森边境走廊',
+    lng: -1.68,
+    lat: 34.28,
+    altitude: 1380,
+    speed: 960,
+    heading: 132,
+    businessTime: '2026-11-27 09:42:15',
+    hasAdsb: true,
+    adsbModel: 'A320-200 (民航)',
+    adsbIcao: '0209F1',
+    callsign: 'AFR2814',
+    adsbAirline: '法国航空',
+    radarModel: 'AN/APG-83',
+    radarBand: 'X 波段',
+    radarRfMHz: 9460,
+    radarPriUs: 0.32,
+    radarMode: '跟踪',
+    commModel: 'MIDS-JTRS',
+    commBand: 'UHF/L',
+    fusionState: 'unconfirmed',
+    status: 'auto',
+    memberSources: [
+      { id: 'ADSB-0209F1', type: 'adsb', label: 'ADS-B 0209F1 (AFR2814)', detail: '1090ES 广播 · 自称 Airbus A320-200（法国航空）' },
+      { id: 'TRK-10112', type: 'radarTrack', label: '雷情航迹 #10112', detail: '低空超高速突防航迹 · 1380 m · 960 km/h · 末段急转' },
+      { id: 'ELINT-20312', type: 'radarEmitter', label: '雷达辐射源 AN/APG-83', detail: 'X波段 9460 MHz · PRI 0.32μs · 机载相控阵跟踪态' },
+      { id: 'COMINT-40312', type: 'communication', label: '通信目标 MIDS-JTRS', detail: 'Link-16 跳频战术数据链 · 969-1206 MHz' },
+    ],
+    route: [[-2.52, 34.48], [-2.22, 34.48], [-1.94, 34.47], [-1.68, 34.28]],
+  },
+  {
+    id: 'FT-260913',
+    name: '布阿尔法外侧疑似伪装通航 13',
+    category: 'aircraft',
+    country: '摩洛哥',
+    region: '布阿尔法—边境浅近纵深',
+    lng: -1.92,
+    lat: 33.18,
+    altitude: 6200,
+    speed: 415,
+    heading: 166,
+    businessTime: '2026-11-27 09:42:15',
+    hasAdsb: true,
+    adsbModel: 'A320-200 (民航)',
+    adsbIcao: '0204C8',
+    callsign: 'RAM742',
+    adsbAirline: '摩洛哥皇家航空',
+    radarModel: '对地监视雷达',
+    radarBand: 'X 波段',
+    radarRfMHz: 9340,
+    radarPriUs: 1.8,
+    radarMode: '边扫描边跟踪',
+    commModel: 'AN/ARC-210(V)',
+    commBand: 'VHF/UHF',
+    fusionState: 'unconfirmed',
+    status: 'auto',
+    memberSources: [
+      { id: 'ADSB-0204C8', type: 'adsb', label: 'ADS-B 0204C8 (RAM742)', detail: '1090ES 广播 · 自称 Airbus A320-200（摩洛哥皇家航空）' },
+      { id: 'TRK-10113', type: 'radarTrack', label: '雷情航迹 #10113', detail: '中空低速边境折返航迹 · 6200 m · 415 km/h' },
+      { id: 'ELINT-20313', type: 'radarEmitter', label: '机载对地监视雷达', detail: 'X波段 9340 MHz · PRI 1.8μs · 侧视扫描监视' },
+      { id: 'COMINT-40313', type: 'communication', label: '通信目标 AN/ARC-210(V)', detail: 'VHF/UHF 跳频战术情报回传链路 · 308.2 MHz' },
+    ],
+    route: [[-2.35, 33.42], [-2.12, 33.36], [-1.96, 33.32], [-1.92, 33.18]],
   },
 ]
 
@@ -932,6 +996,27 @@ export function deriveFusionTags(rawTarget) {
   if (newlyFused) statusTags.push('新触发融合')
 
   const anomalyTags = []
+  // 0. ADS-B 民航身份反伪装快速判定（有 ADS-B 声称民航，但载荷或运动包线明显违背民航特征）
+  const adsbModel = String(rawTarget.adsbModel || '')
+  const adsbProf = findOsintProfile(adsbModel)
+  const isCivilClaim = hasAdsb && (adsbProf?.category === '民航' || /民航|A319|A320|A321|B737|B738/i.test(adsbModel))
+  const radarRfMHz = rawTarget.radarRfMHz == null ? null : Number(rawTarget.radarRfMHz)
+  const commModel = String(rawTarget.commModel || '')
+  const commBand = String(rawTarget.commBand || '')
+  const nonCivilRadar =
+    Boolean(radarModel && /APG|APQ|ALR|SAR|火控|对地监视|海面搜索|干扰/i.test(radarModel)) ||
+    (radarRfMHz != null && radarRfMHz > 1350 && !/民航|气象/i.test(radarModel))
+  const nonCivilComm =
+    Boolean(commModel && /MIDS|Link-16|IDM|ARC|SATCOM|测控|战术/i.test(commModel)) ||
+    Boolean(commBand && /UHF|Ku|C\s*波段/i.test(commBand))
+  const nonCivilKinematics =
+    (altitude > 0 && altitude < 4500) ||
+    (speed > 0 && (speed > 930 || (altitude >= 5500 && speed < 550)))
+  const adsbSpoofSuspected = Boolean(isCivilClaim && (nonCivilRadar || nonCivilComm || nonCivilKinematics))
+  if (adsbSpoofSuspected) {
+    anomalyTags.push('疑似伪装ADS-B')
+  }
+
   // 1. ELINT 雷达辐射源工作模式特征
   if (/宽带.*(压制|干扰)|电子.*压制|干扰/.test(radarMode)) {
     anomalyTags.push('宽带干扰辐射')
@@ -948,7 +1033,7 @@ export function deriveFusionTags(rawTarget) {
     anomalyTags.push('低空高速')
   }
 
-  return { statusTags, anomalyTags, newlyFused, adsbDropped }
+  return { statusTags, anomalyTags, newlyFused, adsbDropped, adsbSpoofSuspected }
 }
 
 export function enrichFusionTarget(rawTarget) {
@@ -966,18 +1051,35 @@ export function enrichFusionTarget(rawTarget) {
   const finalModel = rawTarget.confirmedModel || inference.topModel
   const finalProb = rawTarget.confirmedModel ? 100 : inference.topProbability
   const osintProfile = findOsintProfile(finalModel)
-  const { statusTags, anomalyTags, newlyFused, adsbDropped } = deriveFusionTags(rawTarget)
+  const { statusTags, anomalyTags, newlyFused, adsbDropped, adsbSpoofSuspected } = deriveFusionTags(rawTarget)
+  const unmaskedInference = adsbSpoofSuspected
+    ? inferModelsFromPayloads({
+        hasAdsb: false,
+        adsbModel: '',
+        radarModel: rawTarget.radarModel,
+        radarRfMHz: rawTarget.radarRfMHz,
+        radarBand: rawTarget.radarBand,
+        commModel: rawTarget.commModel,
+        commBand: rawTarget.commBand,
+        speed: rawTarget.speed,
+        altitude: rawTarget.altitude,
+      })
+    : null
   return {
     ...rawTarget,
     newlyFused,
     adsbDropped,
+    adsbSpoofSuspected,
+    unmaskedInference,
     statusTags,
     anomalyTags,
     model: finalModel,
     probability: finalProb,
     confidence: +(finalProb / 100).toFixed(2),
     inference,
-    osintId: rawTarget.osintId || osintProfile?.osintId || inference.osintId || '',
+    osintId: rawTarget.confirmedModel
+      ? osintProfile?.osintId || ''
+      : rawTarget.osintId || osintProfile?.osintId || inference.osintId || '',
     osintProfile,
   }
 }
@@ -1504,3 +1606,6 @@ export function evaluateTargetThreatAndIntent(target, defenseConfig = getSharedF
     intentReasons,
   }
 }
+
+export * from './ew-ontology-store.js'
+
