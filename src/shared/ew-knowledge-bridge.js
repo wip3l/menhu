@@ -10,7 +10,10 @@ export const STORAGE_KEYS = {
   FUSION_TARGETS: 'ew_portal_shared_fusion_targets_v3',
   FUSION_EVENTS: 'ew_portal_shared_fusion_events_v2',
   INTEL_BASELINES: 'ew_portal_shared_intel_baselines_v2',
-  FRIENDLY_DEFENSE: 'ew_portal_shared_friendly_defense_v2',
+  INTEL_AREAS: 'ew_portal_shared_intel_areas_v1',
+  INTEL_ROUTES: 'ew_portal_shared_intel_routes_v1',
+  INTEL_UNIFIED_TASKS: 'ew_intel_unified_tasks_v2',
+  FRIENDLY_DEFENSE: 'ew_portal_shared_friendly_defense_v4',
 }
 
 export function buildOsintUrl(tab = 'equipment', id = '') {
@@ -1268,77 +1271,464 @@ export function removeIntelBaseline(id) {
   return next
 }
 
-// ---------- 5. 我方防务部署与威胁评估/意图预测引擎（子系统 4 核心） ----------
+// ---------- 4B. 情报综合与分析系统产出数据（任务区域 + 主要航线，实时联动子系统 3 与子系统 4） ----------
+export const DEFAULT_SHARED_INTEL_AREAS = [
+  {
+    id: 'TA-E01',
+    name: '乌季达—特莱姆森前沿演训任务区',
+    kind: 'task',
+    taskKind: '演训',
+    color: '#ef7777',
+    coords: [
+      [-1.38, 34.42],
+      [-0.68, 34.42],
+      [-0.62, 35.02],
+      [-1.34, 35.04],
+    ],
+    center: [-1.01, 34.72],
+    sourceTaskId: 'T-AR-01',
+    sourceTaskName: '边境前沿高频演训与抵近空域规律分析',
+    peakHours: '09:00-11:30 / 14:30-16:30',
+    dominantModels: ['F-16V Block 70/72', 'F-16CJ Blk 52'],
+    note: '战斗机高频抵近与火控跟踪活动空域，紧邻我方特莱姆森防空雷达阵地',
+    visible: true,
+  },
+  {
+    id: 'TA-E02',
+    name: '菲吉格—贝沙尔电子干扰任务区',
+    kind: 'task',
+    taskKind: '电子干扰',
+    color: '#ff7a33',
+    coords: [
+      [-1.88, 31.86],
+      [-0.96, 31.86],
+      [-0.92, 32.56],
+      [-1.84, 32.58],
+    ],
+    center: [-1.4, 32.22],
+    sourceTaskId: 'T-EM-01',
+    sourceTaskName: '菲吉格当面机载干扰载荷规律分析',
+    peakHours: '09:30-12:00 / 15:00-17:00',
+    dominantModels: ['20F-ECM 电子干扰机', '超级空中国王 200T'],
+    note: '电子战平台宽带侦察与压制辐射高发区，直面我方贝沙尔防空与电抗阵地',
+    visible: true,
+  },
+  {
+    id: 'TA-E03',
+    name: '布阿尔法—梅舍里亚边境巡逻任务区',
+    kind: 'task',
+    taskKind: '巡逻',
+    color: '#e6b01d',
+    coords: [
+      [-1.36, 33.12],
+      [-0.46, 33.12],
+      [-0.42, 33.86],
+      [-1.32, 33.88],
+    ],
+    center: [-0.89, 33.5],
+    sourceTaskId: 'T-AR-02',
+    sourceTaskName: '中段边境巡逻与低空试探活动分析',
+    peakHours: '08:30-11:00 / 14:00-16:00',
+    dominantModels: ['F-5E 虎II', '苍鹭 TP 无人机'],
+    note: '轻型战斗机与长航时无人机重点巡逻及低空试探空域',
+    visible: true,
+  },
+  {
+    id: 'TA-E04',
+    name: '非斯—乌季达纵深预警任务区',
+    kind: 'task',
+    taskKind: '跟踪监视',
+    color: '#17c7bb',
+    coords: [
+      [-4.28, 34.04],
+      [-3.02, 34.04],
+      [-2.96, 34.82],
+      [-4.24, 34.84],
+    ],
+    center: [-3.62, 34.44],
+    sourceTaskId: 'T-AR-02',
+    sourceTaskName: '战斗机与预警机协同活动分析',
+    peakHours: '08:00-14:00',
+    dominantModels: ['湾流 G550 预警机'],
+    note: '高空预警机跑道形盘旋与 Link-16 态势指挥引导核心空域',
+    visible: true,
+  },
+  {
+    id: 'TA-D1',
+    name: '地中海西部海域巡逻任务区',
+    kind: 'task',
+    taskKind: '侦察',
+    color: '#5298ff',
+    coords: [
+      [-1.68, 35.48],
+      [-0.42, 35.48],
+      [-0.38, 36.26],
+      [-1.64, 36.28],
+    ],
+    center: [-1.03, 35.88],
+    sourceTaskId: 'T-AR-01',
+    sourceTaskName: '地中海西部沿岸海上巡逻与监视规律',
+    peakHours: '09:00-13:00',
+    dominantModels: ['CN-235MPA 巡逻机'],
+    note: '纳祖尔至奥兰以北海域对海搜索与舰船电子监视任务区',
+    visible: true,
+  },
+]
+
+export const DEFAULT_SHARED_INTEL_ROUTES = [
+  {
+    id: 'RT-E01',
+    name: '梅克内斯—乌季达前出主航线',
+    category: '入航线',
+    color: '#64b8ff',
+    coords: [
+      [-5.52, 33.88],
+      [-4.68, 34.06],
+      [-3.85, 34.25],
+      [-2.88, 34.52],
+      [-2.12, 34.68],
+      [-1.6, 34.73],
+      [-1.15, 34.76],
+    ],
+    useCount: 126,
+    typicalModels: ['F-16V Block 70/72', 'C-295M 运输机'],
+    targetAreaId: 'TA-E01',
+    sourceTaskId: 'T-RT-01',
+    sourceTaskName: '主要航线聚类分析（北部边境前出通道）',
+    note: '主力战机与前线补给机由梅克内斯向乌季达及特莱姆森方向前出的高频主航线',
+    visible: true,
+  },
+  {
+    id: 'RT-E02',
+    name: '拉巴特—菲吉格电子侦察主航线',
+    category: '入航线',
+    color: '#aa87f5',
+    coords: [
+      [-6.75, 34.05],
+      [-4.92, 33.42],
+      [-3.25, 32.86],
+      [-2.35, 32.56],
+      [-1.72, 32.35],
+      [-1.25, 32.14],
+    ],
+    useCount: 68,
+    typicalModels: ['20F-ECM 电子干扰机', 'F-16CJ Blk 52'],
+    targetAreaId: 'TA-E02',
+    sourceTaskId: 'T-RT-01',
+    sourceTaskName: '主要航线聚类分析（南部电子侦察走廊）',
+    note: '拉巴特起飞沿菲吉格走廊抵近我方贝沙尔防空网的电子对抗与侦察主航线',
+    visible: true,
+  },
+  {
+    id: 'RT-E03',
+    name: '本格里尔—布阿尔法常态巡逻主航线',
+    category: '入航线',
+    color: '#17c7bb',
+    coords: [
+      [-7.91, 32.13],
+      [-5.95, 32.58],
+      [-4.15, 32.96],
+      [-2.75, 33.18],
+      [-1.95, 33.16],
+      [-1.35, 33.18],
+    ],
+    useCount: 94,
+    typicalModels: ['F-5E 虎II', 'F-16V Block 70/72'],
+    targetAreaId: 'TA-E03',
+    sourceTaskId: 'T-RT-02',
+    sourceTaskName: '中段边境往返进出航线使用频次规律',
+    note: '中段边境常态中空巡逻走廊，常规飞行高度 4500~7500 m',
+    visible: true,
+  },
+  {
+    id: 'RT-E04',
+    name: '纳祖尔—地中海西部海上巡逻主航线',
+    category: '任务航线',
+    color: '#38bdf8',
+    coords: [
+      [-3.12, 35.42],
+      [-2.68, 35.52],
+      [-2.18, 35.62],
+      [-1.58, 35.73],
+      [-0.96, 35.84],
+    ],
+    useCount: 82,
+    typicalModels: ['CN-235MPA 巡逻机'],
+    targetAreaId: 'TA-D1',
+    sourceTaskId: 'T-RT-02',
+    sourceTaskName: '地中海西部海域巡逻主航线聚类',
+    note: '海上巡逻机沿北非海岸外侧高频巡逻航线',
+    visible: true,
+  },
+  {
+    id: 'TR-E04',
+    name: '非斯—乌季达纵深预警盘旋航线',
+    category: '任务航线',
+    color: '#5be59e',
+    coords: [
+      [-4.1, 34.18],
+      [-3.68, 34.34],
+      [-3.28, 34.48],
+      [-3.52, 34.66],
+      [-3.98, 34.42],
+      [-4.1, 34.18],
+    ],
+    useCount: 74,
+    typicalModels: ['湾流 G550 预警机'],
+    targetAreaId: 'TA-E04',
+    sourceTaskId: 'T-RT-01',
+    sourceTaskName: '预警机区内作业轨道提取',
+    note: '预警机在纵深安全区执行广域扫描与指挥引导的跑道形作业航线',
+    visible: true,
+  },
+  {
+    id: 'RT-E05',
+    name: '乌季达南—边境无人机侦察扫描航线',
+    category: '任务航线',
+    color: '#e6b01d',
+    coords: [
+      [-2.35, 34.38],
+      [-2.1, 34.25],
+      [-1.86, 34.12],
+      [-1.92, 33.86],
+      [-2.22, 34.05],
+    ],
+    useCount: 88,
+    typicalModels: ['苍鹭 TP 无人机', 'RQ-1 捕食者 XP'],
+    targetAreaId: 'TA-E03',
+    sourceTaskId: 'T-RT-02',
+    sourceTaskName: '无人机往返条带侦察航线聚类',
+    note: '长航时侦察无人机在乌季达南侧边境走廊执行 SAR 成像的往返航线',
+    visible: true,
+  },
+]
+
+function calcPolygonCenter(coords) {
+  if (!Array.isArray(coords) || !coords.length) return [-1.5, 34.0]
+  const lon = coords.reduce((s, p) => s + Number(p[0] || 0), 0) / coords.length
+  const lat = coords.reduce((s, p) => s + Number(p[1] || 0), 0) / coords.length
+  return [+lon.toFixed(3), +lat.toFixed(3)]
+}
+
+export function getSharedIntelAreas() {
+  let baseList = structuredClone(DEFAULT_SHARED_INTEL_AREAS)
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.INTEL_AREAS)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed) && parsed.length) baseList = parsed
+    }
+  } catch {
+    // ignore
+  }
+
+  // 自动合并「情报综合与分析系统」(子系统 3) 中分析员新建/配置的已完成任务区域
+  try {
+    const rawTasks = window.localStorage.getItem(STORAGE_KEYS.INTEL_UNIFIED_TASKS)
+    if (rawTasks) {
+      const tasks = JSON.parse(rawTasks)
+      if (Array.isArray(tasks)) {
+        const map = new Map(baseList.map((a) => [a.id, a]))
+        for (const task of tasks) {
+          const areas = task?.params?.areas
+          if (!Array.isArray(areas)) continue
+          for (const a of areas) {
+            if (!a?.id || !Array.isArray(a.coords) || a.coords.length < 3) continue
+            const existing = map.get(a.id)
+            if (existing) {
+              if (existing.fromIntelTask) {
+                existing.name = a.name || existing.name
+                existing.coords = a.coords.map((c) => [Number(c[0]), Number(c[1])])
+                existing.center =
+                  Array.isArray(a.center) && a.center.length === 2 ? a.center : calcPolygonCenter(a.coords)
+                existing.taskKind = a.taskKind || existing.taskKind
+              }
+              continue
+            }
+            map.set(a.id, {
+              id: a.id,
+              name: a.name || a.id,
+              kind: a.kind || 'task',
+              taskKind: a.taskKind || (a.kind === 'task' ? '巡逻' : '监测'),
+              color: a.color || (a.kind === 'task' ? '#ef7777' : '#17c7bb'),
+              coords: a.coords.map((c) => [Number(c[0]), Number(c[1])]),
+              center: Array.isArray(a.center) && a.center.length === 2 ? a.center : calcPolygonCenter(a.coords),
+              sourceTaskId: task.id || 'INTEL-TASK',
+              sourceTaskName: task.name || '情报综合分析任务',
+              peakHours: '09:00-11:00 / 14:00-16:00',
+              dominantModels: Array.isArray(task.params?.targetModels) ? task.params.targetModels : [],
+              note: a.note || `自动接入自情报综合任务「${task.name}」`,
+              fromIntelTask: true,
+              visible: false, // 西部历史任务区默认静默挂载，用户可一键勾选叠加
+            })
+          }
+        }
+        return [...map.values()]
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return baseList
+}
+
+export function saveSharedIntelAreas(areas) {
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.INTEL_AREAS, JSON.stringify(areas))
+  } catch {
+    // ignore
+  }
+}
+
+export function getSharedIntelRoutes() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.INTEL_ROUTES)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed) && parsed.length) return parsed
+    }
+  } catch {
+    // ignore
+  }
+  return structuredClone(DEFAULT_SHARED_INTEL_ROUTES)
+}
+
+export function saveSharedIntelRoutes(routes) {
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.INTEL_ROUTES, JSON.stringify(routes))
+  } catch {
+    // ignore
+  }
+}
+
+// ---------- 5. qbcl 我情设备部署与威胁评估/意图预测引擎（子系统 4 核心） ----------
 export const DEFAULT_FRIENDLY_DEFENSE = {
   // 三层警戒半径（公里）
   rings: {
-    warningKm: 180,  // 预警圈（浅蓝/黄）
-    alertKm: 95,     // 警戒圈（橙）
+    warningKm: 160,  // 远距预警圈（蓝）
+    alertKm: 95,     // 二级警戒圈（橙）
     criticalKm: 45,  // 高危禁入圈（红）
   },
   // 威胁评估四因子权重（之和建议为 100）
   weights: {
-    proximity: 40,   // 接近我方态势（距离 + 航向接近率）
-    electromagnetic: 25, // 电磁特征（火控/干扰开机 + 无ADS-B静默）
-    baselineDeviation: 20, // 偏离历史规律基线
+    proximity: 40,   // 接近我情设备态势（距离 + 航向接近率）
+    electromagnetic: 25, // 电磁载荷特征（火控/干扰开机 + 静默/伪装）
+    baselineDeviation: 20, // 任务区入侵与主航线偏离/基线偏离
     platformCapability: 15, // 开源情报装备作战能力
   },
   showRingsOnMap: true,
   assets: [
     {
       id: 'ALG-TLM',
-      name: '特莱姆森前沿防空与雷达阵地',
-      type: '防空雷达阵地',
+      equipCode: '10101',
+      qbclTable: 'recon_radar_interceptequip',
+      name: '特莱姆森雷达侦收站',
+      type: '雷达侦收',
       lng: -1.31,
       lat: 34.88,
+      height: 820,
+      addressNo: 3101,
       priority: '高',
       weight: 1.15,
       enabled: true,
-      note: '阿尔及利亚西北边境核心预警与区域防空节点，直面乌季达方向',
+      updatedAt: '2026-11-27 09:42:00',
+      note: '特莱姆森方向雷达辐射源截获设备',
     },
     {
-      id: 'ALG-ORN',
-      name: '奥兰/艾斯塞尼亚空军基地',
-      type: '空军基地',
-      lng: -0.59,
-      lat: 35.62,
-      priority: '高',
-      weight: 1.05,
-      enabled: true,
-      note: '阿尔及利亚西部空军核心枢纽与港口防务要地',
-    },
-    {
-      id: 'ALG-MCH',
-      name: '梅舍里亚西部防空指挥节点',
-      type: '指挥中心',
-      lng: -0.28,
-      lat: 33.54,
-      priority: '高',
-      weight: 1.0,
-      enabled: true,
-      note: '负责西部中段空域截击引导与雷达网融合',
-    },
-    {
-      id: 'ALG-BCH',
-      name: '贝沙尔西南机动防空阵地',
-      type: '防空阵地',
-      lng: -1.12,
-      lat: 31.95,
+      id: 'ALG-TLM-EW',
+      equipCode: '20101',
+      qbclTable: 'recon_comm_signal',
+      name: '特莱姆森南通信侦收车',
+      type: '通信侦收',
+      lng: -1.22,
+      lat: 34.56,
+      height: null,
+      addressNo: null,
       priority: '高',
       weight: 1.1,
       enabled: true,
-      note: '菲吉格当面边境防空要地，重点防范电子压制与低空突入',
+      updatedAt: '2026-11-27 09:42:08',
+      note: '特莱姆森南翼通信信号侦收设备',
+    },
+    {
+      id: 'ALG-ORN',
+      equipCode: '10102',
+      qbclTable: 'recon_radar_interceptequip',
+      name: '奥兰沿岸雷达侦收站',
+      type: '雷达侦收',
+      lng: -0.59,
+      lat: 35.62,
+      height: 245,
+      addressNo: 3102,
+      priority: '高',
+      weight: 1.05,
+      enabled: true,
+      updatedAt: '2026-11-27 09:41:55',
+      note: '奥兰沿岸对海对空雷达辐射源截获设备',
+    },
+    {
+      id: 'ALG-NAM',
+      equipCode: '30101',
+      qbclTable: 'uav_measurement_control',
+      name: '奈阿马无人机测控站',
+      type: '无人机测控',
+      lng: -0.88,
+      lat: 33.46,
+      height: null,
+      addressNo: 3104,
+      priority: '高',
+      weight: 1.1,
+      enabled: true,
+      updatedAt: '2026-11-27 09:42:10',
+      note: '布阿尔法当面无人机测控信号侦收设备',
+    },
+    {
+      id: 'ALG-MCH',
+      equipCode: '20102',
+      qbclTable: 'recon_comm_signal',
+      name: '梅舍里亚通信侦收站',
+      type: '通信侦收',
+      lng: -0.28,
+      lat: 33.54,
+      height: null,
+      addressNo: null,
+      priority: '高',
+      weight: 1.0,
+      enabled: true,
+      updatedAt: '2026-11-27 09:41:48',
+      note: '西部中段通信信号侦收设备',
+    },
+    {
+      id: 'ALG-BCH',
+      equipCode: '10103',
+      qbclTable: 'recon_radar_interceptequip',
+      name: '贝沙尔雷达侦收站',
+      type: '雷达侦收',
+      lng: -1.12,
+      lat: 31.95,
+      height: 780,
+      addressNo: 3106,
+      priority: '高',
+      weight: 1.15,
+      enabled: true,
+      updatedAt: '2026-11-27 09:42:12',
+      note: '菲吉格当面雷达辐射源截获设备',
     },
     {
       id: 'ALG-TDF',
-      name: '廷杜夫西南战略要地',
-      type: '战略要地',
+      equipCode: '10104',
+      qbclTable: 'recon_radar_interceptequip',
+      name: '廷杜夫西南雷达侦收站',
+      type: '雷达侦收',
       lng: -8.14,
       lat: 27.67,
+      height: 410,
+      addressNo: 3107,
       priority: '中',
       weight: 1.0,
       enabled: true,
-      note: '西南边境纵深战略防务枢纽',
+      updatedAt: '2026-11-27 09:41:30',
+      note: '西南边境雷达辐射源截获设备',
     },
   ],
 }
@@ -1348,7 +1738,21 @@ export function getSharedFriendlyDefense() {
     const raw = window.localStorage.getItem(STORAGE_KEYS.FRIENDLY_DEFENSE)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (parsed?.rings && Array.isArray(parsed.assets)) return parsed
+      if (parsed?.rings && Array.isArray(parsed.assets) && parsed.assets.length) {
+        const defaultById = new Map(DEFAULT_FRIENDLY_DEFENSE.assets.map((a) => [a.id, a]))
+        parsed.assets = parsed.assets.map((a, idx) => {
+          const def = defaultById.get(a.id)
+          return {
+            equipCode: def?.equipCode || String(10101 + idx),
+            qbclTable: def?.qbclTable || 'recon_radar_interceptequip',
+            height: def?.height ?? null,
+            addressNo: def?.addressNo ?? null,
+            updatedAt: def?.updatedAt || '2026-11-27 09:42:00',
+            ...a,
+          }
+        })
+        return parsed
+      }
     }
   } catch {
     // ignore

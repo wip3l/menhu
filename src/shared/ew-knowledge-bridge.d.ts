@@ -130,15 +130,52 @@ export interface SharedIntelBaseline {
   summary: string
 }
 
-export interface FriendlyDefenseAsset {
+export interface SharedIntelArea {
   id: string
   name: string
-  type: string
+  kind: 'task' | 'normal' | string
+  taskKind?: string
+  color: string
+  coords: [number, number][]
+  center: [number, number]
+  sourceTaskId?: string
+  sourceTaskName?: string
+  peakHours?: string
+  dominantModels?: string[]
+  note?: string
+  fromIntelTask?: boolean
+  visible: boolean
+}
+
+export interface SharedIntelRoute {
+  id: string
+  name: string
+  category: '入航线' | '任务航线' | '出航线' | string
+  color: string
+  coords: [number, number][]
+  useCount: number
+  typicalModels?: string[]
+  targetAreaId?: string
+  sourceTaskId?: string
+  sourceTaskName?: string
+  note?: string
+  visible: boolean
+}
+
+export interface FriendlyDefenseAsset {
+  id: string
+  equipCode?: string
+  qbclTable?: 'recon_radar_interceptequip' | 'recon_comm_signal' | 'uav_measurement_control' | string
+  name: string
+  type: '雷达侦收' | '通信侦收' | '无人机测控' | string
   lng: number
   lat: number
+  height?: number | null
+  addressNo?: number | null
   priority: '高' | '中' | '低'
   weight: number
   enabled: boolean
+  updatedAt?: string
   note: string
 }
 
@@ -188,12 +225,17 @@ export declare const STORAGE_KEYS: {
   FUSION_TARGETS: string
   FUSION_EVENTS: string
   INTEL_BASELINES: string
+  INTEL_AREAS: string
+  INTEL_ROUTES: string
+  INTEL_UNIFIED_TASKS: string
   FRIENDLY_DEFENSE: string
 }
 export declare const OSINT_EQUIPMENT_PROFILES: OsintEquipmentProfile[]
 export declare const DEFAULT_SHARED_FUSION_TARGETS: SharedFusionTarget[]
 export declare const DYNAMIC_FUSION_SCENARIOS: SharedFusionTarget[]
 export declare const DEFAULT_INTEL_BASELINES: SharedIntelBaseline[]
+export declare const DEFAULT_SHARED_INTEL_AREAS: SharedIntelArea[]
+export declare const DEFAULT_SHARED_INTEL_ROUTES: SharedIntelRoute[]
 export declare const DEFAULT_FRIENDLY_DEFENSE: FriendlyDefenseConfig
 
 export declare function buildOsintUrl(tab?: string, id?: string): string
@@ -207,8 +249,36 @@ export declare function resetSharedFusionTargets(): SharedFusionTarget[]
 export declare function getSharedIntelBaselines(): SharedIntelBaseline[]
 export declare function publishIntelBaseline(baseline: Partial<SharedIntelBaseline>): SharedIntelBaseline
 export declare function removeIntelBaseline(id: string): SharedIntelBaseline[]
+export declare function getSharedIntelAreas(): SharedIntelArea[]
+export declare function saveSharedIntelAreas(areas: SharedIntelArea[]): void
+export declare function getSharedIntelRoutes(): SharedIntelRoute[]
+export declare function saveSharedIntelRoutes(routes: SharedIntelRoute[]): void
 export declare function getSharedFriendlyDefense(): FriendlyDefenseConfig
 export declare function saveSharedFriendlyDefense(config: FriendlyDefenseConfig): void
+export declare function getSharedDatasources(): Array<{
+  id: string
+  name: string
+  type: string
+  host: string
+  port: number
+  db: string
+  schema: string
+  user: string
+  desc: string
+}>
+export declare function saveSharedRiskAlerts(alerts: Array<{
+  id: string
+  level: string
+  severity: 'critical' | 'warning' | 'info' | string
+  targetId: string
+  targetName: string
+  fenceId: string
+  fenceName: string
+  riskScore: number
+  time: string
+  summary: string
+  read: boolean
+}>): void
 export declare function haversineKm(lon1: number, lat1: number, lon2: number, lat2: number): number
 export declare function bearingDeg(lon1: number, lat1: number, lon2: number, lat2: number): number
 export declare function evaluateTargetThreatAndIntent(

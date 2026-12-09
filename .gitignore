@@ -3,6 +3,7 @@ node_modules/
 dist/
 release/
 menhu.zip
+ontology.zip
 
 # Environment & local secrets
 .env
