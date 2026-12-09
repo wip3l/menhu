@@ -24,11 +24,35 @@
       </button>
     </div>
 
-    <!-- 第一行：空域边界与轨迹分布（GIS） + 空域活动概要与高密栅格 -->
+    <!-- 第一行：空域边界与热力/轨迹分布（GIS） + 空域活动概要与高密栅格 -->
     <div class="ip-charts cols-2 area-row area-row--gis">
       <div class="ip-gis-wrap area-gis-box">
-        <AMapGis :areas="gisAreas" :tracks="sampleTracks" height="100%" />
-        <span class="ip-gis-tag">{{ activeArea.name }} · 边界与典型轨迹分布</span>
+        <AMapGis
+          :areas="gisAreas"
+          :tracks="showSampleTracks ? sampleTracks : []"
+          :heatmap-points="gisHeatmapPoints"
+          :heatmap-visible="showGisHeatmap"
+          height="100%"
+        />
+        <span class="ip-gis-tag">{{ activeArea.name }} · 空域热力密度与典型轨迹</span>
+        <div class="area-gis-tools">
+          <button
+            type="button"
+            class="area-gis-pill"
+            :class="{ 'is-active': showGisHeatmap }"
+            @click="showGisHeatmap = !showGisHeatmap"
+          >
+            热力图层
+          </button>
+          <button
+            type="button"
+            class="area-gis-pill"
+            :class="{ 'is-active': showSampleTracks }"
+            @click="showSampleTracks = !showSampleTracks"
+          >
+            典型轨迹
+          </button>
+        </div>
       </div>
 
       <div class="area-side-stack">
@@ -79,19 +103,14 @@
 
     <!-- 第三行：任务区域典型轨迹形态统计 + 区域活动强度变化（支持按天/按周/按月） -->
     <div v-if="data.isTask" class="ip-charts cols-2 area-row">
-      <ChartPanel title="任务区域典型轨迹形态统计" :accent="ACCENT">
-        <el-table :data="data.patterns" size="small" height="240">
-          <el-table-column prop="kind" label="轨迹形态" width="116" />
-          <el-table-column prop="count" label="出现频次" width="102" align="center" class-name="mono" />
-          <el-table-column prop="axis" label="空间尺度" min-width="140" show-overflow-tooltip />
-          <el-table-column prop="duration" label="典型时长" width="102" align="center" class-name="mono" />
-          <el-table-column label="置信度" width="104" align="center">
-            <template #default="{ row }">
-              <el-tag :type="row.confidence === '稳定' ? 'success' : 'warning'" size="small" effect="plain">
-                {{ row.confidence }}
-              </el-tag>
-            </template>
-          </el-table-column>
+      <ChartPanel title="任务区域轨迹几何形态统计" note="按区域内航迹曲率与转弯频次归类统计" :accent="ACCENT">
+        <el-table :data="patternStatRows" size="small" height="240">
+          <el-table-column prop="kind" label="轨迹形态" width="112" />
+          <el-table-column prop="count" label="检出航次" width="96" align="center" class-name="mono" />
+          <el-table-column prop="share" label="航次占比" width="96" align="center" class-name="mono" />
+          <el-table-column prop="turns" label="平均转弯" width="96" align="center" class-name="mono" />
+          <el-table-column prop="radiusKm" label="平均覆盖半径" width="118" align="center" class-name="mono" />
+          <el-table-column prop="duration" label="平均留空" width="100" align="center" class-name="mono" />
         </el-table>
       </ChartPanel>
       <ChartPanel title="区域活动强度变化" :note="trendNote" is-chart :accent="ACCENT">
@@ -139,6 +158,7 @@ import EChart from '../EChart.vue'
 import ChartPanel from '../ChartPanel.vue'
 import AMapGis from '../AMapGis.vue'
 import { areaActivityData, areaSampleTracks } from '../../data/analyses.js'
+import { queryTrajectoryHeatmap } from '../../data/heatmap.js'
 import { computeObjectFilterScale } from '../../data/taskFilterSchema.js'
 import { AREAS, HOURS, mulberry32 } from '../../data/world.js'
 import { getTaskAreas } from '../../store/tasks.js'
@@ -164,6 +184,8 @@ const props = defineProps({
 
 const inOutGranularity = ref('hour')
 const trendGranularity = ref('month')
+const showGisHeatmap = ref(true)
+const showSampleTracks = ref(true)
 
 const selectedAreas = computed(() => {
   const list = getTaskAreas(props.task)
@@ -236,6 +258,34 @@ const kpis = computed(() => [
 
 const gisAreas = computed(() => selectedAreas.value)
 const sampleTracks = computed(() => areaSampleTracks(activeArea.value, 4))
+const gisHeatmapPoints = computed(() => {
+  const p = props.task?.params || {}
+  const res = queryTrajectoryHeatmap({
+    keyword: p.objectKeyword || '',
+    rules: p.objectRules || null,
+    timeRange: p.timeRange || ['2026-04-01', '2026-09-30'],
+  })
+  return res.points
+})
+
+// 标准化轨迹几何形态统计（全定量字段，移除混合自然语言尺度与主观置信标签）
+const PATTERN_RADIUS_KM = { '8字形': '48 km', '椭圆形': '36 km', '环形': '29 km', '往返扫描形': '60 km', '不规则盘旋': '21 km' }
+const patternStatRows = computed(() => {
+  const s = filterScale.value
+  const scaled = (data.value.patterns || []).map((p) => ({
+    ...p,
+    scaledCount: Math.max(2, Math.round(p.count * s)),
+  }))
+  const total = scaled.reduce((acc, p) => acc + p.scaledCount, 0) || 1
+  return scaled.map((p) => ({
+    kind: p.kind,
+    count: `${p.scaledCount} 次`,
+    share: `${((p.scaledCount / total) * 100).toFixed(1)}%`,
+    turns: `${p.turns} 次`,
+    radiusKm: PATTERN_RADIUS_KM[p.kind] || '32 km',
+    duration: p.duration,
+  }))
+})
 
 const hotStay = computed(() => `${fmtCoord(activeArea.value.center[0] - 0.1, activeArea.value.center[1] + 0.1, 1)} 周边 22 km`)
 
@@ -314,9 +364,9 @@ const inOutNote = computed(() => {
 })
 
 const trendNote = computed(() => {
-  if (trendGranularity.value === 'day') return '按日统计区域活动强度走势（近 30 日）'
-  if (trendGranularity.value === 'week') return '按自然周统计区域活动强度走势'
-  return '按月统计区域活动强度走势'
+  if (trendGranularity.value === 'day') return '按日统计区域出动强度变化趋势（近 30 日）'
+  if (trendGranularity.value === 'week') return '按自然周统计区域出动强度变化趋势'
+  return '按月统计区域出动强度变化趋势'
 })
 
 const hourOption = computed(() => {
@@ -362,12 +412,12 @@ const monthlyOption = computed(() => {
   const axisOpt = g === 'day'
     ? { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 3 } }
     : { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
-  const seriesLabel = g === 'day' ? '日活动量' : g === 'week' ? '周活动量' : '月度活动量'
+  const seriesLabel = g === 'day' ? '日出动频次' : g === 'week' ? '周出动频次' : '月出动频次'
   return {
     tooltip: { ...TOOLTIP },
     grid: { ...GRID },
     xAxis: catAxis(src.labels, axisOpt),
-    yAxis: valAxis('记录数'),
+    yAxis: valAxis('出动频次'),
     series: [lineSeries(seriesLabel, src.total, ACCENT, { areaStyle: { color: 'rgba(23,199,187,0.14)' } })],
   }
 })
@@ -404,6 +454,31 @@ const monthlyOption = computed(() => {
 }
 .area-gis-box {
   min-height: 365px;
+}
+.area-gis-tools {
+  position: absolute;
+  left: 10px;
+  top: 40px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.area-gis-pill {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #243b57;
+  border-radius: 4px;
+  background: rgba(8, 21, 37, 0.88);
+  color: #9fb4ca;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+.area-gis-pill.is-active {
+  border-color: rgba(23, 199, 187, 0.7);
+  background: rgba(23, 199, 187, 0.2);
+  color: #7cebe3;
 }
 .area-side-stack {
   display: flex;

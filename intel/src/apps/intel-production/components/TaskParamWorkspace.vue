@@ -151,7 +151,7 @@
     <div class="ip-card am-heat-bar" :class="{ 'is-radar-mode': heatFilter.enabled && heatMode === 'radar' }">
       <div class="am-heat-toggle">
         <el-switch v-model="heatFilter.enabled" size="small" />
-        <div class="am-heat-mode-switch" role="tablist" aria-label="热力图层类型">
+        <div class="am-heat-mode-switch" role="tablist" aria-label="空间参考底图类型">
           <button
             type="button"
             role="tab"
@@ -160,7 +160,7 @@
             :disabled="!heatFilter.enabled"
             @click="switchHeatMode('trajectory')"
           >
-            目标轨迹热力
+            目标轨迹参考
           </button>
           <button
             type="button"
@@ -175,8 +175,39 @@
         </div>
       </div>
 
+      <!-- 目标轨迹参考模式：支持在「热力模式 / 轨迹模式 / 叠加模式」间切换以辅助圈选分析区域 -->
+      <template v-if="heatFilter.enabled && heatMode === 'trajectory'">
+        <i class="am-heat-sep" aria-hidden="true"></i>
+        <div class="am-radar-seg" role="group" aria-label="目标轨迹参考视图模式">
+          <button
+            type="button"
+            :class="{ 'is-active': trajViewMode === 'heatmap' }"
+            @click="trajViewMode = 'heatmap'"
+          >
+            热力模式
+          </button>
+          <button
+            type="button"
+            :class="{ 'is-active': trajViewMode === 'tracks' }"
+            @click="trajViewMode = 'tracks'"
+          >
+            轨迹模式
+          </button>
+          <button
+            type="button"
+            :class="{ 'is-active': trajViewMode === 'both' }"
+            @click="trajViewMode = 'both'"
+          >
+            热力+轨迹
+          </button>
+        </div>
+        <span class="tpw-sync-hint">
+          已联动顶部时间与筛选，切换视图辅助圈选区域
+        </span>
+      </template>
+
       <!-- 雷达开关机模式专属控制（开关机维度 + 区域空间关系 + 流向，直接合并在同一行） -->
-      <template v-if="heatFilter.enabled && heatMode === 'radar'">
+      <template v-else-if="heatFilter.enabled && heatMode === 'radar'">
         <i class="am-heat-sep" aria-hidden="true"></i>
         <div class="am-radar-seg" role="group" aria-label="开关机事件展示">
           <button
@@ -262,20 +293,29 @@
         </button>
       </template>
 
-      <span v-else-if="heatFilter.enabled" class="tpw-sync-hint">
-        已自动联动顶部时间范围与{{ filterSchema.label }}筛选条件
-      </span>
-
       <div class="am-heat-spacer"></div>
 
-      <!-- 右侧热力统计与色带图例 -->
+      <!-- 右侧热力 / 轨迹统计与图例 -->
       <div v-if="heatFilter.enabled && heatMode === 'trajectory'" class="am-heat-meta">
-        <span class="am-heat-stat">轨迹样本 <b class="mono">{{ heatResult.totalPoints.toLocaleString('zh-CN') }}</b> 点</span>
-        <div class="am-heat-scale" title="轨迹核密度梯度（低密度 → 高密度热点）">
-          <span>低</span>
-          <i class="am-heat-ramp"></i>
-          <span>高</span>
-        </div>
+        <template v-if="trajViewMode === 'tracks'">
+          <span class="am-heat-stat">参考轨迹 <b class="mono">{{ heatResult.trackCount }}</b> 条</span>
+          <div class="am-track-legend">
+            <span v-for="item in trackLegendTypes" :key="item.type" class="am-track-leg-item">
+              <i :style="{ background: item.color }"></i>{{ item.type }}
+            </span>
+          </div>
+        </template>
+        <template v-else>
+          <span v-if="trajViewMode === 'both'" class="am-heat-stat">
+            轨迹 <b class="mono">{{ heatResult.trackCount }}</b> 条 ·
+          </span>
+          <span class="am-heat-stat">轨迹样本 <b class="mono">{{ heatResult.totalPoints.toLocaleString('zh-CN') }}</b> 点</span>
+          <div class="am-heat-scale" title="轨迹核密度梯度（低密度 → 高密度热点）">
+            <span>低</span>
+            <i class="am-heat-ramp"></i>
+            <span>高</span>
+          </div>
+        </template>
       </div>
       <div v-else-if="heatFilter.enabled && heatMode === 'radar'" class="am-heat-meta am-heat-meta--radar">
         <span class="am-radar-summary">
@@ -309,10 +349,11 @@
         <AMapGis
           :areas="mapDisplayAreas"
           :points="airportRefPoints"
+          :tracks="activeRefTracks"
           :links="activeRadarLinks"
           :heatmap-points="heatMode === 'trajectory' ? heatResult.points : []"
           :heatmap-layers="activeHeatmapLayers"
-          :heatmap-visible="heatFilter.enabled"
+          :heatmap-visible="isHeatmapVisible"
           :interactive="drawing"
           :draw-mode="drawMode"
           :draft-coords="draftCoords"
@@ -379,6 +420,9 @@
           <template v-if="heatFilter.enabled && heatMode === 'radar'">
             暖色(红橙)：雷达开机点 · 冷色(青蓝)：雷达关机点{{ radarResult.topOnHotspot ? ` · 高频开机：${radarResult.topOnHotspot.name}` : '' }}
           </template>
+          <template v-else-if="heatFilter.enabled && trajViewMode === 'tracks'">
+            红色：任务区域 · 青色：普通区域 · 当前叠加 {{ heatResult.trackCount }} 条历史轨迹（可手绘圈选区域）
+          </template>
           <template v-else>
             红色：任务区域 · 青色：普通区域{{ heatFilter.enabled && heatResult.topHotspots.length ? ` · 热力峰值：${heatResult.topHotspots[0].name}` : '' }}
           </template>
@@ -390,10 +434,10 @@
         <div class="ip-card am-list-card">
           <header class="am-card-head am-list-head">
             <div class="am-list-head-left">
-              <span class="ip-section-title" style="--ip-accent: #17c7bb">分析区域设置</span>
+              <span class="ip-section-title" style="--ip-accent: #17c7bb; white-space: nowrap">分析区域</span>
               <span class="ip-count-pill">
                 <template v-if="taskAreas.length">已设 <b>{{ taskAreas.length }}</b> 个</template>
-                <template v-else>{{ task.type === 'area' ? '请至少划定 1 个区域' : '留空覆盖全战区' }}</template>
+                <template v-else>{{ task.type === 'area' ? '待划定' : '全战区' }}</template>
               </span>
             </div>
             <div class="am-list-head-ops">
@@ -590,7 +634,7 @@ import { ElMessage } from 'element-plus'
 import AMapGis from './AMapGis.vue'
 import UniversalSearchBar from './UniversalSearchBar.vue'
 import UniversalSearchTags from './UniversalSearchTags.vue'
-import { TASK_KINDS } from '../data/world.js'
+import { TASK_KINDS, TYPE_COLORS } from '../data/world.js'
 import { queryTrajectoryHeatmap } from '../data/heatmap.js'
 import {
   queryRadarSwitchHeatmap,
@@ -703,8 +747,10 @@ const airportRefPoints = computed(() => {
 
 const mapDisplayAreas = computed(() => taskAreas.value)
 
-// ==================== 热力图层控制（单入口联动顶部时间范围与通用对象筛选） ====================
+// ==================== 热力 / 轨迹参考图层控制（单入口联动顶部时间范围与通用对象筛选） ====================
 const heatMode = ref(props.task?.type === 'em' ? 'radar' : 'trajectory')
+// 目标轨迹参考子视图：'heatmap'(热力模式) | 'tracks'(轨迹模式) | 'both'(热力+轨迹)
+const trajViewMode = ref('heatmap')
 
 const heatFilter = reactive({
   enabled: true,
@@ -774,6 +820,25 @@ const activeHeatmapLayers = computed(() => {
   }
   return layers
 })
+
+const isHeatmapVisible = computed(() => {
+  if (!heatFilter.enabled) return false
+  if (heatMode.value === 'radar') return true
+  return trajViewMode.value === 'heatmap' || trajViewMode.value === 'both'
+})
+
+const activeRefTracks = computed(() => {
+  if (!heatFilter.enabled || heatMode.value !== 'trajectory') return []
+  if (trajViewMode.value !== 'tracks' && trajViewMode.value !== 'both') return []
+  return heatResult.value.tracks || []
+})
+
+const trackLegendTypes = computed(() =>
+  (heatResult.value.matchedTypes || []).slice(0, 4).map((tp) => ({
+    type: tp,
+    color: TYPE_COLORS[tp] || '#64b8ff',
+  }))
+)
 
 const activeRadarLinks = computed(() => {
   if (!heatFilter.enabled || heatMode.value !== 'radar') return []
@@ -1595,6 +1660,26 @@ defineExpose({
   align-items: baseline;
   gap: 8px;
   min-width: 0;
+  white-space: nowrap;
+}
+.am-track-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.am-track-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: #a9bfd6;
+  white-space: nowrap;
+}
+.am-track-leg-item i {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
 }
 .am-list-head-ops {
   display: inline-flex;

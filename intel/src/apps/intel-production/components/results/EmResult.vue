@@ -9,45 +9,101 @@
       </div>
     </div>
 
-    <!-- ==================== 雷达辐射源开关机与特征参数规律 ==================== -->
+    <!-- ==================== 雷达辐射源开关机热力与特征参数规律 ==================== -->
     <template v-if="showRadar">
       <div v-if="showComm" class="ip-section-divider">
-        <span class="ip-section-title" style="--ip-accent: #ef7777">雷达辐射源开关机与特征参数规律</span>
+        <span class="ip-section-title" style="--ip-accent: #ef7777">雷达辐射源开关机区域热力与特征规律</span>
       </div>
 
-      <div class="ip-charts cols-2 ip-result-row">
+      <!-- 第一行：雷达开关机区域热力图（GIS） + 典型空域开关机明细 -->
+      <div class="ip-charts cols-2 ip-result-row em-row--gis">
         <ChartPanel
-          title="监测空域雷达开关机频次分布"
-          note="依据辐射源轨迹首点（开机）/ 末点（关机）统计各空域落区次数"
-          is-chart
+          title="雷达开关机区域热力分布（GIS）"
+          :note="`辐射段 ${radarHeatResult.sessionCount} 次 · 开机 ${radarHeatResult.onCount} / 关机 ${radarHeatResult.offCount}`"
           :accent="ACCENT"
         >
-          <EChart :option="radarSwitchBarOption" :height="265" />
+          <template #extra>
+            <div class="em-gis-controls">
+              <div class="ip-gran-switch" role="group" aria-label="开关机热力切换">
+                <button
+                  type="button"
+                  :class="{ 'is-active': radarEventMode === 'both' }"
+                  @click="radarEventMode = 'both'"
+                >
+                  全部
+                </button>
+                <button
+                  type="button"
+                  :class="{ 'is-active': radarEventMode === 'on' }"
+                  @click="radarEventMode = 'on'"
+                >
+                  仅开机
+                </button>
+                <button
+                  type="button"
+                  :class="{ 'is-active': radarEventMode === 'off' }"
+                  @click="radarEventMode = 'off'"
+                >
+                  仅关机
+                </button>
+              </div>
+              <button
+                type="button"
+                class="em-flow-btn"
+                :class="{ 'is-active': showRadarFlow }"
+                @click="showRadarFlow = !showRadarFlow"
+              >
+                开关机流向
+              </button>
+            </div>
+          </template>
+          <div class="ip-gis-wrap em-gis-box">
+            <AMapGis
+              :areas="taskAreas"
+              :heatmap-layers="radarHeatLayers"
+              :heatmap-visible="true"
+              :links="showRadarFlow ? radarHeatResult.flowLinks : []"
+              :show-legend="false"
+              :show-area-labels="true"
+              height="100%"
+            />
+            <span class="ip-gis-tag">暖色（红橙）：开机落区 · 冷色（青蓝）：关机落区</span>
+          </div>
         </ChartPanel>
+
         <ChartPanel
           title="典型空域雷达开关机统计明细"
-          note="基于 recon_radar / recon_radar_position 计算开关机次数与平均开机高度"
+          note="依据辐射源连续辐射段首点（开机）与末点（关机）统计各空域落区频次"
           :accent="ACCENT"
         >
-          <el-table :data="radarSwitchRows" height="265" size="small">
+          <el-table :data="radarSwitchRows" height="320" size="small">
             <el-table-column prop="area" label="监测空域" min-width="126" show-overflow-tooltip />
             <el-table-column prop="radar" label="主关联雷达" min-width="126" show-overflow-tooltip />
-            <el-table-column prop="onCount" label="开机次数" width="102" align="center" class-name="mono">
+            <el-table-column prop="onCount" label="开机次数" width="96" align="center" class-name="mono">
               <template #default="{ row }">
                 <span style="color: #ff7e42; font-weight: 600">{{ row.onCount }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="offCount" label="关机次数" width="102" align="center" class-name="mono">
+            <el-table-column prop="offCount" label="关机次数" width="96" align="center" class-name="mono">
               <template #default="{ row }">
                 <span style="color: #36d6e6; font-weight: 600">{{ row.offCount }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="avgOnAlt" label="平均开机高度" width="132" align="center" class-name="mono" />
+            <el-table-column prop="avgOnAlt" label="平均开机高度" width="124" align="center" class-name="mono" />
           </el-table>
         </ChartPanel>
       </div>
 
+      <!-- 第二行：监测空域雷达开关机频次对比 + 雷达活动频次分布 -->
       <div class="ip-charts cols-2 ip-result-row">
+        <ChartPanel
+          title="监测空域雷达开关机频次对比"
+          note="对比各空域开机首点与关机末点落区次数"
+          is-chart
+          :accent="ACCENT"
+        >
+          <EChart :option="radarSwitchBarOption" :height="255" />
+        </ChartPanel>
         <ChartPanel title="雷达活动频次分布" :note="radarFreqNote" is-chart :accent="ACCENT">
           <template #extra>
             <div class="ip-gran-switch" role="group" aria-label="雷达活动时间粒度">
@@ -62,79 +118,92 @@
               </button>
             </div>
           </template>
-          <EChart :option="radarHourOption" :height="245" />
-        </ChartPanel>
-        <ChartPanel title="雷达工作模式占比分布" note="按工作模式字典统计" is-chart :accent="ACCENT">
-          <EChart :option="modeDistOption" :height="245" />
+          <EChart :option="radarHourOption" :height="255" />
         </ChartPanel>
       </div>
 
-      <div class="ip-charts cols-2 ip-result-row">
-        <ChartPanel
-          title="天线扫描类型分布"
-          note="对应 recon_radar_mode.antenna_style (s_antenna_scan_type)"
-          is-chart
-          accent="#e6b01d"
-        >
+      <!-- 第三行：工作模式占比 + 天线扫描类型 + 雷达射频类型 -->
+      <div class="ip-charts cols-3 ip-result-row">
+        <ChartPanel title="雷达工作模式占比" note="按截获工作模式分类汇总" is-chart :accent="ACCENT">
+          <EChart :option="modeDistOption" :height="230" />
+        </ChartPanel>
+        <ChartPanel title="天线扫描类型分布" note="按雷达扫描体制统计观测频次" is-chart accent="#e6b01d">
           <EChart :option="antennaScanOption" :height="230" />
         </ChartPanel>
-        <ChartPanel
-          title="雷达射频类型分布"
-          note="对应 recon_radar_mode.dio_frequency_type (s_radar_freq_type)"
-          is-chart
-          accent="#17c7bb"
-        >
+        <ChartPanel title="雷达射频类型分布" note="按射频调制特征统计观测占比" is-chart accent="#17c7bb">
           <EChart :option="rfTypeOption" :height="230" />
         </ChartPanel>
       </div>
     </template>
 
-    <!-- ==================== 通信调制/频率/带宽规律 ==================== -->
+    <!-- ==================== 通信调制样式 / 工作频率 / 带宽规律 ==================== -->
     <template v-if="showComm">
       <div v-if="showRadar" class="ip-section-divider" style="margin-top: 4px">
-        <span class="ip-section-title" style="--ip-accent: #64b8ff">通信载荷调制、频段与带宽规律</span>
+        <span class="ip-section-title" style="--ip-accent: #64b8ff">通信载荷调制样式、工作频率与带宽规律</span>
       </div>
 
+      <!-- 第一行：通信工作频率/频段使用规律 + 调制样式与典型带宽规律 -->
       <div class="ip-charts cols-2 ip-result-row">
         <ChartPanel
-          title="定频通信调制样式与典型带宽规律"
-          note="仅统计定频参数表（dpparams）截获频次与典型带宽（kHz 对数尺度）"
+          title="通信工作频率与频段使用分布"
+          note="统计各核心工作频段截获频次及平均信道占用带宽"
+          is-chart
+          accent="#17c7bb"
+        >
+          <EChart :option="commFreqDistOption" :height="265" />
+        </ChartPanel>
+        <ChartPanel
+          title="通信调制样式与典型带宽规律"
+          note="对比各调制样式截获频次与典型信道带宽（kHz 对数尺度）"
           is-chart
           accent="#64b8ff"
         >
           <EChart :option="commModBwOption" :height="265" />
         </ChartPanel>
-        <ChartPanel
-          title="定频通信调制、频段与带宽统计明细"
-          note="基于 recon_comm_signal_dpparams 与 s_comm_modulate_style 汇总"
-          accent="#64b8ff"
-        >
-          <el-table :data="commModBwRows" height="265" size="small">
-            <el-table-column prop="modulation" label="调制样式" min-width="116" show-overflow-tooltip />
-            <el-table-column prop="freqBand" label="工作频段" min-width="136" class-name="mono" show-overflow-tooltip />
-            <el-table-column prop="bandwidth" label="典型带宽" width="104" align="center" class-name="mono" />
-            <el-table-column prop="codeRate" label="典型码速率" width="116" align="center" class-name="mono" />
-            <el-table-column prop="count" label="截获频次" width="102" align="center" class-name="mono" />
-          </el-table>
-        </ChartPanel>
       </div>
 
+      <!-- 第二行：通信调制/频段/带宽明细表 + 信号体制与定/跳频占比 -->
       <div class="ip-charts cols-2 ip-result-row">
         <ChartPanel
-          title="通信信号类型截获频次分布"
-          note="按定频 / 跳频 / IFF / TACAN / Link16 / TTNT 信号子表统计"
+          title="通信调制样式、工作频率与带宽明细"
+          note="按调制样式汇总典型工作频段、信道带宽、码速率及截获频次"
+          accent="#64b8ff"
+        >
+          <el-table :data="commModBwRows" height="255" size="small">
+            <el-table-column prop="modulation" label="调制样式" min-width="116" show-overflow-tooltip />
+            <el-table-column prop="freqBand" label="工作频率范围" min-width="142" class-name="mono" show-overflow-tooltip />
+            <el-table-column prop="bandwidth" label="典型带宽" width="102" align="center" class-name="mono" />
+            <el-table-column prop="codeRate" label="典型码速率" width="114" align="center" class-name="mono" />
+            <el-table-column prop="count" label="截获频次" width="96" align="center" class-name="mono" />
+          </el-table>
+        </ChartPanel>
+
+        <ChartPanel
+          :title="commSubMode === 'signal' ? '通信信号体制截获频次分布' : '定频与跳频传输体制占比'"
+          :note="commSubMode === 'signal' ? '按定频 / 跳频 / Link16 / IFF / TACAN / TTNT 分类统计' : '对比定频通信与跳频通信截获频次占比'"
           is-chart
           accent="#64b8ff"
         >
-          <EChart :option="signalOption" :height="235" />
-        </ChartPanel>
-        <ChartPanel
-          title="定频与跳频体制占比"
-          note="dpparams（定频）vs tpparams（跳频）"
-          is-chart
-          accent="#17c7bb"
-        >
-          <EChart :option="fixedHopOption" :height="235" />
+          <template #extra>
+            <div class="ip-gran-switch" role="group" aria-label="通信体制统计切换">
+              <button
+                type="button"
+                :class="{ 'is-active': commSubMode === 'signal' }"
+                @click="commSubMode = 'signal'"
+              >
+                信号体制
+              </button>
+              <button
+                type="button"
+                :class="{ 'is-active': commSubMode === 'regime' }"
+                @click="commSubMode = 'regime'"
+              >
+                定/跳频占比
+              </button>
+            </div>
+          </template>
+          <EChart v-if="commSubMode === 'signal'" :option="signalOption" :height="255" />
+          <EChart v-else :option="fixedHopOption" :height="255" />
         </ChartPanel>
       </div>
     </template>
@@ -145,9 +214,10 @@
 import { computed, ref, watch } from 'vue'
 import EChart from '../EChart.vue'
 import ChartPanel from '../ChartPanel.vue'
+import AMapGis from '../AMapGis.vue'
 import { emActivityData } from '../../data/analyses.js'
-import { summarizePolygonRadarSwitch } from '../../data/radarSwitchHeatmap.js'
-import { HOURS, mulberry32 } from '../../data/world.js'
+import { queryRadarSwitchHeatmap, summarizePolygonRadarSwitch } from '../../data/radarSwitchHeatmap.js'
+import { AREAS, HOURS, mulberry32 } from '../../data/world.js'
 import { getTaskAreas } from '../../store/tasks.js'
 import { PALETTE, TOOLTIP, TOOLTIP_ITEM, GRID, legend, catAxis, valAxis, barSeries, lineSeries } from '../../utils/chart.js'
 
@@ -164,8 +234,15 @@ const props = defineProps({
 })
 
 const radarGranularity = ref('hour')
+const radarEventMode = ref('both')
+const showRadarFlow = ref(false)
+const commSubMode = ref('signal')
+
 watch(() => props.task?.id, () => {
   radarGranularity.value = 'hour'
+  radarEventMode.value = 'both'
+  showRadarFlow.value = false
+  commSubMode.value = 'signal'
 })
 
 const payloadTypes = computed(() => {
@@ -174,6 +251,36 @@ const payloadTypes = computed(() => {
 })
 const showRadar = computed(() => payloadTypes.value.includes('radar'))
 const showComm = computed(() => payloadTypes.value.includes('comm'))
+
+const taskAreas = computed(() => {
+  const custom = getTaskAreas(props.task)
+  return custom.length ? custom : AREAS.slice(0, 5)
+})
+
+const radarHeatResult = computed(() => {
+  const p = props.task?.params || {}
+  const customAreas = getTaskAreas(props.task)
+  return queryRadarSwitchHeatmap({
+    keyword: p.objectKeyword || '',
+    rules: p.objectRules || null,
+    timeRange: p.timeRange || ['2026-04-01', '2026-09-30'],
+    eventMode: radarEventMode.value,
+    areas: customAreas.length ? customAreas : AREAS,
+    scopeAreaIds: customAreas.length ? customAreas.map((a) => a.id) : [],
+    spatialMode: 'any_in',
+  })
+})
+
+const radarHeatLayers = computed(() => {
+  const layers = []
+  if (radarHeatResult.value.onPoints.length) {
+    layers.push({ points: radarHeatResult.value.onPoints, palette: 'warm' })
+  }
+  if (radarHeatResult.value.offPoints.length) {
+    layers.push({ points: radarHeatResult.value.offPoints, palette: 'cool' })
+  }
+  return layers
+})
 
 const data = computed(() => {
   const p = props.task?.params || {}
@@ -187,8 +294,8 @@ const kpis = computed(() => {
   const o = data.value.overview
   return [
     { label: '关联融合目标', value: `${o.targets} 个`, note: '按任务筛选条件命中目标', color: '#ef7777' },
-    { label: '雷达辐射源', value: `${o.emitters} 部`, note: `观测工作模式 ${o.modes} 种`, color: '#e6b01d' },
-    { label: '通信载荷目标', value: `${o.commTargets} 个`, note: '覆盖 6 类通信信号参数子表', color: '#64b8ff' },
+    { label: '雷达辐射源', value: `${o.emitters} 部`, note: `截获工作模式 ${o.modes} 种`, color: '#e6b01d' },
+    { label: '通信载荷目标', value: `${o.commTargets} 个`, note: '覆盖 6 类主要通信信号体制', color: '#64b8ff' },
     { label: '有效状态观测', value: `${o.obsRecords} 条`, note: `可关联轨迹定位 ${o.locatedRecords} 条`, color: '#17c7bb' },
   ]
 })
@@ -249,9 +356,9 @@ const radarSeriesBundle = computed(() => {
 })
 
 const radarFreqNote = computed(() => {
-  if (radarGranularity.value === 'day') return '按自然日统计近 30 日雷达观测次数'
-  if (radarGranularity.value === 'week') return '按自然周统计每周雷达观测次数'
-  if (radarGranularity.value === 'month') return '按月统计各月雷达观测次数'
+  if (radarGranularity.value === 'day') return '按自然日统计近 30 日雷达观测频次'
+  if (radarGranularity.value === 'week') return '按自然周统计每周雷达观测频次'
+  if (radarGranularity.value === 'month') return '按月统计各月雷达观测频次'
   return '按 00–23 时统计雷达活动频次分布'
 })
 
@@ -277,8 +384,8 @@ const radarHourOption = computed(() => {
     tooltip: { ...TOOLTIP },
     grid: { ...GRID, left: 46 },
     xAxis: catAxis(xLabels, axisOpt),
-    yAxis: valAxis('观测次数'),
-    series: [barSeries('雷达活动频次', vals, ACCENT)],
+    yAxis: valAxis('观测频次'),
+    series: [barSeries('雷达观测频次', vals, ACCENT)],
   }
 })
 
@@ -291,8 +398,8 @@ const modeDistOption = computed(() => {
     series: [
       {
         type: 'pie',
-        radius: ['42%', '68%'],
-        center: ['50%', '56%'],
+        radius: ['40%', '64%'],
+        center: ['50%', '58%'],
         label: { color: '#c5d4e4', fontSize: 14 },
         data: labels.map((l, i) => ({ name: l, value: values[i], itemStyle: { color: PALETTE[i % PALETTE.length] } })),
       },
@@ -300,7 +407,6 @@ const modeDistOption = computed(() => {
   }
 })
 
-// 天线扫描类型分布（s_antenna_scan_type）
 const ANTENNA_SCAN_STATS = [
   { name: '扇形扫描', value: 196 },
   { name: '圆周扫描', value: 164 },
@@ -311,8 +417,8 @@ const ANTENNA_SCAN_STATS = [
 
 const antennaScanOption = computed(() => ({
   tooltip: { ...TOOLTIP },
-  grid: { left: 86, right: 24, top: 14, bottom: 26 },
-  xAxis: valAxis('模式观测数'),
+  grid: { left: 86, right: 20, top: 14, bottom: 26 },
+  xAxis: valAxis('观测数'),
   yAxis: {
     type: 'category',
     data: ANTENNA_SCAN_STATS.map((x) => x.name).reverse(),
@@ -331,7 +437,6 @@ const antennaScanOption = computed(() => ({
   ],
 }))
 
-// 雷达射频类型分布（s_radar_freq_type）
 const RF_TYPE_STATS = [
   { name: '频率捷变', value: 184 },
   { name: '固定频率', value: 152 },
@@ -346,8 +451,8 @@ const rfTypeOption = computed(() => ({
   series: [
     {
       type: 'pie',
-      radius: ['42%', '68%'],
-      center: ['50%', '56%'],
+      radius: ['40%', '64%'],
+      center: ['50%', '58%'],
       label: { color: '#c5d4e4', fontSize: 14 },
       data: RF_TYPE_STATS.map((item, i) => ({
         name: item.name,
@@ -358,20 +463,48 @@ const rfTypeOption = computed(() => ({
   ],
 }))
 
-// 定频通信调制样式与典型带宽明细（仅统计 recon_comm_signal_dpparams 定频信号）
+// 通信工作频率/频段使用规律（对应文档 3.3.2 工作频率使用规律）
+const COMM_FREQ_BAND_STATS = [
+  { band: 'VHF低\n30–88MHz', count: 96, avgBwKhz: 25 },
+  { band: 'VHF航空\n118–137MHz', count: 142, avgBwKhz: 8.33 },
+  { band: 'UHF战术\n225–400MHz', count: 218, avgBwKhz: 37.5 },
+  { band: 'L波段\n960–1215MHz', count: 284, avgBwKhz: 1500 },
+  { band: 'C波段\n4.4–5.0GHz', count: 64, avgBwKhz: 4000 },
+  { band: 'Ku/Ka\n卫通频段', count: 52, avgBwKhz: 6000 },
+]
+
+const commFreqDistOption = computed(() => ({
+  tooltip: { ...TOOLTIP },
+  legend: legend({ top: 4, left: 'center', right: 'auto' }),
+  grid: { ...GRID, left: 50, right: 62, bottom: 52, top: 46 },
+  xAxis: catAxis(
+    COMM_FREQ_BAND_STATS.map((b) => b.band),
+    { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0, lineHeight: 16 } }
+  ),
+  yAxis: [
+    valAxis('截获频次'),
+    { ...valAxis('均值带宽(kHz)'), type: 'log', min: 5, max: 10000, splitLine: { show: false } },
+  ],
+  series: [
+    barSeries('频段截获频次', COMM_FREQ_BAND_STATS.map((b) => b.count), '#17c7bb', { barMaxWidth: 26 }),
+    lineSeries('平均信道带宽(kHz)', COMM_FREQ_BAND_STATS.map((b) => b.avgBwKhz), '#aa87f5', { yAxisIndex: 1, symbolSize: 6 }),
+  ],
+}))
+
+// 通信调制样式、工作频率与带宽明细
 const commModBwRows = [
   { modulation: 'AM 调幅', freqBand: '118 ~ 137 MHz (VHF)', bandwidth: '8.33 kHz', codeRate: '—', count: 118 },
   { modulation: 'FM 调频', freqBand: '30 ~ 88 MHz (VHF低)', bandwidth: '25 kHz', codeRate: '—', count: 96 },
   { modulation: 'FSK 频移键控', freqBand: '225 ~ 400 MHz (UHF)', bandwidth: '25 kHz', codeRate: '16 kbps', count: 84 },
   { modulation: 'BPSK 二相相移', freqBand: '225 ~ 400 MHz (UHF)', bandwidth: '50 kHz', codeRate: '32 kbps', count: 62 },
-  { modulation: 'QPSK 四相相移', freqBand: '1.2 ~ 1.8 GHz (L)', bandwidth: '1.5 MHz', codeRate: '2.048 Mbps', count: 48 },
+  { modulation: 'QPSK 四相相移', freqBand: '960 ~ 1215 MHz (L)', bandwidth: '1.5 MHz', codeRate: '2.048 Mbps', count: 48 },
   { modulation: '8PSK 八相相移', freqBand: '4.4 ~ 5.0 GHz (C)', bandwidth: '4.0 MHz', codeRate: '8.448 Mbps', count: 34 },
 ]
 
 const commModBwOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   legend: legend({ top: 4, left: 'center', right: 'auto' }),
-  grid: { ...GRID, left: 50, right: 62, bottom: 44, top: 48 },
+  grid: { ...GRID, left: 50, right: 62, bottom: 44, top: 46 },
   xAxis: catAxis(
     ['AM', 'FM', 'FSK', 'BPSK', 'QPSK', '8PSK'],
     { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
@@ -381,12 +514,11 @@ const commModBwOption = computed(() => ({
     { ...valAxis('带宽(kHz)'), type: 'log', min: 5, max: 10000, splitLine: { show: false } },
   ],
   series: [
-    barSeries('定频截获频次', commModBwRows.map((r) => r.count), '#64b8ff', { barMaxWidth: 26 }),
+    barSeries('调制样式截获频次', commModBwRows.map((r) => r.count), '#64b8ff', { barMaxWidth: 26 }),
     lineSeries('典型带宽(kHz)', [8.33, 25, 25, 50, 1500, 4000], '#e6b01d', { yAxisIndex: 1, symbolSize: 6 }),
   ],
 }))
 
-// 按数据库 6 张独立信号参数子表分类统计
 const COMM_SIGNAL_SUBTABLES = [
   { label: '定频', count: 266 },
   { label: '跳频', count: 242 },
@@ -426,3 +558,34 @@ const fixedHopOption = computed(() => ({
   ],
 }))
 </script>
+
+<style scoped>
+.em-row--gis {
+  grid-template-columns: 1.35fr 1fr;
+}
+.em-gis-box {
+  height: 320px;
+}
+.em-gis-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.em-flow-btn {
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid #243b57;
+  border-radius: 4px;
+  background: #081322;
+  color: #8b9cb0;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.em-flow-btn.is-active {
+  border-color: rgba(239, 119, 119, 0.72);
+  background: rgba(239, 119, 119, 0.18);
+  color: #ffb0b0;
+}
+</style>

@@ -659,7 +659,7 @@ export function summarizePolygonRadarSwitch(coords, sessions = ALL_RADAR_SESSION
   } else if (onInCount > offInCount * 1.25) {
     tendency = '高频开机警戒区'
   } else if (offInCount > onInCount * 1.25) {
-    tendency = '关机静默倾向区'
+    tendency = '高频关机落区'
   } else {
     tendency = '双向开关机活跃区'
   }

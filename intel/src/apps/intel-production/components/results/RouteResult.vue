@@ -171,7 +171,7 @@ const categoryStats = computed(() =>
 
 const kpis = computed(() => [
   { label: '聚类典型航线', value: `${taskScopedRoutes.value.length} 条`, note: `入 ${categoryCount.value['入航线'] || 0} / 任务 ${categoryCount.value['任务航线'] || 0} / 出 ${categoryCount.value['出航线'] || 0}`, color: '#7e5cf3' },
-  { label: '有效连续轨迹', value: `${data.overview.trackCount} 条`, note: data.overview.integrity, color: '#64b8ff' },
+  { label: '有效连续轨迹', value: `${data.overview.trackCount} 条`, note: '完整轨迹 71% · 首尾缺失 29%', color: '#64b8ff' },
   { label: '关联目标总数', value: `${data.overview.targetCount} 个`, note: `ADS-B 融合航次 ${data.overview.adsbFlights}`, color: '#17c7bb' },
   { label: '累计统计航程', value: data.overview.totalDist, note: `聚类最小航次阈值 ≥ ${props.task?.params?.minSorties || 15}`, color: '#e6b01d' },
 ])
@@ -252,13 +252,16 @@ const usageHourOption = computed(() => {
   }
 })
 
-const usageOption = computed(() => ({
-  tooltip: { ...TOOLTIP },
-  grid: { ...GRID, bottom: 42 },
-  xAxis: catAxis(ROUTES.map((r) => r.id), { axisLabel: { color: '#8b9cb0', fontSize: 14 } }),
-  yAxis: valAxis('使用次数'),
-  series: [barSeries('使用频次', ROUTES.map((r) => r.useCount), ACCENT)],
-}))
+const usageOption = computed(() => {
+  const list = visibleRoutes.value.length ? visibleRoutes.value.slice(0, 10) : ROUTES
+  return {
+    tooltip: { ...TOOLTIP },
+    grid: { ...GRID, bottom: 42 },
+    xAxis: catAxis(list.map((r) => r.id), { axisLabel: { color: '#8b9cb0', fontSize: 14 } }),
+    yAxis: valAxis('使用次数'),
+    series: [barSeries('使用频次', list.map((r) => r.useCount), ACCENT)],
+  }
+})
 
 const usageTypeOption = computed(() => {
   const ts = data.routeUsage.typeStack

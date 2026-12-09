@@ -64,7 +64,7 @@ export const TASK_TYPES = [
     key: 'time',
     label: '时间规律分析',
     shortLabel: '时间规律',
-    desc: '小时/周-时热力分布、日/月活动趋势与周期性规律识别',
+    desc: '小时/周-时热力分布、出动强度变化与分时段频次统计',
     icon: 'icon-time',
     color: '#64b8ff',
     tagType: 'primary',
@@ -476,6 +476,8 @@ function loadTasks() {
 
 export const taskStore = reactive({
   tasks: loadTasks(),
+  activeType: '',
+  activeTaskId: '',
 })
 
 function persistTasks() {

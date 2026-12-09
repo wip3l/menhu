@@ -6,7 +6,10 @@ import {
   COMM_SIGNAL_TYPES,
   COUNTRIES,
   MODELS,
+  TYPE_COLORS,
+  curveCoords,
   mulberry32,
+  orbitCoords,
   RADAR_MODES,
   TARGET_TYPES,
 } from './world.js'
@@ -279,6 +282,106 @@ function buildAllHeatSamples() {
 
 const ALL_HEAT_SAMPLES = buildAllHeatSamples()
 
+// 预生成与热点簇同源的历史目标轨迹集合（供「轨迹模式」参考圈选分析区域，严格支持相同多维条件筛选）
+function buildAllRefTracks() {
+  const rand = mulberry32(20261218)
+  const pad = (n, len = 2) => String(n).padStart(len, '0')
+  const pick = (arr) => arr[Math.floor(rand() * arr.length)]
+  const airportByName = new Map(AIRPORTS.map((a) => [a.name, a]))
+  const patternByType = {
+    战斗机: ['eight', 'ellipse', 'racetrack'],
+    电子战飞机: ['ellipse', 'racetrack'],
+    侦察机: ['racetrack', 'eight'],
+    预警机: ['racetrack', 'ellipse'],
+    无人机: ['racetrack', 'circle'],
+    反潜机: ['racetrack', 'eight'],
+    加油机: ['racetrack', 'ellipse'],
+    运输机: ['corridor', 'corridor'],
+  }
+
+  const tracks = []
+  let serial = 1
+  for (const type of TARGET_TYPES) {
+    const clusters = TYPE_CLUSTERS[type] || []
+    const profile = TYPE_PROFILE[type]
+    const typeModels = MODELS[type] || ['未知型号']
+    const patterns = patternByType[type] || ['ellipse']
+
+    for (const c of clusters) {
+      const [mStart, mEnd] = c.peakMonth
+      const ap = airportByName.get(c.base) || AIRPORTS[0]
+      const countPerCluster = type === '战斗机' || type === '侦察机' || type === '无人机' ? 3 : 2
+
+      for (let i = 0; i < countPerCluster; i++) {
+        const targetId = `FT-2608${pad(((serial * 3) % 88) + 1, 2)}`
+        const model = typeModels[i % typeModels.length]
+        const country = c.countries[i % c.countries.length]
+        const month = mStart + ((i + serial) % (mEnd - mStart + 1))
+        const day = 2 + ((serial * 5 + i * 7) % 26)
+        const date = `2026-${pad(month)}-${pad(day)}`
+        const pat = patterns[i % patterns.length]
+
+        const offLon = (rand() - 0.5) * c.rx * 0.42
+        const offLat = (rand() - 0.5) * c.ry * 0.42
+        const center = [+(c.lon + offLon).toFixed(4), +(c.lat + offLat).toFixed(4)]
+
+        let coords
+        if (pat === 'corridor') {
+          const farPt = [
+            +(c.lon + (c.lon - ap.lon) * 0.45 + (rand() - 0.5) * 0.5).toFixed(4),
+            +(c.lat + (c.lat - ap.lat) * 0.45 + (rand() - 0.5) * 0.4).toFixed(4),
+          ]
+          coords = [
+            ...curveCoords([ap.lon, ap.lat], center, { bend: (i % 2 ? 0.16 : -0.14), steps: 14 }),
+            ...curveCoords(center, farPt, { bend: (i % 2 ? -0.12 : 0.14), steps: 14 }).slice(1),
+          ]
+        } else {
+          const loop = orbitCoords(center, {
+            kind: pat,
+            rx: +(c.rx * (0.48 + rand() * 0.28)).toFixed(3),
+            ry: +(c.ry * (0.45 + rand() * 0.28)).toFixed(3),
+            turns: 1.5,
+            steps: 56,
+            rot: (rand() - 0.5) * 0.9,
+          })
+          // 首个轨迹从常驻基地拉入作业区，体现真实进离场与区内作业关系
+          if (i === 0) {
+            const legIn = curveCoords([ap.lon, ap.lat], loop[0], { bend: (serial % 2 ? 0.14 : -0.14), steps: 14 })
+            coords = [...legIn.slice(0, -1), ...loop]
+          } else {
+            coords = loop
+          }
+        }
+
+        tracks.push({
+          id: `HT-${pad(serial++, 3)}`,
+          name: `${targetId} ${model} (${c.name})`,
+          targetId,
+          type,
+          model,
+          country,
+          base: c.base,
+          altitude: Math.round(profile.alt[0] + rand() * (profile.alt[1] - profile.alt[0])),
+          speed: Math.round(profile.spd[0] + rand() * (profile.spd[1] - profile.spd[0])),
+          radarMode: pick(profile.radars),
+          commSignal: pick(profile.comms),
+          source: pick(profile.sources),
+          date,
+          cluster: c.name,
+          coords,
+          color: TYPE_COLORS[type] || '#64b8ff',
+          width: 1.8,
+          opacity: 0.72,
+          inLegend: false,
+        })
+      }
+    }
+  }
+  return tracks
+}
+
+const ALL_REF_TRACKS = buildAllRefTracks()
+
 // 兼容不同任务类型通用筛选字段到轨迹样本的映射别名（起降基地别名、载荷模式别名等）
 const BASE_NAME_ALIASES = {
   '本格里尔空军基地': ['本格里尔空军基地'],
@@ -335,10 +438,22 @@ export function queryTrajectoryHeatmap({ keyword = '', rules = null, targetTypes
     .sort((a, b) => b[1] - a[1])
     .map(([type]) => type)
 
+  // 同步筛选参考轨迹集合（供「轨迹模式」直接在地图展示目标轨迹以辅助圈选区域）
+  const matchedTracks = ALL_REF_TRACKS.filter((tr) => {
+    if (start && tr.date < start) return false
+    if (end && tr.date > end) return false
+    if (typeSet && !typeSet.has(tr.type)) return false
+    if (!matchKeyword(tr)) return false
+    if (!matchRules(tr)) return false
+    return true
+  })
+
   // 返回 [lon, lat, weight] 数组直接供 AMapGis 核密度热力层渲染
   const points = matched.map((s) => [s.lon, s.lat, s.weight])
   return {
     points,
+    tracks: matchedTracks,
+    trackCount: matchedTracks.length,
     totalPoints: matched.length,
     totalAllPoints: ALL_HEAT_SAMPLES.length,
     topHotspots,

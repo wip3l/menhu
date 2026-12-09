@@ -10,19 +10,21 @@
     </a>
     <div class="side-bar-rule" aria-hidden="true"></div>
 
-    <nav class="side-bar-nav" :aria-label="appStore.systemName">
+    <nav class="side-bar-nav" aria-label="分析任务分类导航">
       <button
-        v-for="item in appStore.navigationList"
-        :key="item.key"
+        v-for="item in navItems"
+        :key="item.key || 'all'"
         type="button"
         class="nav-item"
         :class="{ 'is-active': activeKey === item.key }"
+        :style="{ '--nav-accent': item.color }"
         :aria-current="activeKey === item.key ? 'page' : undefined"
-        :title="item.title"
-        @click="handleNavTo(item)"
+        :title="item.tip"
+        @click="handleSelectType(item.key)"
       >
         <i class="iconfont" :class="item.icon"></i>
-        <span>{{ item.title }}</span>
+        <span>{{ item.label }}</span>
+        <em v-if="item.count > 0" class="nav-badge">{{ item.count }}</em>
       </button>
     </nav>
 
@@ -38,18 +40,55 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { appStore } from '@/store'
+import { TASK_TYPES, taskStore } from '@/apps/intel-production/store/tasks.js'
 import systemLogo from '../../../src/static/image/system-logo.png'
 
-const route = useRoute()
 const router = useRouter()
 
-const activeKey = computed(() => appStore.curModule?.key || route.name)
+const countByType = computed(() => {
+  const map = {}
+  for (const t of taskStore.tasks) {
+    map[t.type] = (map[t.type] || 0) + 1
+  }
+  return map
+})
 
-const handleNavTo = (item) => {
-  if (!item?.key) return
-  router.push({ name: item.key })
+const navItems = computed(() => [
+  {
+    key: '',
+    label: '全部任务',
+    tip: '查看全部情报分析挖掘任务',
+    icon: 'icon-task-management',
+    color: '#64b8ff',
+    count: taskStore.tasks.length,
+  },
+  ...TASK_TYPES.map((tp) => ({
+    key: tp.key,
+    label: tp.shortLabel,
+    tip: `${tp.label}：${tp.desc}`,
+    icon: tp.icon,
+    color: tp.color,
+    count: countByType.value[tp.key] || 0,
+  })),
+])
+
+const activeKey = computed(() => {
+  if (taskStore.activeTaskId) {
+    const active = taskStore.tasks.find((t) => t.id === taskStore.activeTaskId)
+    if (active?.type) return active.type
+  }
+  return taskStore.activeType || ''
+})
+
+const handleSelectType = (typeKey) => {
+  taskStore.activeType = typeKey
+  taskStore.activeTaskId = ''
+  router.replace({
+    name: 'taskCenter',
+    query: typeKey ? { type: typeKey } : {},
+  })
 }
 </script>
 
@@ -102,7 +141,7 @@ const handleNavTo = (item) => {
   width: 100%;
   flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   overflow-y: auto;
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -114,20 +153,20 @@ const handleNavTo = (item) => {
   position: relative;
   display: flex;
   width: 100%;
-  min-height: 58px;
+  min-height: 56px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   padding: 6px 2px;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: 4px;
   background: transparent;
   color: #8a9bb0;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
   i {
-    font-size: 20px;
+    font-size: 19px;
     line-height: 1;
   }
   span {
@@ -136,18 +175,38 @@ const handleNavTo = (item) => {
     font-size: 14px;
     line-height: 1.2;
     text-align: center;
-    overflow-wrap: break-word;
-    letter-spacing: 0.015em;
+    white-space: nowrap;
   }
   &:hover {
     color: #e6eef7;
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.06);
   }
   &.is-active {
     color: #ebf4fe;
-    border-color: rgba(100, 184, 255, 0.34);
-    background: rgba(100, 184, 255, 0.12);
+    border-color: color-mix(in srgb, var(--nav-accent, #64b8ff) 46%, transparent);
+    background: color-mix(in srgb, var(--nav-accent, #64b8ff) 14%, transparent);
+    i {
+      color: var(--nav-accent, #64b8ff);
+    }
   }
+}
+
+.nav-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--nav-accent, #64b8ff) 20%, rgba(8, 19, 34, 0.9));
+  color: color-mix(in srgb, var(--nav-accent, #64b8ff) 85%, #ffffff);
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .side-bar-foot {
@@ -164,11 +223,11 @@ const handleNavTo = (item) => {
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 3px;
+  border-radius: 4px;
   border: 1px solid var(--custom-border-color-light);
   background: transparent;
   color: #8a9bb0;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
   &:hover {
     color: #ebf4fe;
     border-color: rgba(100, 184, 255, 0.6);
@@ -205,7 +264,7 @@ const handleNavTo = (item) => {
   .nav-item {
     width: 82px;
     min-width: 82px;
-    min-height: 58px;
+    min-height: 56px;
     gap: 3px;
   }
   .side-bar-foot {

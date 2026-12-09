@@ -2,37 +2,8 @@
   <section class="ip-shell">
     <!-- ==================== 视图A：统一分析任务列表 ==================== -->
     <template v-if="!activeTask">
-      <!-- 顶部统计与筛选卡片 -->
+      <!-- 顶部单行筛选卡片（任务类型已收口至左侧边栏，此处不再重复） -->
       <div class="ip-card ip-filter-card">
-        <div class="ip-type-strip">
-          <button
-            type="button"
-            class="ip-type-stat"
-            :class="{ 'is-active': !filters.type }"
-            @click="filters.type = ''"
-          >
-            <span class="ip-type-stat-label">
-              <i class="iconfont icon-task-management" style="color: #64b8ff"></i>
-              全部任务
-            </span>
-            <strong style="color: #64b8ff">{{ taskStore.tasks.length }}</strong>
-          </button>
-          <button
-            v-for="tp in TASK_TYPES"
-            :key="tp.key"
-            type="button"
-            class="ip-type-stat"
-            :class="{ 'is-active': filters.type === tp.key }"
-            @click="filters.type = filters.type === tp.key ? '' : tp.key"
-          >
-            <span class="ip-type-stat-label">
-              <i class="iconfont" :class="tp.icon" :style="{ color: tp.color }"></i>
-              {{ tp.shortLabel }}
-            </span>
-            <strong :style="{ color: tp.color }">{{ countByType[tp.key] || 0 }}</strong>
-          </button>
-        </div>
-
         <form class="ip-filter-row" @submit.prevent="page = 1">
           <div class="ip-filter-item">
             <label for="tc-kw">关键词</label>
@@ -41,18 +12,12 @@
               v-model="filters.kw"
               placeholder="搜索任务名称 / 参数 / 分析区域"
               clearable
-              style="width: 245px"
+              style="width: 268px"
             />
           </div>
           <div class="ip-filter-item">
-            <label for="tc-type">任务类型</label>
-            <el-select id="tc-type" v-model="filters.type" clearable placeholder="全部类型" style="width: 148px">
-              <el-option v-for="tp in TASK_TYPES" :key="tp.key" :label="tp.label" :value="tp.key" />
-            </el-select>
-          </div>
-          <div class="ip-filter-item">
             <label for="tc-status">任务状态</label>
-            <el-select id="tc-status" v-model="filters.status" clearable placeholder="全部状态" style="width: 124px">
+            <el-select id="tc-status" v-model="filters.status" clearable placeholder="全部状态" style="width: 128px">
               <el-option v-for="s in STATUS_LIST" :key="s" :label="s" :value="s" />
             </el-select>
           </div>
@@ -70,7 +35,9 @@
       <div class="ip-card ip-table-card">
         <header class="ip-table-head">
           <div class="ip-table-head-left">
-            <span class="ip-section-title">分析任务列表</span>
+            <span class="ip-section-title" :style="{ '--ip-accent': activeTypeMeta.color }">
+              {{ activeTypeMeta.tableTitle }}
+            </span>
             <span class="ip-count-pill">共 <b>{{ filteredTasks.length }}</b> 项任务</span>
           </div>
         </header>
@@ -258,7 +225,6 @@
           </template>
           <template v-else>
             <el-button size="small" :loading="running" @click="rerunActive">重新分析</el-button>
-            <ResultExportBar :name="activeTask.name" :task-type="activeTask.type" />
           </template>
         </div>
       </header>
@@ -325,7 +291,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import TaskFormDialog from '../components/TaskFormDialog.vue'
 import TaskParamWorkspace from '../components/TaskParamWorkspace.vue'
-import ResultExportBar from '../components/ResultExportBar.vue'
 import AreaResult from '../components/results/AreaResult.vue'
 import TimeResult from '../components/results/TimeResult.vue'
 import RouteResult from '../components/results/RouteResult.vue'
@@ -364,13 +329,11 @@ const RESULT_COMPONENTS = {
 
 const filters = reactive({
   kw: '',
-  type: '',
   status: '',
 })
 const page = ref(1)
 const pageSize = 10
 
-const activeTaskId = ref('')
 const activeTab = ref('params') // 'params' | 'result'
 const running = ref(false)
 const resultVersion = ref(0)
@@ -390,18 +353,18 @@ const presetType = ref('')
 const typeMeta = (key) => TASK_TYPE_MAP[key] || TASK_TYPES[0]
 const hasTaskResult = (task) => Boolean(task && (task.hasResult || task.status === '已完成'))
 
-const countByType = computed(() => {
-  const map = {}
-  for (const t of taskStore.tasks) {
-    map[t.type] = (map[t.type] || 0) + 1
+const activeTypeMeta = computed(() => {
+  if (!taskStore.activeType) {
+    return { label: '全部任务', tableTitle: '全部分析任务列表', color: '#64b8ff' }
   }
-  return map
+  const m = typeMeta(taskStore.activeType)
+  return { label: m.label, tableTitle: `${m.label}任务列表`, color: m.color }
 })
 
 const filteredTasks = computed(() => {
   const kw = filters.kw.trim().toLowerCase()
   return taskStore.tasks.filter((task) => {
-    if (filters.type && task.type !== filters.type) return false
+    if (taskStore.activeType && task.type !== taskStore.activeType) return false
     if (filters.status && task.status !== filters.status) return false
     if (!kw) return true
     const pool = [
@@ -423,11 +386,11 @@ const pagedTasks = computed(() => {
   return filteredTasks.value.slice(start, start + pageSize)
 })
 
-watch([() => filters.kw, () => filters.type, () => filters.status], () => {
+watch([() => filters.kw, () => taskStore.activeType, () => filters.status], () => {
   page.value = 1
 })
 
-const activeTask = computed(() => taskStore.tasks.find((t) => t.id === activeTaskId.value) || null)
+const activeTask = computed(() => taskStore.tasks.find((t) => t.id === taskStore.activeTaskId) || null)
 const activeTaskHasResult = computed(() => hasTaskResult(activeTask.value))
 const activeResultComponent = computed(() =>
   activeTask.value ? RESULT_COMPONENTS[activeTask.value.type] || AreaResult : null
@@ -451,19 +414,18 @@ const loadTaskIntoDraft = (task) => {
 
 const resetFilters = () => {
   filters.kw = ''
-  filters.type = ''
   filters.status = ''
   page.value = 1
 }
 
 const openCreate = (type = '') => {
-  presetType.value = type || filters.type || 'area'
+  presetType.value = type || taskStore.activeType || 'area'
   dialogVisible.value = true
 }
 
 const openTask = (task, preferredTab = '') => {
   if (!task) return
-  activeTaskId.value = task.id
+  taskStore.activeTaskId = task.id
   loadTaskIntoDraft(task)
   const canShowResult = hasTaskResult(task)
   if (preferredTab === 'params') {
@@ -500,9 +462,9 @@ const finishTitleEdit = () => {
 
 const backToList = () => {
   editingTitle.value = false
-  activeTaskId.value = ''
+  taskStore.activeTaskId = ''
   if (route.query.taskId) {
-    router.replace({ name: 'taskCenter', query: filters.type ? { type: filters.type } : {} })
+    router.replace({ name: 'taskCenter', query: taskStore.activeType ? { type: taskStore.activeType } : {} })
   }
 }
 
@@ -539,7 +501,7 @@ const runAnalysisFlow = (taskId, { switchToResult = true, doneText = '分析完�
     const doneTask = markTaskDone(taskId)
     running.value = false
     resultVersion.value += 1
-    if (doneTask && activeTaskId.value === taskId) {
+    if (doneTask && taskStore.activeTaskId === taskId) {
       loadTaskIntoDraft(doneTask)
       if (switchToResult) activeTab.value = 'result'
     }
@@ -599,9 +561,7 @@ const confirmDelete = async (task) => {
 
 const applyRouteQuery = () => {
   const qType = String(route.query.type || '')
-  if (qType && TASK_TYPE_MAP[qType]) {
-    filters.type = qType
-  }
+  taskStore.activeType = qType && TASK_TYPE_MAP[qType] ? qType : ''
   const qTaskId = String(route.query.taskId || '')
   if (qTaskId) {
     const found = taskStore.tasks.find((t) => t.id === qTaskId)
@@ -613,7 +573,7 @@ const applyRouteQuery = () => {
   const qCreate = String(route.query.create || '')
   if (qCreate && TASK_TYPE_MAP[qCreate]) {
     openCreate(qCreate)
-    router.replace({ name: 'taskCenter' })
+    router.replace({ name: 'taskCenter', query: taskStore.activeType ? { type: taskStore.activeType } : {} })
   }
 }
 

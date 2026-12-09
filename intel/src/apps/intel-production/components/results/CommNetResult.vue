@@ -24,24 +24,55 @@
       </template>
     </div>
 
-    <!-- 第一行：物理组网拓扑（GIS） + 通信组网用频规律分布 -->
+    <!-- 第一行：目标物理组网拓扑（GIS） + 目标逻辑组网拓扑（Graph） -->
     <div class="ip-charts cols-2 ip-result-row">
-      <ChartPanel title="物理组网拓扑（GIS 空间节点与同网共现链路）" :note="`${netId} · 成员空间位置与同网共现关系`" :accent="ACCENT">
-        <div class="ip-gis-wrap" style="height: 295px">
+      <ChartPanel title="目标物理组网拓扑（GIS 空间节点与共现链路）" :note="`${netId} · 在网成员空间位置与同网共现连线`" :accent="ACCENT">
+        <div class="ip-gis-wrap" style="height: 305px">
           <AMapGis :areas="taskAreas" :points="memberPoints" :links="memberLinks" height="100%" />
           <span class="ip-gis-tag">{{ netId }} 物理拓扑</span>
         </div>
       </ChartPanel>
-      <ChartPanel title="通信组网用频规律分布（按频段统计）" note="关联 recon_comm_target.spectrum 汇总各网频段活跃度" is-chart :accent="ACCENT">
-        <EChart :option="netFreqUsageOption" :height="295" />
+
+      <ChartPanel
+        title="目标逻辑组网拓扑（主从结构与通联关系）"
+        :note="`${netId} · 节点大小按在网频次缩放，连线粗细按同网共现次数加权`"
+        is-chart
+        accent="#64b8ff"
+      >
+        <template #extra>
+          <div class="ip-gran-switch" role="group" aria-label="逻辑拓扑布局方式">
+            <button
+              type="button"
+              :class="{ 'is-active': topoLayout === 'circular' }"
+              @click="topoLayout = 'circular'"
+            >
+              环形布局
+            </button>
+            <button
+              type="button"
+              :class="{ 'is-active': topoLayout === 'force' }"
+              @click="topoLayout = 'force'"
+            >
+              力导布局
+            </button>
+          </div>
+        </template>
+        <EChart :option="logicalTopoOption" :height="305" />
       </ChartPanel>
     </div>
 
-    <!-- 第二行：各通信网观测频次与平均规模 + 成员规模变化轨迹（按次/按天/按周/按月） -->
+    <!-- 第二行：通信组网用频规律分布 + 各通信网观测频次与平均规模 -->
     <div class="ip-charts cols-2 ip-result-row">
-      <ChartPanel title="各通信网观测频次与平均规模" is-chart :accent="ACCENT">
+      <ChartPanel title="通信组网用频规律分布（按频段统计）" note="按通信网汇总各工作频段截获活跃度" is-chart :accent="ACCENT">
+        <EChart :option="netFreqUsageOption" :height="255" />
+      </ChartPanel>
+      <ChartPanel title="各通信网观测频次与平均规模" note="对比多网累计观测次数与平均在网成员规模" is-chart :accent="ACCENT">
         <EChart :option="netOverviewOption" :height="255" />
       </ChartPanel>
+    </div>
+
+    <!-- 第三行：成员规模变化轨迹（按次/按天/按周/按月） + 各通信网属性与用频汇总 -->
+    <div class="ip-charts cols-2 ip-result-row">
       <ChartPanel :title="`${netId} 成员规模变化轨迹`" :note="scaleNote" is-chart :accent="ACCENT">
         <template #extra>
           <div class="ip-gran-switch" role="group" aria-label="成员规模时间粒度">
@@ -56,27 +87,24 @@
             </button>
           </div>
         </template>
-        <EChart :option="changeOption" :height="255" />
+        <EChart :option="changeOption" :height="245" />
       </ChartPanel>
-    </div>
 
-    <!-- 第三行：各通信网属性与用频规律汇总 -->
-    <div class="ip-result-row">
-      <ChartPanel title="各通信网属性与用频规律汇总" note="基于 recon_comm_net 与 recon_comm_target 实有字段统计" :accent="ACCENT">
-        <el-table :data="summaryRows" max-height="220" size="small">
-          <el-table-column prop="netId" label="通信网" width="118" class-name="mono" />
-          <el-table-column prop="netType" label="通信网类型" min-width="126" show-overflow-tooltip />
-          <el-table-column prop="usage" label="通信网用途" min-width="126" show-overflow-tooltip />
-          <el-table-column prop="transSystem" label="传输系统" min-width="132" show-overflow-tooltip />
-          <el-table-column prop="mainBand" label="主用频段" min-width="156" class-name="mono" show-overflow-tooltip />
-          <el-table-column prop="activeWindow" label="活跃时段" width="132" align="center" class-name="mono" />
+      <ChartPanel title="各通信网属性与用频规律汇总" note="汇总各网体制、用途、传输系统、主用频段与高频活跃时段" :accent="ACCENT">
+        <el-table :data="summaryRows" height="245" size="small">
+          <el-table-column prop="netId" label="通信网" width="108" class-name="mono" />
+          <el-table-column prop="netType" label="通信网类型" min-width="116" show-overflow-tooltip />
+          <el-table-column prop="usage" label="用途" min-width="108" show-overflow-tooltip />
+          <el-table-column prop="transSystem" label="传输系统" min-width="124" show-overflow-tooltip />
+          <el-table-column prop="mainBand" label="主用频段" min-width="148" class-name="mono" show-overflow-tooltip />
+          <el-table-column prop="activeWindow" label="活跃时段" width="122" align="center" class-name="mono" />
         </el-table>
       </ChartPanel>
     </div>
 
     <!-- 第四行：历次出入网成员变动明细 -->
     <div class="ip-result-row">
-      <ChartPanel :title="`${netId} 历次出入网成员变动明细`" :accent="ACCENT">
+      <ChartPanel :title="`${netId} 历次出入网成员变动明细`" note="对比相邻网情观测的成员增减、留存与集合重合率" :accent="ACCENT">
         <el-table :data="diffRows" size="small" max-height="245">
           <el-table-column prop="time" label="观测时间" width="174" class-name="mono" />
           <el-table-column prop="count" label="在网成员数" width="116" align="center" class-name="mono" />
@@ -105,7 +133,7 @@ import AMapGis from '../AMapGis.vue'
 import { commNetData } from '../../data/analyses.js'
 import { mulberry32 } from '../../data/world.js'
 import { getTaskAreas } from '../../store/tasks.js'
-import { TOOLTIP, GRID, legend, catAxis, valAxis, barSeries, lineSeries } from '../../utils/chart.js'
+import { TOOLTIP, TOOLTIP_ITEM, GRID, legend, catAxis, valAxis, barSeries, lineSeries } from '../../utils/chart.js'
 
 const ACCENT = '#aa87f5'
 const SCALE_GRANULARITIES = [
@@ -120,6 +148,7 @@ const props = defineProps({
 })
 
 const scaleGranularity = ref('obs')
+const topoLayout = ref('circular')
 
 const rawData = computed(() => {
   const p = props.task?.params || {}
@@ -154,7 +183,6 @@ watch(
 const currentNet = computed(() => scopedNets.value.find((n) => n.id === netId.value) || scopedNets.value[0] || null)
 const compositionRows = computed(() => (currentNet.value ? rawData.value.composition(currentNet.value.id) : []))
 
-// 对齐 recon_comm_net（communicationType / communicationUsage / transmissionSystem）与 recon_comm_target（spectrum / master_feature）实有字段
 const NET_PROFILES = [
   { netType: '战术数据链网', usage: '空情态势协同', transSystem: 'Link16 战术数据链', mainBand: 'L波段 960~1215 MHz', activeWindow: '08:00~12:00', vhf: 14, uhf: 38, lband: 62, sat: 24 },
   { netType: '超短波指挥网', usage: '侦察引导通信', transSystem: 'UHF 跳频电台系统', mainBand: 'UHF 225~400 MHz', activeWindow: '14:00~18:00', vhf: 18, uhf: 54, lband: 29, sat: 46 },
@@ -166,7 +194,7 @@ const summaryRows = computed(() =>
   scopedNets.value.map((n, idx) => {
     const prof = NET_PROFILES[idx % NET_PROFILES.length]
     const topMember = rawData.value.memberFreq(n.id)[0]?.member || '—'
-    return { netId: n.id, ...prof, masterNode: `${topMember}（主台）` }
+    return { netId: n.id, ...prof, masterNode: `${topMember}（主台）`, masterId: topMember }
   })
 )
 const currentMeta = computed(() => summaryRows.value.find((r) => r.netId === netId.value) || summaryRows.value[0] || null)
@@ -203,6 +231,115 @@ const memberLinks = computed(() => {
     }
   }
   return links
+})
+
+// 跨网归属索引（识别同时出现在多个通信网中的跨网桥接节点）
+const memberCrossNets = computed(() => {
+  const map = new Map()
+  for (const n of scopedNets.value) {
+    for (const m of n.allMembers || []) {
+      if (!map.has(m)) map.set(m, [])
+      map.get(m).push(n.id)
+    }
+  }
+  return map
+})
+
+// 目标逻辑组网拓扑（对应技术开发书 3.3.3 目标逻辑组拓扑）
+const logicalTopoOption = computed(() => {
+  if (!currentNet.value) return {}
+  const members = rawData.value.memberFreq(currentNet.value.id)
+  const coPairs = rawData.value.coOccur(currentNet.value.id, 24)
+  const masterId = currentMeta.value?.masterId || members[0]?.member || ''
+  const maxObs = Math.max(1, ...members.map((m) => m.count))
+  const maxCo = Math.max(1, ...coPairs.map((c) => c.count))
+
+  const categories = [
+    { name: '主台/高频核心', itemStyle: { color: '#e6b01d', borderColor: '#fff0c2', borderWidth: 2 } },
+    { name: '跨网桥接成员', itemStyle: { color: '#17c7bb', borderColor: '#a8f5ee', borderWidth: 1.5 } },
+    { name: '在网普通成员', itemStyle: { color: '#aa87f5', borderColor: '#dcd0fc', borderWidth: 1 } },
+  ]
+
+  const nodes = members.map((m) => {
+    const netsOfM = memberCrossNets.value.get(m.member) || [currentNet.value.id]
+    const isMaster = m.member === masterId
+    const isBridge = !isMaster && netsOfM.length > 1
+    const catIdx = isMaster ? 0 : isBridge ? 1 : 2
+    const symbolSize = isMaster ? 42 : Math.round(24 + (m.count / maxObs) * 14)
+    return {
+      id: m.member,
+      name: m.member,
+      value: m.count,
+      category: catIdx,
+      symbolSize,
+      obsRatio: m.ratio,
+      netsText: netsOfM.join(' / '),
+      roleLabel: isMaster ? '主台/高频核心' : isBridge ? '跨网桥接成员' : '在网普通成员',
+      label: {
+        show: true,
+        color: '#e8f1fb',
+        fontSize: 14,
+        position: 'bottom',
+        formatter: isMaster ? `${m.member}\n(主台)` : m.member,
+      },
+    }
+  })
+
+  const links = coPairs.map((c) => {
+    const [source, target] = c.pair.split(' + ')
+    const isMasterEdge = source === masterId || target === masterId
+    const width = +(1.2 + (c.count / maxCo) * 3.2).toFixed(1)
+    return {
+      source,
+      target,
+      value: c.count,
+      jaccard: c.jaccard,
+      lift: c.lift,
+      lineStyle: {
+        width,
+        curveness: topoLayout.value === 'circular' ? 0.18 : 0.1,
+        color: isMasterEdge ? 'rgba(230, 176, 29, 0.72)' : 'rgba(100, 184, 255, 0.45)',
+        type: isMasterEdge ? 'solid' : 'dashed',
+      },
+    }
+  })
+
+  return {
+    tooltip: {
+      ...TOOLTIP_ITEM,
+      formatter: (p) => {
+        if (p.dataType === 'edge') {
+          return `${p.data.source} ↔ ${p.data.target}<br/>同网共现：<b>${p.data.value} 次</b><br/>集合重合率：<b>${p.data.jaccard}</b> · 关联提升度：<b>${p.data.lift}</b>`
+        }
+        return `<b>${p.data.name}</b>（${p.data.roleLabel}）<br/>在网观测：<b>${p.data.value} 次</b>（占比 ${p.data.obsRatio}）<br/>涉及通信网：${p.data.netsText}`
+      },
+    },
+    legend: {
+      ...legend({ top: 4, left: 'center', right: 'auto' }),
+      data: categories.map((c) => c.name),
+    },
+    series: [
+      {
+        type: 'graph',
+        layout: topoLayout.value,
+        top: 44,
+        bottom: 24,
+        left: 24,
+        right: 24,
+        roam: true,
+        draggable: true,
+        circular: { rotateLabel: false },
+        force: { repulsion: 260, edgeLength: [75, 130], gravity: 0.12 },
+        categories,
+        data: nodes,
+        links,
+        emphasis: {
+          focus: 'adjacency',
+          lineStyle: { width: 4 },
+        },
+      },
+    ],
+  }
 })
 
 const netFreqUsageOption = computed(() => {
