@@ -145,7 +145,7 @@ function openBaselineWorkbench() {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .threat-overview {
   display: grid;
@@ -179,7 +179,7 @@ function openBaselineWorkbench() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 14px;
   color: #a6c3d5;
   white-space: nowrap;
 }
@@ -196,7 +196,7 @@ function openBaselineWorkbench() {
 }
 .ov-card em {
   margin-left: 3px;
-  font-size: 11px;
+  font-size: 14px;
   font-style: normal;
   color: #8faac0;
 }
@@ -209,7 +209,7 @@ function openBaselineWorkbench() {
   background: rgba(12, 27, 40, 0.9);
   border-bottom: 1px solid rgba(71, 140, 190, 0.16);
   color: #8ab0c8;
-  font-size: 11px;
+  font-size: 14px;
   flex: none;
 }
 .auto-sync-indicator {
@@ -217,7 +217,7 @@ function openBaselineWorkbench() {
   align-items: center;
   gap: 5px;
   color: #5be59e;
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .auto-sync-indicator i {
@@ -274,7 +274,7 @@ function openBaselineWorkbench() {
   font-variant-numeric: tabular-nums;
 }
 .threat-score-col span {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--tone);
 }
 .threat-body {
@@ -291,7 +291,7 @@ function openBaselineWorkbench() {
   gap: 6px;
 }
 .threat-head b {
-  font-size: 12px;
+  font-size: 14px;
   color: #ecf6fd;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -300,7 +300,7 @@ function openBaselineWorkbench() {
 .prob-tag {
   flex: none;
   font-style: normal;
-  font-size: 11px;
+  font-size: 14px;
   padding: 1px 5px;
   border-radius: 2px;
   background: rgba(100, 184, 255, 0.16);
@@ -313,7 +313,7 @@ function openBaselineWorkbench() {
   flex-wrap: wrap;
 }
 .method-pill {
-  font-size: 10px;
+  font-size: 14px;
   padding: 1px 5px;
   border-radius: 2px;
 }
@@ -326,7 +326,7 @@ function openBaselineWorkbench() {
   color: #f5ce62;
 }
 .intent-pill {
-  font-size: 10px;
+  font-size: 14px;
   padding: 1px 6px;
   border-radius: 2px;
   background: rgba(170, 135, 245, 0.2);
@@ -337,7 +337,7 @@ function openBaselineWorkbench() {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11px;
+  font-size: 14px;
   color: #9cb8cc;
 }
 .threat-approach b {
@@ -351,7 +351,7 @@ function openBaselineWorkbench() {
   color: #7ea3bc;
 }
 .threat-dev-hint {
-  font-size: 11px;
+  font-size: 14px;
   color: #f3c867;
   padding-top: 2px;
   border-top: 1px dashed rgba(243, 200, 103, 0.25);
@@ -375,7 +375,7 @@ function openBaselineWorkbench() {
   border: 1px solid #4897c7;
   background: #17496b;
   color: #e7f6ff;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .threat-footer button.secondary {

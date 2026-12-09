@@ -38,21 +38,21 @@
             <div class="ip-result-chart"><EChart :option="linkTypeOption" height="220px" /></div>
             <div class="ip-result-section-title">{{ t(`${P}.takeoffTop`) }}</div>
             <el-table :data="data.takeoffAirports" size="small" class="ip-result-table">
-              <el-table-column :label="t(`${P}.indexCol`)" width="56" align="center">
+              <el-table-column :label="t(`${P}.indexCol`)" width="72" align="center">
                 <template #default="{ $index }">{{ $index + 1 }}</template>
               </el-table-column>
               <el-table-column prop="name" :label="t(`${P}.airportCol`)" show-overflow-tooltip />
-              <el-table-column prop="value" :label="t(`${P}.takeoffCol`)" width="90" align="right">
+              <el-table-column prop="value" :label="t(`${P}.takeoffCol`)" width="112" align="right">
                 <template #default="{ row }"><span class="ip-result-num">{{ row.value }}</span></template>
               </el-table-column>
             </el-table>
             <div class="ip-result-section-title">{{ t(`${P}.landingTop`) }}</div>
             <el-table :data="data.landingAirports" size="small" class="ip-result-table">
-              <el-table-column :label="t(`${P}.indexCol`)" width="56" align="center">
+              <el-table-column :label="t(`${P}.indexCol`)" width="72" align="center">
                 <template #default="{ $index }">{{ $index + 1 }}</template>
               </el-table-column>
               <el-table-column prop="name" :label="t(`${P}.airportCol`)" show-overflow-tooltip />
-              <el-table-column prop="value" :label="t(`${P}.landingCol`)" width="90" align="right">
+              <el-table-column prop="value" :label="t(`${P}.landingCol`)" width="112" align="right">
                 <template #default="{ row }"><span class="ip-result-num">{{ row.value }}</span></template>
               </el-table-column>
             </el-table>
@@ -159,7 +159,7 @@ const mapPoints = computed(() => {
 
 // ================= 图表公共样式 =================
 const PRIMARY = '#64b8ff'
-const AXIS_LABEL = { color: '#8b9cb0', fontSize: 12 }
+const AXIS_LABEL = { color: '#8b9cb0', fontSize: 14 }
 const SPLIT_LINE = { lineStyle: { color: 'rgba(187,210,232,.14)' } }
 
 const vBarOption = (names, values, extra = {}) => ({
@@ -226,7 +226,7 @@ const pieOption = (rows, radius) => ({
     orient: 'vertical',
     right: 4,
     top: 'middle',
-    textStyle: { color: '#8b9cb0', fontSize: 12 },
+    textStyle: { color: '#8b9cb0', fontSize: 14 },
     itemWidth: 12,
     itemHeight: 8,
   },
@@ -236,7 +236,7 @@ const pieOption = (rows, radius) => ({
     radius,
     center: ['36%', '50%'],
     data: rows,
-    label: { formatter: '{b}: {c}', color: '#8b9cb0', fontSize: 12 },
+    label: { formatter: '{b}: {c}', color: '#8b9cb0', fontSize: 14 },
     labelLine: { length: 8, length2: 6 },
     itemStyle: { borderColor: '#0a1626', borderWidth: 1 },
   }],
@@ -316,7 +316,7 @@ const calCellStyle = (c) => {
 .ip-result-caliber {
   margin-bottom: 12px;
   padding: 8px 12px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-regular);
   background: rgba(82, 152, 255, 0.08);
   border: 1px solid rgba(82, 152, 255, 0.25);
@@ -336,7 +336,7 @@ const calCellStyle = (c) => {
   margin-top: 2px;
 }
 .ip-result-month {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
 }
 .ip-cal-grid {
@@ -351,7 +351,7 @@ const calCellStyle = (c) => {
   align-items: center;
   justify-content: center;
   border-radius: 3px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .ip-cal-head {
   aspect-ratio: auto;

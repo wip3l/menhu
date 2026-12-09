@@ -307,7 +307,7 @@ const confirmReview = () => {
   border-radius: 8px;
   background: rgba(23, 199, 187, 0.25);
   color: #5ce6dc;
-  font-size: 11px;
+  font-size: 14px;
 }
 .baseline-form {
   display: flex;
@@ -319,7 +319,7 @@ const confirmReview = () => {
   border-radius: 4px;
   background: rgba(23, 199, 187, 0.1);
   border: 1px solid rgba(23, 199, 187, 0.35);
-  font-size: 12px;
+  font-size: 14px;
   color: #bceee9;
   line-height: 1.55;
 }
@@ -332,7 +332,7 @@ const confirmReview = () => {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 12px;
+  font-size: 14px;
   color: #9bb1c7;
 }
 .form-grid label.span-2 {
@@ -352,7 +352,7 @@ const confirmReview = () => {
   border-radius: 6px;
   background: rgba(82, 152, 255, 0.12);
   border: 1px solid rgba(82, 152, 255, 0.32);
-  font-size: 12px;
+  font-size: 14px;
   color: #cfe2f5;
 }
 .jump-situation-link {
@@ -382,13 +382,13 @@ const confirmReview = () => {
 }
 .baseline-card header strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   color: #eaf3fc;
 }
 .baseline-card header small {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 14px;
   color: #829bb3;
 }
 .baseline-tags {
@@ -402,11 +402,11 @@ const confirmReview = () => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px 10px;
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .baseline-kv dt {
   color: #7d96ae;
-  font-size: 11px;
+  font-size: 14px;
 }
 .baseline-kv dd {
   margin: 2px 0 0;
@@ -414,7 +414,7 @@ const confirmReview = () => {
 }
 .baseline-summary {
   margin: 8px 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: #9cb3c9;
 }
@@ -424,7 +424,7 @@ const confirmReview = () => {
   justify-content: space-between;
   padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 12px;
+  font-size: 14px;
 }
 .baseline-card footer a {
   color: #17c7bb;
@@ -435,7 +435,7 @@ const confirmReview = () => {
 }
 .synced-pill {
   color: #4ee396;
-  font-size: 11px;
+  font-size: 14px;
 }
 .review-form {
   display: flex;
@@ -446,7 +446,7 @@ const confirmReview = () => {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   color: #8b9cb0;
 }
 </style>

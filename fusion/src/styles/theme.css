@@ -139,12 +139,12 @@ html.dark .el-alert {
   background: var(--custom-fill-color-lighter);
 }
 html.dark .el-alert .el-alert__title {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--custom-text-color-regular);
 }
 html.dark .el-alert .el-alert__description {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-secondary);
 }
 html.dark .el-alert .el-alert__content {

@@ -14,9 +14,9 @@ type BoundaryCollection = { features: BoundaryFeature[] }
 
 const labelStyles: Record<ChineseMapLabelLevel, { fontSize: number; fillColor: string; strokeColor: string; strokeWidth: number; fontWeight: string }> = {
   国家: { fontSize: 14, fillColor: '#f0f5fa', strokeColor: '#102130', strokeWidth: 3, fontWeight: '700' },
-  地区: { fontSize: 13, fillColor: '#d8e8f5', strokeColor: '#102130', strokeWidth: 3, fontWeight: '600' },
-  城市: { fontSize: 12, fillColor: '#e8f2fa', strokeColor: '#102130', strokeWidth: 3, fontWeight: '600' },
-  道路: { fontSize: 12, fillColor: '#8fd0ff', strokeColor: '#0b1a26', strokeWidth: 3, fontWeight: '600' }
+  地区: { fontSize: 14, fillColor: '#d8e8f5', strokeColor: '#102130', strokeWidth: 3, fontWeight: '600' },
+  城市: { fontSize: 14, fillColor: '#e8f2fa', strokeColor: '#102130', strokeWidth: 3, fontWeight: '600' },
+  道路: { fontSize: 14, fillColor: '#8fd0ff', strokeColor: '#0b1a26', strokeWidth: 3, fontWeight: '600' }
 }
 
 function createLabelMarker(AMap: any, item: ChineseMapLabel) {

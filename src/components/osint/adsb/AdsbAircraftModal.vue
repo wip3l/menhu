@@ -165,7 +165,7 @@ function handleOpenFull() {
 }
 
 .am-sub-txt {
-  font-size: 12px;
+  font-size: 14px;
   color: #9bb1ca;
 }
 
@@ -192,12 +192,12 @@ function handleOpenFull() {
 }
 
 .am-kv span {
-  font-size: 11px;
+  font-size: 14px;
   color: #8a9eb6;
 }
 
 .am-kv strong {
-  font-size: 12.5px;
+  font-size: 14px;
   color: #edf5ff;
 }
 
@@ -208,7 +208,7 @@ function handleOpenFull() {
 }
 
 .am-block-lbl {
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
   color: #9bb1ca;
 }
@@ -225,7 +225,7 @@ function handleOpenFull() {
   border-radius: 3px;
   background: rgba(56, 152, 245, 0.12);
   color: #cfe8ff;
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .am-routes {
@@ -242,7 +242,7 @@ function handleOpenFull() {
   border: 1px solid rgba(73, 139, 222, 0.2);
   border-radius: 3px;
   background: #091525;
-  font-size: 12px;
+  font-size: 14px;
   color: #dce9f7;
 }
 
@@ -256,7 +256,7 @@ function handleOpenFull() {
   border-left: 3px solid #66b7ff;
   border-radius: 3px;
   background: #081322;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: #b7cde4;
 }
@@ -274,7 +274,7 @@ function handleOpenFull() {
 }
 
 .am-foot-tip {
-  font-size: 11.5px;
+  font-size: 14px;
   color: #8a9eb6;
 }
 
@@ -295,7 +295,7 @@ function handleOpenFull() {
   border-radius: 3px;
   background: #102138;
   color: #cfe0f2;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;

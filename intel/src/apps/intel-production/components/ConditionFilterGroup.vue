@@ -310,7 +310,7 @@ const removeChild = (idx) => {
   gap: 8px;
 }
 .cfg-row-label {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
   text-align: right;
   white-space: nowrap;
@@ -327,7 +327,7 @@ const removeChild = (idx) => {
   border-radius: 4px;
   background: rgba(9, 23, 39, 0.45);
   color: #6f86a0;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .cfg-icon-btn {
@@ -376,7 +376,7 @@ const removeChild = (idx) => {
   border-radius: 4px;
   background: #091727;
   color: #9fb4ca;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
@@ -396,7 +396,7 @@ const removeChild = (idx) => {
   background: #0d1f35;
   border-color: #29435f;
   color: #8b9cb0;
-  font-size: 11.5px;
+  font-size: 14px;
   box-shadow: none;
 }
 </style>

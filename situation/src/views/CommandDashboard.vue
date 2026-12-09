@@ -60,7 +60,7 @@ onBeforeUnmount(() => layoutObserver?.disconnect())
 </script>
 
 <style scoped>
-.bottom-panel-empty { position: absolute; left: 48px; right: 0; bottom: 0; z-index: 9; height: 72px; color: #96b4c6; background: linear-gradient(to bottom, transparent 0 34px, #0f202e 34px); font-size: 12px; }
+.bottom-panel-empty { position: absolute; left: 48px; right: 0; bottom: 0; z-index: 9; height: 72px; color: #96b4c6; background: linear-gradient(to bottom, transparent 0 34px, #0f202e 34px); font-size: 14px; }
 .bottom-panel-empty > span { display: block; padding: 10px 18px; }
 @media (max-width: 760px) { .bottom-panel-empty { left: 44px; } }
 </style>

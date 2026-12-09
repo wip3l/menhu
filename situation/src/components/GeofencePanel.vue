@@ -202,7 +202,7 @@ function removeFence(gf: SharedGeofence) {
   border: 1px solid #2b4563;
   background: #122133;
   color: #e8f3ff;
-  font-size: 12px;
+  font-size: 14px;
 }
 .gf-add-btn {
   padding: 6px 10px;
@@ -210,7 +210,7 @@ function removeFence(gf: SharedGeofence) {
   border: none;
   background: #4faeff;
   color: #071726;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -218,7 +218,7 @@ function removeFence(gf: SharedGeofence) {
 .gf-stats {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 14px;
   color: #8fa9c4;
 }
 .gf-stats strong {
@@ -251,7 +251,7 @@ function removeFence(gf: SharedGeofence) {
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
 }
 .gf-name-wrap:hover strong {
   color: #64b8ff;
@@ -263,7 +263,7 @@ function removeFence(gf: SharedGeofence) {
   flex-shrink: 0;
 }
 .gf-badge {
-  font-size: 11px;
+  font-size: 14px;
   padding: 1px 6px;
   border-radius: 4px;
   font-weight: 600;
@@ -280,14 +280,14 @@ function removeFence(gf: SharedGeofence) {
 }
 .gf-intent {
   margin: 6px 0;
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 1.45;
   color: #a9c0d8;
 }
 .gf-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 14px;
   color: #7c97b3;
   margin-bottom: 8px;
 }
@@ -304,7 +304,7 @@ function removeFence(gf: SharedGeofence) {
   border: 1px solid #2b4563;
   background: #0d1c2e;
   color: #b7d3ee;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 .gf-actions button:hover {
@@ -359,7 +359,7 @@ function removeFence(gf: SharedGeofence) {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: 14px;
   color: #b8cde2;
 }
 .gf-form input,
@@ -370,7 +370,7 @@ function removeFence(gf: SharedGeofence) {
   border: 1px solid #294563;
   background: #091525;
   color: #edf6ff;
-  font-size: 12px;
+  font-size: 14px;
 }
 .gf-target-checks {
   padding: 12px 14px;
@@ -388,7 +388,7 @@ function removeFence(gf: SharedGeofence) {
   border-radius: 5px;
   background: #0a1728;
   border: 1px solid #1c324c;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .gf-check-row small {
@@ -407,7 +407,7 @@ function removeFence(gf: SharedGeofence) {
   border: 1px solid #2c4a6e;
   background: #10233a;
   color: #dceafb;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .gf-modal footer button.primary {

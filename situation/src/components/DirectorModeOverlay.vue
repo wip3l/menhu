@@ -144,7 +144,7 @@ function openHistory() {
   border: 1px solid #2b4a6e;
   background: rgba(10, 22, 38, 0.92);
   color: #e4f1ff;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -167,7 +167,7 @@ function openHistory() {
 }
 .director-pill em {
   font-style: normal;
-  font-size: 11px;
+  font-size: 14px;
   padding: 1px 6px;
   border-radius: 99px;
   background: rgba(100, 184, 255, 0.16);
@@ -201,7 +201,7 @@ function openHistory() {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .dp-title {
   font-weight: 700;
@@ -219,13 +219,13 @@ function openHistory() {
   background: #081524;
   border: 1px solid #2b4563;
   color: #e4f1ff;
-  font-size: 11px;
+  font-size: 14px;
 }
 .dp-check {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: #b7cde4;
 }
 .dp-status {
@@ -233,7 +233,7 @@ function openHistory() {
   border-radius: 5px;
   background: #081422;
   color: #89a9c8;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -263,7 +263,7 @@ function openHistory() {
   border-left: 3px solid #ff4f61;
   color: #e8f3ff;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-  font-size: 12px;
+  font-size: 14px;
 }
 .risk-toast.warning {
   border-left-color: #ffc83d;
@@ -275,7 +275,7 @@ function openHistory() {
   margin-bottom: 4px;
 }
 .rt-level {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 3px;
@@ -288,7 +288,7 @@ function openHistory() {
   color: #ffd56b;
 }
 .rt-score {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: #ffd27d;
 }
@@ -306,13 +306,13 @@ function openHistory() {
   margin-bottom: 2px;
 }
 .rt-fence {
-  font-size: 11.5px;
+  font-size: 14px;
   color: #8ec5f8;
   margin-bottom: 4px;
 }
 .rt-summary {
   margin: 0 0 6px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.45;
   color: #b1c6dc;
 }
@@ -322,7 +322,7 @@ function openHistory() {
   align-items: center;
 }
 .risk-toast time {
-  font-size: 11px;
+  font-size: 14px;
   color: #7c95af;
 }
 .rt-action {
@@ -331,7 +331,7 @@ function openHistory() {
   border: 1px solid rgba(100, 184, 255, 0.45);
   background: rgba(100, 184, 255, 0.14);
   color: #84c9ff;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -350,7 +350,7 @@ function openHistory() {
   border: 1px solid #2e4d70;
   background: rgba(10, 22, 38, 0.94);
   color: #e4f2ff;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -360,7 +360,7 @@ function openHistory() {
   border-radius: 99px;
   background: #ff4f61;
   color: #fff;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -385,7 +385,7 @@ function openHistory() {
   align-items: center;
   padding: 12px 14px;
   border-bottom: 1px solid #1e3550;
-  font-size: 13px;
+  font-size: 14px;
 }
 .hd-btn {
   padding: 3px 8px;
@@ -393,7 +393,7 @@ function openHistory() {
   border: 1px solid #2c4a6e;
   background: #10243b;
   color: #b7d3ee;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 .hd-close {
@@ -417,7 +417,7 @@ function openHistory() {
   background: #0c192b;
   border: 1px solid #1d334e;
   border-left: 3px solid #ff4f61;
-  font-size: 12px;
+  font-size: 14px;
 }
 .hd-item.warning {
   border-left-color: #ffc83d;
@@ -430,7 +430,7 @@ function openHistory() {
 }
 .hd-item-top time {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 14px;
   color: #7c95af;
 }
 </style>

@@ -1,12 +1,12 @@
 import { formatClock, weekdays } from './model.js'
 import { hourLabels } from './analysis.js'
 
-const axisLabel = { color: '#9db3cc', fontSize: 11.5 }
+const axisLabel = { color: '#9db3cc', fontSize: 14 }
 const splitLine = { lineStyle: { color: 'rgba(73, 139, 222, 0.16)', type: 'dashed' } }
 const tooltipStyle = {
   backgroundColor: 'rgba(8, 21, 37, 0.96)',
   borderColor: 'rgba(102, 183, 255, 0.45)',
-  textStyle: { color: '#f2f7ff', fontSize: 12 },
+  textStyle: { color: '#f2f7ff', fontSize: 14 },
 }
 
 // 周内 7 天军民活动节律堆叠柱状图 + 日均基线
@@ -15,7 +15,7 @@ export function weeklyRhythmChart(weeklyRhythm, selectedDays, baseline) {
   return {
     color: ['#3898f5', '#f59e0b'],
     animationDuration: 320,
-    textStyle: { fontSize: 12 },
+    textStyle: { fontSize: 14 },
     legend: { top: 2, right: 6, textStyle: axisLabel, itemWidth: 11, itemHeight: 8 },
     grid: { top: 32, right: 14, bottom: 8, left: 10, containLabel: true },
     tooltip: {
@@ -42,7 +42,7 @@ export function weeklyRhythmChart(weeklyRhythm, selectedDays, baseline) {
       axisLabel: {
         ...axisLabel,
         formatter: (value, index) => (index >= 5 ? `{wknd|${value}}` : value),
-        rich: { wknd: { color: '#f6c273', fontSize: 11.5, fontWeight: 600 } },
+        rich: { wknd: { color: '#f6c273', fontSize: 14, fontWeight: 600 } },
       },
       axisTick: { show: false },
       axisLine: { lineStyle: { color: '#243c59' } },
@@ -74,7 +74,7 @@ export function weeklyRhythmChart(weeklyRhythm, selectedDays, baseline) {
                   position: 'insideEndTop',
                   formatter: `周日均基线 ${baseline.toFixed(0)}`,
                   color: '#8fd0ff',
-                  fontSize: 11,
+                  fontSize: 14,
                   backgroundColor: 'rgba(8, 21, 37, 0.85)',
                   padding: [2, 5],
                   borderRadius: 2,
@@ -119,11 +119,11 @@ export function ewHourlyChart(activeHours, isJamming) {
     xAxis: {
       type: 'category',
       data: hourLabels,
-      axisLabel: { ...axisLabel, interval: 3, fontSize: 10.5 },
+      axisLabel: { ...axisLabel, interval: 3, fontSize: 14 },
       axisTick: { show: false },
       axisLine: { lineStyle: { color: '#243c59' } },
     },
-    yAxis: { type: 'value', minInterval: 1, axisLabel: { ...axisLabel, fontSize: 10.5 }, splitLine },
+    yAxis: { type: 'value', minInterval: 1, axisLabel: { ...axisLabel, fontSize: 14 }, splitLine },
     series: [
       {
         type: 'bar',
@@ -148,7 +148,7 @@ export function airportHourlyChart(hourlyDep, hourlyArr) {
     xAxis: {
       type: 'category',
       data: hourLabels,
-      axisLabel: { ...axisLabel, interval: 2, fontSize: 10.5 },
+      axisLabel: { ...axisLabel, interval: 2, fontSize: 14 },
       axisTick: { show: false },
       axisLine: { lineStyle: { color: '#243c59' } },
     },
@@ -178,7 +178,7 @@ export function flightProfileChart(flight, currentMinute, tzOffset = 0) {
   return {
     color: ['#55abf8', '#17c7bb'],
     animation: false,
-    textStyle: { fontSize: 12 },
+    textStyle: { fontSize: 14 },
     legend: { top: 0, left: 'center', textStyle: axisLabel, itemWidth: 14, itemHeight: 8 },
     grid: { top: 52, left: 16, right: 16, bottom: 14, containLabel: true },
     tooltip: {

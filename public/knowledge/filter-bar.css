@@ -7,7 +7,7 @@
   display: grid;
   gap: 5px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .query-field :is(.search-field, select, input[type="date"], input[type="time"]) {
   width: 100%;

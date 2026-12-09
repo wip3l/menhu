@@ -58,11 +58,11 @@ function buildTrackMapOption(domain) {
     backgroundColor: '#071222',
     tooltip: { trigger: 'item', formatter: (p) => (p.name ? `${p.name} (${p.value?.[0]?.toFixed?.(2)}, ${p.value?.[1]?.toFixed?.(2)})` : '典型航迹点') },
     grid: { left: 42, right: 20, top: 20, bottom: 28 },
-    xAxis: { type: 'value', name: '经度°', min: -9, max: 1, nameTextStyle: { color: '#7fa4c8', fontSize: 10 }, axisLabel: { color: '#8ba5c0', fontSize: 10 }, splitLine: { lineStyle: { color: '#14263d' } } },
-    yAxis: { type: 'value', name: '纬度°', min: 30, max: 36, nameTextStyle: { color: '#7fa4c8', fontSize: 10 }, axisLabel: { color: '#8ba5c0', fontSize: 10 }, splitLine: { lineStyle: { color: '#14263d' } } },
+    xAxis: { type: 'value', name: '经度°', min: -9, max: 1, nameTextStyle: { color: '#7fa4c8', fontSize: 14 }, axisLabel: { color: '#8ba5c0', fontSize: 14 }, splitLine: { lineStyle: { color: '#14263d' } } },
+    yAxis: { type: 'value', name: '纬度°', min: 30, max: 36, nameTextStyle: { color: '#7fa4c8', fontSize: 14 }, axisLabel: { color: '#8ba5c0', fontSize: 14 }, splitLine: { lineStyle: { color: '#14263d' } } },
     series: [
       { name: '主航迹走廊', type: 'line', smooth: true, symbol: 'none', lineStyle: { color: '#64b8ff', width: 2, type: 'dashed' }, data: routeLine },
-      { name: '空域电子目标', type: 'scatter', symbolSize: 11, itemStyle: { color: '#ff5c72' }, label: { show: true, position: 'right', formatter: '{b}', color: '#d8ecff', fontSize: 10 }, data: pts },
+      { name: '空域电子目标', type: 'scatter', symbolSize: 11, itemStyle: { color: '#ff5c72' }, label: { show: true, position: 'right', formatter: '{b}', color: '#d8ecff', fontSize: 14 }, data: pts },
     ],
   }
 }
@@ -317,20 +317,20 @@ function buildEnemyAnswer(q) {
 
   const chartOption = {
     backgroundColor: 'transparent',
-    tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 12 } },
+    tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 14 } },
     grid: { left: 42, right: 18, top: 28, bottom: 32 },
     xAxis: {
       type: 'category',
       data: filtered.map((t) => t.id.replace('FT-', '')),
-      axisLabel: { color: '#9bb0ca', fontSize: 11 },
+      axisLabel: { color: '#9bb0ca', fontSize: 14 },
       axisLine: { lineStyle: { color: '#263a56' } },
     },
     yAxis: {
       type: 'value',
       max: 100,
       name: '威胁评分',
-      nameTextStyle: { color: '#8ca3bf', fontSize: 11 },
-      axisLabel: { color: '#9bb0ca', fontSize: 11 },
+      nameTextStyle: { color: '#8ca3bf', fontSize: 14 },
+      axisLabel: { color: '#9bb0ca', fontSize: 14 },
       splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } },
     },
     series: [
@@ -414,11 +414,11 @@ function buildFriendlyAnswer(q) {
 
   const chartOption = {
     backgroundColor: 'transparent',
-    tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 12 } },
-    legend: { top: 2, textStyle: { color: '#9bb0ca', fontSize: 11 } },
+    tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 14 } },
+    legend: { top: 2, textStyle: { color: '#9bb0ca', fontSize: 14 } },
     grid: { left: 48, right: 16, top: 32, bottom: 32 },
-    xAxis: { type: 'category', data: defense.assets.map((a) => a.name.slice(0, 6)), axisLabel: { color: '#9bb0ca', fontSize: 11 } },
-    yAxis: { type: 'value', name: '距离(km)', nameTextStyle: { color: '#8ca3bf', fontSize: 11 }, axisLabel: { color: '#9bb0ca', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
+    xAxis: { type: 'category', data: defense.assets.map((a) => a.name.slice(0, 6)), axisLabel: { color: '#9bb0ca', fontSize: 14 } },
+    yAxis: { type: 'value', name: '距离(km)', nameTextStyle: { color: '#8ca3bf', fontSize: 14 }, axisLabel: { color: '#9bb0ca', fontSize: 14 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
     series: [
       {
         name: '最近敌情距离',
@@ -495,10 +495,10 @@ function buildOsintAnswer(q) {
     chartTitle = '开源库各国空军基地数量分布'
     chartOption = {
       backgroundColor: 'transparent',
-      tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 12 } },
+      tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 14 } },
       grid: { left: 42, right: 16, top: 24, bottom: 32 },
-      xAxis: { type: 'category', data: Object.keys(countryCounts), axisLabel: { color: '#9bb0ca', fontSize: 11 } },
-      yAxis: { type: 'value', axisLabel: { color: '#9bb0ca', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
+      xAxis: { type: 'category', data: Object.keys(countryCounts), axisLabel: { color: '#9bb0ca', fontSize: 14 } },
+      yAxis: { type: 'value', axisLabel: { color: '#9bb0ca', fontSize: 14 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
       series: [{ type: 'bar', data: Object.values(countryCounts), itemStyle: { color: '#17c7bb', borderRadius: [3, 3, 0, 0] }, barMaxWidth: 32 }],
     }
     sources = marBases.slice(0, 4).map((b) => ({
@@ -535,11 +535,11 @@ function buildOsintAnswer(q) {
     chartTitle = '开源装备图鉴四大类别统计'
     chartOption = {
       backgroundColor: 'transparent',
-      tooltip: { trigger: 'item', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 12 } },
+      tooltip: { trigger: 'item', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 14 } },
       series: [{
         type: 'pie',
         radius: ['42%', '68%'],
-        label: { color: '#cfe0f5', fontSize: 11 },
+        label: { color: '#cfe0f5', fontSize: 14 },
         data: cats.map((c, idx) => ({
           name: c,
           value: equip.filter((e) => e.category === c).length,
@@ -578,10 +578,10 @@ function buildOsintAnswer(q) {
     ]
     chartOption = {
       backgroundColor: 'transparent',
-      tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 12 } },
+      tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 14 } },
       grid: { left: 44, right: 16, top: 24, bottom: 32 },
-      xAxis: { type: 'category', data: ['空军基地', '空军编队', '飞机平台', '载荷装备'], axisLabel: { color: '#9bb0ca', fontSize: 11 } },
-      yAxis: { type: 'value', axisLabel: { color: '#9bb0ca', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
+      xAxis: { type: 'category', data: ['空军基地', '空军编队', '飞机平台', '载荷装备'], axisLabel: { color: '#9bb0ca', fontSize: 14 } },
+      yAxis: { type: 'value', axisLabel: { color: '#9bb0ca', fontSize: 14 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
       series: [{ type: 'bar', data: [bases.length, forces.length, aircraftCount, payloadCount], itemStyle: { color: '#17c7bb', borderRadius: [3, 3, 0, 0] }, barMaxWidth: 34 }],
     }
     text = `开源情报分析系统已完整归集空军基本信息、空军基地(${bases.length})、空军编队(${forces.length})、飞机平台(${aircraftCount})与载荷装备(${payloadCount})五大类成果，支持按七国（地区）口径检索、五类模板手动补录与一键钻取详情。`
@@ -631,10 +631,10 @@ function buildTargetOrEquipmentAnswer(q, domain) {
     ]
     const chartOption = {
       backgroundColor: 'transparent',
-      tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 12 } },
+      tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 14 } },
       grid: { left: 48, right: 16, top: 24, bottom: 42 },
-      xAxis: { type: 'category', data: list.slice(0, 6).map((x) => x.name.slice(0, 10)), axisLabel: { color: '#9bb0ca', fontSize: 10, rotate: 16 } },
-      yAxis: { type: 'value', name: '估算射程(km)', nameTextStyle: { color: '#8ca3bf', fontSize: 11 }, axisLabel: { color: '#9bb0ca', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
+      xAxis: { type: 'category', data: list.slice(0, 6).map((x) => x.name.slice(0, 10)), axisLabel: { color: '#9bb0ca', fontSize: 14, rotate: 16 } },
+      yAxis: { type: 'value', name: '估算射程(km)', nameTextStyle: { color: '#8ca3bf', fontSize: 14 }, axisLabel: { color: '#9bb0ca', fontSize: 14 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
       series: [{ type: 'bar', data: list.slice(0, 6).map((x) => parseInt(String(x.range).match(/\d+/)?.[0] || '80', 10)), itemStyle: { color: '#aa87f5', borderRadius: [3, 3, 0, 0] }, barMaxWidth: 30 }],
     }
     return {
@@ -673,13 +673,13 @@ function buildTargetOrEquipmentAnswer(q, domain) {
 
   const chartOption = {
     backgroundColor: 'transparent',
-    tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 12 } },
-    legend: { top: 2, textStyle: { color: '#9bb0ca', fontSize: 11 } },
+    tooltip: { trigger: 'axis', backgroundColor: '#0c1829', borderColor: '#2d4b73', textStyle: { color: '#e5f0ff', fontSize: 14 } },
+    legend: { top: 2, textStyle: { color: '#9bb0ca', fontSize: 14 } },
     grid: { left: 48, right: 48, top: 32, bottom: 36 },
-    xAxis: { type: 'category', data: list.map((p) => p.model.slice(0, 12)), axisLabel: { color: '#9bb0ca', fontSize: 10, rotate: 12 } },
+    xAxis: { type: 'category', data: list.map((p) => p.model.slice(0, 12)), axisLabel: { color: '#9bb0ca', fontSize: 14, rotate: 12 } },
     yAxis: [
-      { type: 'value', name: '作战半径(km)', nameTextStyle: { color: '#8ca3bf', fontSize: 11 }, axisLabel: { color: '#9bb0ca', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
-      { type: 'value', name: '极速(km/h)', nameTextStyle: { color: '#8ca3bf', fontSize: 11 }, axisLabel: { color: '#9bb0ca', fontSize: 11 }, splitLine: { show: false } },
+      { type: 'value', name: '作战半径(km)', nameTextStyle: { color: '#8ca3bf', fontSize: 14 }, axisLabel: { color: '#9bb0ca', fontSize: 14 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
+      { type: 'value', name: '极速(km/h)', nameTextStyle: { color: '#8ca3bf', fontSize: 14 }, axisLabel: { color: '#9bb0ca', fontSize: 14 }, splitLine: { show: false } },
     ],
     series: [
       { name: '作战半径(km)', type: 'bar', data: list.map((p) => p.combatRadiusKm || Math.round((p.maxRangeKm || 1800) * 0.35)), itemStyle: { color: domain === 'equipment' ? '#aa87f5' : '#5298ff', borderRadius: [3, 3, 0, 0] }, barMaxWidth: 28 },
@@ -827,7 +827,7 @@ function openExternalLink(url) {
       <div class="qa-top-actions" style="display: flex; align-items: center; gap: 10px">
         <select
           :value="selectedOntologyId"
-          style="padding: 5px 10px; border-radius: 6px; border: 1px solid #2b4a6e; background: #0c1b2f; color: #dcebfa; font-size: 12px; max-width: 265px"
+          style="padding: 5px 10px; border-radius: 6px; border: 1px solid #2b4a6e; background: #0c1b2f; color: #dcebfa; font-size: 14px; max-width: 265px"
           title="选择问答绑定的知识本体"
           @change="onOntologyPick($event.target.value)"
         >
@@ -958,13 +958,13 @@ function openExternalLink(url) {
                   <div v-if="msg.thinkingSteps?.length" style="margin-bottom: 10px; padding: 8px 11px; border-radius: 6px; background: rgba(100,184,255,0.08); border: 1px solid rgba(100,184,255,0.24)">
                     <button
                       type="button"
-                      style="width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: none; color: #7cc5ff; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0"
+                      style="width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: none; color: #7cc5ff; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0"
                       @click="msg.thinkingOpen = !msg.thinkingOpen"
                     >
                       <span>✦ 深度思考推理过程（{{ msg.thinkingSteps.length }} 步本体多跳检索）</span>
                       <span>{{ msg.thinkingOpen ? '收起 ▲' : '展开 ▼' }}</span>
                     </button>
-                    <ol v-if="msg.thinkingOpen" style="margin: 6px 0 0 18px; padding: 0; font-size: 11.5px; line-height: 1.65; color: #a7c5e3">
+                    <ol v-if="msg.thinkingOpen" style="margin: 6px 0 0 18px; padding: 0; font-size: 14px; line-height: 1.65; color: #a7c5e3">
                       <li v-for="(st, si) in msg.thinkingSteps" :key="si">{{ st }}</li>
                     </ol>
                   </div>
@@ -1066,14 +1066,14 @@ function openExternalLink(url) {
             <button
               type="button"
               :style="deepThinking ? 'background:rgba(100,184,255,0.22);border-color:#64b8ff;color:#dff0ff' : 'background:#0c1a2c;border-color:#264160;color:#93aec9'"
-              style="padding: 4px 10px; border-radius: 99px; border: 1px solid; font-size: 11.5px; cursor: pointer"
+              style="padding: 4px 10px; border-radius: 99px; border: 1px solid; font-size: 14px; cursor: pointer"
               @click="deepThinking = !deepThinking"
             >
               ✦ 深度思考：{{ deepThinking ? '已开启' : '关闭' }}
             </button>
-            <label style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; border: 1px solid #2b4a6e; background: rgba(100,184,255,0.14); color: #9cd1ff; font-size: 11.5px">
+            <label style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; border: 1px solid #2b4a6e; background: rgba(100,184,255,0.14); color: #9cd1ff; font-size: 14px">
               <span>记忆 ·</span>
-              <select v-model.number="memoryRounds" style="background: transparent; border: none; color: #eaf4ff; font-size: 11.5px; font-weight: 700; outline: none">
+              <select v-model.number="memoryRounds" style="background: transparent; border: none; color: #eaf4ff; font-size: 14px; font-weight: 700; outline: none">
                 <option :value="5" style="background: #0d1c30">5 轮</option>
                 <option :value="10" style="background: #0d1c30">10 轮</option>
                 <option :value="20" style="background: #0d1c30">20 轮</option>
@@ -1082,12 +1082,12 @@ function openExternalLink(url) {
             <input ref="qaFileInput" type="file" multiple style="display: none" @change="onAttachSelected" />
             <button
               type="button"
-              style="padding: 4px 10px; border-radius: 99px; border: 1px solid #264160; background: #0c1a2c; color: #b7d2eb; font-size: 11.5px; cursor: pointer"
+              style="padding: 4px 10px; border-radius: 99px; border: 1px solid #264160; background: #0c1a2c; color: #b7d2eb; font-size: 14px; cursor: pointer"
               @click="triggerAttach"
             >
               📎 上传附件
             </button>
-            <span v-for="fn in attachedFiles" :key="fn" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #142a44; color: #8ccaff">
+            <span v-for="fn in attachedFiles" :key="fn" style="font-size: 14px; padding: 2px 8px; border-radius: 4px; background: #142a44; color: #8ccaff">
               {{ fn }}
             </span>
           </div>
@@ -1167,7 +1167,7 @@ function openExternalLink(url) {
   color: #cfe4ff;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
 }
 .qa-back:hover { border-color: #66b7ff; color: #fff; }
 .qa-title {
@@ -1177,7 +1177,7 @@ function openExternalLink(url) {
   min-width: 0;
 }
 .qa-title strong { font-size: 16px; font-weight: 600; }
-.qa-sub { font-size: 12px; color: #7e94b0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qa-sub { font-size: 14px; color: #7e94b0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qa-top-actions { margin-left: auto; }
 .qa-new-btn {
   display: inline-flex;
@@ -1189,7 +1189,7 @@ function openExternalLink(url) {
   color: #e6f2ff;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
 }
 .qa-new-btn:hover { background: rgba(36, 124, 255, 0.35); }
 
@@ -1212,7 +1212,7 @@ function openExternalLink(url) {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #8ea5c2;
   margin-bottom: 8px;
@@ -1235,9 +1235,9 @@ function openExternalLink(url) {
 .qa-domain-item.active { border-color: #66b7ff; background: rgba(24, 65, 118, 0.48); }
 .qa-domain-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .qa-domain-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.qa-domain-meta strong { font-size: 13px; color: #eef5ff; }
-.qa-domain-meta small { font-size: 11px; color: #7e95b3; }
-.qa-domain-code { font-size: 11px; font-family: Consolas, monospace; color: #6c84a3; }
+.qa-domain-meta strong { font-size: 14px; color: #eef5ff; }
+.qa-domain-meta small { font-size: 14px; color: #7e95b3; }
+.qa-domain-code { font-size: 14px; font-family: Consolas, monospace; color: #6c84a3; }
 
 .qa-pin-list, .qa-history-list { display: flex; flex-direction: column; gap: 6px; }
 .qa-pin-item {
@@ -1255,7 +1255,7 @@ function openExternalLink(url) {
   background: none;
   text-align: left;
   color: #e5ecf7;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
   cursor: pointer;
 }
@@ -1272,8 +1272,8 @@ function openExternalLink(url) {
 }
 .qa-hist-item.active { border-color: #5298ff; background: rgba(25, 62, 110, 0.4); }
 .qa-hist-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.qa-hist-main strong { font-size: 12px; color: #dce8f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.qa-hist-main small { font-size: 11px; color: #6e85a3; }
+.qa-hist-main strong { font-size: 14px; color: #dce8f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qa-hist-main small { font-size: 14px; color: #6e85a3; }
 .qa-icon-mini {
   border: 0;
   background: none;
@@ -1283,7 +1283,7 @@ function openExternalLink(url) {
   flex-shrink: 0;
 }
 .qa-icon-mini:hover { color: #ef7777; }
-.qa-empty-hint { font-size: 12px; color: #647b98; padding: 6px 4px; }
+.qa-empty-hint { font-size: 14px; color: #647b98; padding: 6px 4px; }
 
 .qa-main {
   min-width: 0;
@@ -1306,7 +1306,7 @@ function openExternalLink(url) {
   padding: 4px 10px;
   border-radius: 4px;
   border: 1px solid;
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 12px;
 }
 .qa-welcome h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
@@ -1331,7 +1331,7 @@ function openExternalLink(url) {
   gap: 10px;
   text-align: left;
   color: #e4effd;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 .qa-pin-toggle {
@@ -1365,7 +1365,7 @@ function openExternalLink(url) {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 14px;
   color: #9cb8dc;
 }
 .qa-inline-pin {
@@ -1376,7 +1376,7 @@ function openExternalLink(url) {
   background: none;
   color: #ffd66b;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .qa-ai-card {
@@ -1392,12 +1392,12 @@ function openExternalLink(url) {
 .qa-ai-tag {
   padding: 2px 9px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 14px;
   background: rgba(82, 152, 255, 0.16);
   color: #83c2ff;
   border: 1px solid rgba(82, 152, 255, 0.35);
 }
-.qa-ai-time { font-size: 12px; color: #6e86a6; }
+.qa-ai-time { font-size: 14px; color: #6e86a6; }
 .qa-ai-prose { margin: 0; font-size: 14px; line-height: 1.75; color: #e2ecf9; }
 
 .qa-visual-box {
@@ -1410,13 +1410,13 @@ function openExternalLink(url) {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #b5cce8;
   margin-bottom: 6px;
 }
 .qa-table-box { overflow-x: auto; border: 1px solid rgba(73, 139, 222, 0.2); border-radius: 6px; }
-.qa-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.qa-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .qa-table th, .qa-table td {
   padding: 8px 10px;
   text-align: left;
@@ -1426,7 +1426,7 @@ function openExternalLink(url) {
 .qa-table td { color: #dbe7f7; }
 
 .qa-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.qa-src-label { font-size: 12px; color: #839bb8; }
+.qa-src-label { font-size: 14px; color: #839bb8; }
 .qa-src-pill {
   display: inline-flex;
   align-items: center;
@@ -1436,7 +1436,7 @@ function openExternalLink(url) {
   border: 1px solid rgba(23, 199, 187, 0.38);
   background: rgba(23, 199, 187, 0.1);
   color: #79ece3;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .qa-src-pill:hover { background: rgba(23, 199, 187, 0.22); }
@@ -1457,7 +1457,7 @@ function openExternalLink(url) {
   border: 1px solid rgba(73, 139, 222, 0.26);
   background: rgba(12, 29, 52, 0.6);
   color: #b8cce4;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .qa-act-btn:hover { border-color: #66b7ff; color: #fff; }
@@ -1480,7 +1480,7 @@ function openExternalLink(url) {
   border: 1px solid rgba(73, 139, 222, 0.28);
   background: rgba(11, 27, 48, 0.72);
   color: #a9c4e4;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .qa-quick-chip:hover { border-color: #66b7ff; color: #fff; }
@@ -1537,7 +1537,7 @@ function openExternalLink(url) {
 }
 .qa-modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
 .qa-modal-head h3 { margin: 0; font-size: 17px; }
-.qa-modal-head small { color: #7fa0c8; font-size: 12px; }
+.qa-modal-head small { color: #7fa0c8; font-size: 14px; }
 .qa-modal-close { border: 0; background: none; color: #8da6c6; font-size: 18px; cursor: pointer; }
 .qa-modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
 .qa-kv-cell {
@@ -1549,8 +1549,8 @@ function openExternalLink(url) {
   flex-direction: column;
   gap: 3px;
 }
-.qa-kv-cell span { font-size: 11px; color: #7e97b8; }
-.qa-kv-cell strong { font-size: 13px; color: #e8f2ff; }
-.qa-modal-summary { margin: 0 0 16px; font-size: 13px; line-height: 1.7; color: #c5d7ee; }
+.qa-kv-cell span { font-size: 14px; color: #7e97b8; }
+.qa-kv-cell strong { font-size: 14px; color: #e8f2ff; }
+.qa-modal-summary { margin: 0 0 16px; font-size: 14px; line-height: 1.7; color: #c5d7ee; }
 .qa-modal-foot { display: flex; justify-content: flex-end; gap: 10px; }
 </style>

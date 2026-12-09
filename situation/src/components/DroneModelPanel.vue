@@ -278,7 +278,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   color: var(--color-text-soft);
-  font-size: 12px;
+  font-size: 14px;
   pointer-events: none;
 }
 
@@ -372,7 +372,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   color: #9aa8bd;
-  font-size: 12px;
+  font-size: 14px;
   pointer-events: none;
 }
 

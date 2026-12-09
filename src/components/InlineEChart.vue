@@ -1,6 +1,9 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as echarts from 'echarts'
+import { ensureEChartsMinFontTheme } from '../shared/echarts-min-font.js'
+
+const ECHARTS_THEME = ensureEChartsMinFontTheme(echarts)
 
 const props = defineProps({
   option: { type: Object, required: true },
@@ -15,7 +18,7 @@ let ro = null
 function render() {
   if (!elRef.value || !props.option) return
   if (!chart) {
-    chart = echarts.init(elRef.value)
+    chart = echarts.init(elRef.value, ECHARTS_THEME)
     chart.on('click', params => emit('chartClick', params))
   }
   chart.setOption(props.option, true)

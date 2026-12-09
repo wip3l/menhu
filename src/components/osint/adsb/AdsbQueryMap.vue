@@ -250,16 +250,16 @@ function drawZoneRect(ctx, box, label, strokeColor, fillAlpha = '1c') {
   ctx.moveTo(x1 + rw - cLen, y1 + rh); ctx.lineTo(x1 + rw, y1 + rh); ctx.lineTo(x1 + rw, y1 + rh - cLen)
   ctx.stroke()
 
-  ctx.font = '600 11px "Microsoft YaHei", system-ui, sans-serif'
+  ctx.font = '600 14px "Microsoft YaHei", system-ui, sans-serif'
   const tw = ctx.measureText(label).width + 12
-  const ly = Math.max(4, y1 - 21)
+  const ly = Math.max(4, y1 - 26)
   ctx.fillStyle = 'rgba(7, 17, 30, 0.92)'
-  ctx.fillRect(x1, ly, tw, 18)
+  ctx.fillRect(x1, ly, tw, 22)
   ctx.strokeStyle = strokeColor
   ctx.lineWidth = 1
-  ctx.strokeRect(x1, ly, tw, 18)
+  ctx.strokeRect(x1, ly, tw, 22)
   ctx.fillStyle = '#f0f9ff'
-  ctx.fillText(label, x1 + 6, ly + 13)
+  ctx.fillText(label, x1 + 6, ly + 16)
   ctx.restore()
 }
 
@@ -315,13 +315,13 @@ function drawMap() {
   ctx.save()
   ctx.strokeStyle = 'rgba(102, 183, 255, 0.08)'
   ctx.lineWidth = 1
-  ctx.font = '10px Consolas, ui-monospace, monospace'
+  ctx.font = '14px Consolas, ui-monospace, monospace'
   ctx.fillStyle = 'rgba(180, 214, 245, 0.36)'
   for (let lon = -9; lon <= 18; lon += 3) {
     const sp = lonLatToScreen(lon, 40)
     if (sp.x >= 0 && sp.x <= w) {
       ctx.beginPath(); ctx.moveTo(sp.x, 0); ctx.lineTo(sp.x, h); ctx.stroke()
-      ctx.fillText(`${Math.abs(lon)}°${lon >= 0 ? 'E' : 'W'}`, sp.x + 4, 13)
+      ctx.fillText(`${Math.abs(lon)}°${lon >= 0 ? 'E' : 'W'}`, sp.x + 4, 16)
     }
   }
   for (let lat = 34; lat <= 46; lat += 2) {
@@ -403,11 +403,11 @@ function drawMap() {
         const refSeg = props.activeZone && g.first.hitSegments.length ? g.first.hitSegments[0] : g.first.densePts
         const lbl = `${g.first.call || '无呼号'} · ${g.count}次`
         ctx.save()
-        ctx.font = '600 11px "Microsoft YaHei", system-ui, sans-serif'
-        const lw = ctx.measureText(lbl).width + 10
-        const lh = 17
+        ctx.font = '600 14px "Microsoft YaHei", system-ui, sans-serif'
+        const lw = ctx.measureText(lbl).width + 12
+        const lh = 22
         const sampleFracs = [0.5, 0.35, 0.65, 0.22, 0.78]
-        const dyTries = [0, -21, 21, -42, 42]
+        const dyTries = [0, -26, 26, -52, 52]
         let chosen = null
 
         for (const sf of sampleFracs) {
@@ -433,7 +433,7 @@ function drawMap() {
           ctx.lineWidth = 1
           ctx.strokeRect(chosen.bx, chosen.by, lw, lh)
           ctx.fillStyle = isHi ? '#081322' : (g.isMil ? '#ffedd5' : '#e0f2fe')
-          ctx.fillText(lbl, chosen.bx + 5, chosen.by + 12.5)
+          ctx.fillText(lbl, chosen.bx + 6, chosen.by + 16)
         }
         ctx.restore()
       }
@@ -482,15 +482,15 @@ function drawMap() {
             const tp = lonLatToScreen(idxPt.lon, idxPt.lat)
             const tag = `#${fi + 1} ${f.call || '无呼号'}`
             ctx.save()
-            ctx.font = '600 10.5px Consolas, ui-monospace, monospace'
+            ctx.font = '600 14px Consolas, ui-monospace, monospace'
             const tw = ctx.measureText(tag).width + 10
             ctx.fillStyle = 'rgba(7, 17, 30, 0.94)'
-            ctx.fillRect(tp.x - tw / 2, tp.y - 9, tw, 16)
+            ctx.fillRect(tp.x - tw / 2, tp.y - 11, tw, 22)
             ctx.strokeStyle = col
             ctx.lineWidth = 1.1
-            ctx.strokeRect(tp.x - tw / 2, tp.y - 9, tw, 16)
+            ctx.strokeRect(tp.x - tw / 2, tp.y - 11, tw, 22)
             ctx.fillStyle = '#f8fafc'
-            ctx.fillText(tag, tp.x - tw / 2 + 5, tp.y + 2.5)
+            ctx.fillText(tag, tp.x - tw / 2 + 5, tp.y + 4.5)
             ctx.restore()
           }
         }
@@ -565,11 +565,12 @@ function drawProfile() {
   ctx.setLineDash([4, 4])
   ctx.beginPath(); ctx.moveTo(0, y20k); ctx.lineTo(w, y20k); ctx.stroke()
   ctx.setLineDash([])
-  ctx.font = '10px Consolas, monospace'
+  ctx.font = '14px Consolas, monospace'
+  const tw20 = ctx.measureText('20k ft').width + 8
   ctx.fillStyle = 'rgba(6, 16, 30, 0.9)'
-  ctx.fillRect(w - 44, y20k - 13, 40, 12)
+  ctx.fillRect(w - tw20 - 4, y20k - 18, tw20, 17)
   ctx.fillStyle = 'rgba(186, 210, 236, 0.8)'
-  ctx.fillText('20k ft', w - 41, y20k - 4)
+  ctx.fillText('20k ft', w - tw20, y20k - 4)
 
   ctx.beginPath()
   pts.forEach((p, i) => {
@@ -1274,7 +1275,7 @@ defineExpose({ pausePlay })
 }
 
 .qmap-count-badge {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1291,7 +1292,7 @@ defineExpose({ pausePlay })
 .qmap-route-sel {
   height: 26px !important;
   max-width: 176px;
-  font-size: 11.5px !important;
+  font-size: 14px !important;
   padding: 0 7px !important;
   border-color: var(--o-line) !important;
   background: #081322 !important;
@@ -1300,7 +1301,7 @@ defineExpose({ pausePlay })
 .qm-btn {
   height: 26px;
   padding: 0 8px;
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .is-danger-btn {
@@ -1339,13 +1340,13 @@ defineExpose({ pausePlay })
 
 .area-coord-hint {
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: 14px;
   color: #fde68a;
 }
 
 .draw-help {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 14px;
   color: #93c5fd;
 }
 
@@ -1357,7 +1358,7 @@ defineExpose({ pausePlay })
 }
 
 .saved-inline-lbl {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-dim);
 }
 
@@ -1370,7 +1371,7 @@ defineExpose({ pausePlay })
   border-radius: 3px;
   background: rgba(23, 199, 187, 0.1);
   color: #6be7dd;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .saved-inline-pill.is-active {
@@ -1476,7 +1477,7 @@ defineExpose({ pausePlay })
   stroke: #06101d;
   stroke-width: 3px;
   paint-order: stroke;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 600;
   font-family: Consolas, 'JetBrains Mono', monospace;
 }
@@ -1499,7 +1500,7 @@ defineExpose({ pausePlay })
   border-radius: 3px;
   background: rgba(7, 17, 30, 0.84);
   backdrop-filter: blur(4px);
-  font-size: 11px;
+  font-size: 14px;
   color: #dbeafe;
   pointer-events: none;
 }
@@ -1582,7 +1583,7 @@ defineExpose({ pausePlay })
   border-radius: 3px;
   background: rgba(7, 17, 30, 0.84);
   color: #bfdcf5;
-  font-size: 11px;
+  font-size: 14px;
   pointer-events: none;
 }
 
@@ -1597,7 +1598,7 @@ defineExpose({ pausePlay })
   background: rgba(7, 17, 30, 0.96);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
   color: #f1f5f9;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   pointer-events: none;
 }
@@ -1616,7 +1617,7 @@ defineExpose({ pausePlay })
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #fff;
 }
@@ -1647,7 +1648,7 @@ defineExpose({ pausePlay })
   margin-top: 7px;
   padding-top: 5px;
   border-top: 1px dashed rgba(102, 183, 255, 0.22);
-  font-size: 11px;
+  font-size: 14px;
   color: #7dd3fc;
 }
 
@@ -1664,7 +1665,7 @@ defineExpose({ pausePlay })
   box-sizing: border-box;
   border-top: 1px solid var(--o-line);
   background: #081322;
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .idle-stats {
@@ -1719,11 +1720,11 @@ defineExpose({ pausePlay })
 .pb-speed {
   height: 28px !important;
   padding: 0 6px !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
 }
 
 .pb-clock {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #82d3ff;
 }
@@ -1733,7 +1734,7 @@ defineExpose({ pausePlay })
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .pb-tele-txt {
@@ -1743,7 +1744,7 @@ defineExpose({ pausePlay })
 .pb-zone-flag {
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -1760,7 +1761,7 @@ defineExpose({ pausePlay })
 }
 
 .pb-archive-link {
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -1806,13 +1807,13 @@ defineExpose({ pausePlay })
 }
 
 .profile-title {
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
   color: #cfe4fa;
 }
 
 .profile-sub {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 

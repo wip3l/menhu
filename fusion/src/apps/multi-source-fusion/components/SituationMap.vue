@@ -444,7 +444,7 @@ onBeforeUnmount(() => {
     top: -14px;
     display: block;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 14px;
     color: var(--kind-color, #64b8ff);
     text-shadow:

@@ -207,7 +207,7 @@ onBeforeUnmount(() => { gsapContext?.revert(); window.removeEventListener('scrol
 
     <!-- 个人中心弹窗 -->
     <ElDialog v-model="profileDialogVisible" class="portal-dialog" title="个人中心 · 用户档案与系统配置" width="500px" align-center>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; color: #d6e6f7; margin-bottom: 14px">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; color: #d6e6f7; margin-bottom: 14px">
         <div><strong>账号：</strong>{{ userProfile.username }}</div>
         <div><strong>姓名：</strong>{{ userProfile.fullName }}</div>
         <div><strong>角色：</strong>{{ userProfile.role }}</div>
@@ -215,7 +215,7 @@ onBeforeUnmount(() => { gsapContext?.revert(); window.removeEventListener('scrol
         <div style="grid-column: 1 / -1"><strong>所属单位：</strong><ElInput v-model="userProfile.department" size="small" style="margin-top: 4px" /></div>
         <div style="grid-column: 1 / -1"><strong>到期时间：</strong>{{ userProfile.expiresAt }}</div>
       </div>
-      <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #b7d0e8; border-top: 1px solid #1e3550; padding-top: 12px">
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #b7d0e8; border-top: 1px solid #1e3550; padding-top: 12px">
         <span>系统语言：</span>
         <ElButton size="small" :type="locale === 'zh' ? 'primary' : 'default'" @click="setLocale('zh')">中文</ElButton>
         <ElButton size="small" :type="locale === 'en' ? 'primary' : 'default'" @click="setLocale('en')">英语</ElButton>
@@ -244,7 +244,7 @@ onBeforeUnmount(() => { gsapContext?.revert(); window.removeEventListener('scrol
     <ElDialog v-model="infoDialogVisible" class="portal-dialog" title="系统版本与功能融合说明" width="520px" align-center>
       <div class="dialog-module" style="align-items: flex-start">
         <span class="dialog-icon"><IconGlyph :path="mdiLanConnect" :size="27" /></span>
-        <div style="font-size: 13px; line-height: 1.7; color: #cde0f3">
+        <div style="font-size: 14px; line-height: 1.7; color: #cde0f3">
           <strong>情报分析与智能辅助系统 · 统一融合版 (v2.0.0.1)</strong>
           <p style="margin: 6px 0 0">全面融合「电子对抗情报分析系统」与「情报分析与智能辅助系统」全部功能：涵盖开源维基与 9 组件模板管理、本地全量知识体系（数据工程 12 项 + 本体底座 + MCP/工作流/Skills）、多源融合目标跟踪、8 大专题分析挖掘、导演模式/电子围栏/6 步指挥决策闭环、图谱知识库 6 维预览、本体绑定智能问答及本地值班日报。</p>
         </div>

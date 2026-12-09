@@ -45,10 +45,10 @@
           <el-table-column prop="scope" :label="$t('intelProduction.views.timePatterns.list.scopeCol')" min-width="160" show-overflow-tooltip />
           <el-table-column prop="range" :label="$t('intelProduction.views.timePatterns.filters.range')" min-width="180" />
           <el-table-column prop="area" :label="$t('intelProduction.views.timePatterns.filters.area')" min-width="110" />
-          <el-table-column prop="creator" :label="$t('intelProduction.creator')" min-width="90" />
-          <el-table-column prop="created" :label="$t('intelProduction.createTime')" min-width="150" />
-          <el-table-column prop="lastRun" :label="$t('intelProduction.lastAnalysisTime')" min-width="150" />
-          <el-table-column :label="$t('intelProduction.status')" min-width="100" align="center">
+          <el-table-column prop="creator" :label="$t('intelProduction.creator')" min-width="98" />
+          <el-table-column prop="created" :label="$t('intelProduction.createTime')" min-width="174" />
+          <el-table-column prop="lastRun" :label="$t('intelProduction.lastAnalysisTime')" min-width="174" />
+          <el-table-column :label="$t('intelProduction.status')" min-width="112" align="center">
             <template #default="{ row }"><el-tag :type="STATUS_TAG[row.status]" size="small">{{ row.status }}</el-tag></template>
           </el-table-column>
           <el-table-column :label="$t('intelProduction.operation')" width="200" fixed="right">
@@ -140,12 +140,12 @@
               </ChartPanel>
               <ChartPanel :title="$t('intelProduction.views.timePatterns.panels.cycleTitle')" :note="$t('intelProduction.views.timePatterns.panels.cycleNote')">
                 <el-table :data="data.cycles" height="280">
-                  <el-table-column prop="name" :label="$t('intelProduction.views.timePatterns.cycleCol.name')" width="100" />
-                  <el-table-column prop="period" :label="$t('intelProduction.views.timePatterns.cycleCol.period')" width="110" />
-                  <el-table-column prop="repeats" :label="$t('intelProduction.views.timePatterns.cycleCol.repeats')" width="90" align="center" />
-                  <el-table-column prop="cover" :label="$t('intelProduction.views.timePatterns.cycleCol.cover')" min-width="170" />
+                  <el-table-column prop="name" :label="$t('intelProduction.views.timePatterns.cycleCol.name')" width="112" />
+                  <el-table-column prop="period" :label="$t('intelProduction.views.timePatterns.cycleCol.period')" width="118" />
+                  <el-table-column prop="repeats" :label="$t('intelProduction.views.timePatterns.cycleCol.repeats')" width="104" align="center" />
+                  <el-table-column prop="cover" :label="$t('intelProduction.views.timePatterns.cycleCol.cover')" min-width="176" />
                   <el-table-column prop="evidence" :label="$t('intelProduction.views.timePatterns.cycleCol.evidence')" min-width="200" show-overflow-tooltip />
-                  <el-table-column :label="$t('intelProduction.views.timePatterns.cycleCol.conclusion')" width="90" align="center">
+                  <el-table-column :label="$t('intelProduction.views.timePatterns.cycleCol.conclusion')" width="112" align="center">
                     <template #default="{ row }">
                       <el-tag :type="row.confidence === '稳定' ? 'success' : 'warning'" size="small">{{ row.confidence }}</el-tag>
                     </template>
@@ -318,7 +318,7 @@ const hourOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   legend: legend(),
   grid: { ...GRID, left: 46 },
-  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 1 } }),
+  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 1 } }),
   yAxis: valAxis(T('charts.activityCount')),
   series: [barSeries(T('charts.mainPeriod'), data.hourMain, ACCENT), barSeries(t('intelProduction.compareRange'), data.hourCompare, '#e6b01d')],
 }))
@@ -326,7 +326,7 @@ const hourOption = computed(() => ({
 const heatOption = computed(() => ({
   tooltip: { ...TOOLTIP_ITEM, formatter: (p) => `${WEEKDAY_LABELS[p.value[1]]} ${String(p.value[0]).padStart(2, '0')}:00<br/>${T('charts.heatTooltip', { n: p.value[2] })}` },
   grid: { left: 46, right: 16, top: 18, bottom: 62 },
-  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 1 }, splitArea: { show: true, areaStyle: { color: ['#1b1d22', '#181a1f'] } } }),
+  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 1 }, splitArea: { show: true, areaStyle: { color: ['#1b1d22', '#181a1f'] } } }),
   yAxis: catAxis(data.heat.days, { splitArea: { show: true, areaStyle: { color: ['#1b1d22', '#181a1f'] } } }),
   visualMap: heatVisualMap(120),
   series: [
@@ -344,7 +344,7 @@ const WEEKDAY_LABELS = data.heat.days
 const dailyOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { ...GRID },
-  xAxis: catAxis(data.daily.labels, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 4, formatter: (v) => v.slice(5) } }),
+  xAxis: catAxis(data.daily.labels, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 4, formatter: (v) => v.slice(5) } }),
   yAxis: valAxis(T('charts.activityCount')),
   series: [lineSeries(T('charts.dailyActivity'), data.daily.values, '#17c7bb', { areaStyle: { color: 'rgba(23,199,187,0.12)' } })],
 }))
@@ -408,7 +408,7 @@ const spatioPeriodOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   legend: legend(),
   grid: { ...GRID, bottom: 60 },
-  xAxis: catAxis(data.spatio.periods, { axisLabel: { color: '#a6b0c0', fontSize: 12 } }),
+  xAxis: catAxis(data.spatio.periods, { axisLabel: { color: '#a6b0c0', fontSize: 14 } }),
   yAxis: valAxis(T('charts.activityCount')),
   series: data.spatio.periodAreas.map((name, i) =>
     barSeries(name, data.spatio.periodMatrix.map((row) => row[i]), PALETTE[i % PALETTE.length])
@@ -427,7 +427,7 @@ const compareOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   legend: legend(),
   grid: { ...GRID, bottom: 84 },
-  xAxis: catAxis(data.typeCompare.types, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 0, rotate: 34 } }),
+  xAxis: catAxis(data.typeCompare.types, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 0, rotate: 34 } }),
   yAxis: [valAxis(T('charts.activityCount')), valAxis(T('charts.avgDurationH'), { splitLine: { show: false } })],
   series: [
     barSeries(T('charts.activityQty'), data.typeCompare.counts, ACCENT),

@@ -217,7 +217,7 @@ const lineageGraph = computed(() => {
   return ONTOLOGY_LINEAGE_DATA[selectedLineageOntId.value] || ONTOLOGY_LINEAGE_DATA['ont-ew-v31']
 })
 
-const nodeHeight = computed(() => (lineageShowFields.value ? 104 : 46))
+const nodeHeight = computed(() => (lineageShowFields.value ? 124 : 48))
 const rowGap = computed(() => (lineageShowFields.value ? 16 : 18))
 
 const sourcePositions = computed(() =>
@@ -304,7 +304,7 @@ const lineagePaths = computed(() =>
             </el-tag>
           </div>
           <p class="card-desc">{{ ont.description }}</p>
-          <div style="display: flex; gap: 16px; font-size: 12px; color: var(--primary); margin-bottom: 10px">
+          <div style="display: flex; gap: 16px; font-size: 14px; color: var(--primary); margin-bottom: 10px">
             <span>对象类型：<strong>{{ ont.stats.objectTypesTotal }}</strong></span>
             <span>关系类型：<strong>{{ ont.stats.relationTypesTotal }}</strong></span>
             <span>实体数：<strong>{{ ont.stats.entityCount }}</strong></span>
@@ -386,12 +386,12 @@ const lineagePaths = computed(() =>
             <div class="card-title">{{ m.name }}</div>
             <el-tag size="small" :type="m.status === '调度中' ? 'success' : 'info'">{{ m.status }}</el-tag>
           </div>
-          <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px">所属本体：{{ m.ontologyName }}</div>
-          <div style="font-size: 12px; margin-bottom: 4px">
+          <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 6px">所属本体：{{ m.ontologyName }}</div>
+          <div style="font-size: 14px; margin-bottom: 4px">
             <span style="color: var(--text-muted)">源数据表：</span>
             <el-tag v-for="tb in m.sourceTables" :key="tb" size="small" effect="plain" style="margin: 2px 4px 2px 0">{{ tb }}</el-tag>
           </div>
-          <div style="font-size: 12px; margin-bottom: 10px">
+          <div style="font-size: 14px; margin-bottom: 10px">
             <span style="color: var(--text-muted)">目标对象：</span>
             <el-tag v-for="tp in m.targetTypes" :key="tp" size="small" type="success" effect="plain" style="margin: 2px 4px 2px 0">{{ tp }}</el-tag>
           </div>
@@ -492,16 +492,16 @@ const lineagePaths = computed(() =>
               @mouseleave="hoveredNodeId = ''"
             >
               <rect :x="s.x" :y="s.y" :width="s.w" :height="s.h" rx="7" fill="#102136" :stroke="hoveredNodeId === s.id ? '#64b8ff' : '#28476b'" stroke-width="1.4" />
-              <rect :x="s.x" :y="s.y" :width="s.w" height="28" rx="7" fill="#16304f" />
-              <text :x="s.x + 12" :y="s.y + 18" fill="#eaf4ff" font-size="12" font-weight="700">{{ s.name }}</text>
+              <rect :x="s.x" :y="s.y" :width="s.w" height="32" rx="7" fill="#16304f" />
+              <text :x="s.x + 12" :y="s.y + 21" fill="#eaf4ff" font-size="14" font-weight="700">{{ s.name }}</text>
               <template v-if="lineageShowFields">
                 <text
                   v-for="(f, fi) in s.fields"
                   :key="f"
                   :x="s.x + 14"
-                  :y="s.y + 45 + fi * 15"
+                  :y="s.y + 50 + fi * 19"
                   fill="#94b3d1"
-                  font-size="11"
+                  font-size="14"
                 >
                   • {{ f }}
                 </text>
@@ -517,16 +517,16 @@ const lineagePaths = computed(() =>
               @mouseleave="hoveredNodeId = ''"
             >
               <rect :x="t.x" :y="t.y" :width="t.w" :height="t.h" rx="7" fill="#0f2536" :stroke="hoveredNodeId === t.id ? '#2bd4a7' : '#20635a'" stroke-width="1.5" />
-              <rect :x="t.x" :y="t.y" :width="t.w" height="28" rx="7" fill="#123845" />
-              <text :x="t.x + 12" :y="t.y + 18" fill="#b8f7e6" font-size="12" font-weight="700">{{ t.name }}</text>
+              <rect :x="t.x" :y="t.y" :width="t.w" height="32" rx="7" fill="#123845" />
+              <text :x="t.x + 12" :y="t.y + 21" fill="#b8f7e6" font-size="14" font-weight="700">{{ t.name }}</text>
               <template v-if="lineageShowFields">
                 <text
                   v-for="(f, fi) in t.fields"
                   :key="f"
                   :x="t.x + 14"
-                  :y="t.y + 45 + fi * 15"
+                  :y="t.y + 50 + fi * 19"
                   fill="#9fd6cf"
-                  font-size="11"
+                  font-size="14"
                 >
                   → {{ f }}
                 </text>

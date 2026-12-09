@@ -87,7 +87,7 @@ const reset = () => {
   flex-wrap: wrap;
 }
 .bar-meta {
-  font-size: 12px;
+  font-size: 14px;
   opacity: 0.75;
   font-variant-numeric: tabular-nums;
 }

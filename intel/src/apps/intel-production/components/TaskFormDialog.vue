@@ -159,7 +159,7 @@ const submit = () => {
 }
 
 .tfd-sec-hint {
-  font-size: 12px;
+  font-size: 14px;
   color: #7d93ab;
 }
 
@@ -214,12 +214,12 @@ const submit = () => {
   gap: 3px;
 }
 .tfd-type-info strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: #e2ecf5;
 }
 .tfd-type-info span {
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 1.45;
   color: #8b9cb0;
   display: -webkit-box;
@@ -250,7 +250,7 @@ const submit = () => {
   gap: 12px;
 }
 .tfd-footer-tip {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
 }
 .tfd-footer-tip b {

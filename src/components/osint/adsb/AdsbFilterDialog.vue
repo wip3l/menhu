@@ -388,7 +388,7 @@ function handleConfirm() {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   color: #cfe4fa;
 }
@@ -413,7 +413,7 @@ function handleConfirm() {
   border-radius: 3px;
   background: rgba(56, 152, 245, 0.12);
   color: #82d3ff;
-  font-size: 11px;
+  font-size: 14px;
   font-family: Consolas, monospace;
 }
 
@@ -423,12 +423,12 @@ function handleConfirm() {
   border-radius: 3px;
   background: rgba(99, 102, 241, 0.22);
   color: #c7d2fe;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .afd-sub-tip {
-  font-size: 11px;
+  font-size: 14px;
   color: #7c93ad;
 }
 
@@ -453,13 +453,13 @@ function handleConfirm() {
 }
 
 .afd-item label {
-  font-size: 11.5px;
+  font-size: 14px;
   color: #9bb1ca;
 }
 
 .afd-opt-tag {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: 14px;
   color: #7187a0;
 }
 
@@ -472,7 +472,7 @@ function handleConfirm() {
   background: #07111e;
   color: #eef6ff;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   outline: none;
   color-scheme: dark;
 }
@@ -515,7 +515,7 @@ function handleConfirm() {
   border-radius: 3px;
   background: rgba(16, 33, 56, 0.55);
   color: #b7cde4;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -540,7 +540,7 @@ function handleConfirm() {
   border-radius: 2px;
   background: transparent;
   color: #9bb1ca;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.14s ease;
 }
@@ -572,7 +572,7 @@ function handleConfirm() {
 }
 
 .afd-preview {
-  font-size: 12px;
+  font-size: 14px;
   color: #9bb1ca;
 }
 
@@ -581,7 +581,7 @@ function handleConfirm() {
 }
 
 .afd-err {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #fca5a5;
 }
@@ -602,7 +602,7 @@ function handleConfirm() {
   border-radius: 3px;
   background: #102138;
   color: #cfe0f2;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.15s ease;
 }

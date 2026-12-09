@@ -1,6 +1,9 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import * as echarts from 'echarts'
+import { ensureEChartsMinFontTheme } from '../../../src/shared/echarts-min-font.js'
+
+const ECHARTS_THEME = ensureEChartsMinFontTheme(echarts)
 import { ElMessage } from 'element-plus'
 import {
   getSharedCatalogs,
@@ -60,18 +63,18 @@ function createGraphProject() {
 function renderGraphPreview() {
   if (props.section !== 'graph-analysis-list' || !graphChartRef.value) return
   graphChart?.dispose()
-  graphChart = echarts.init(graphChartRef.value)
+  graphChart = echarts.init(graphChartRef.value, ECHARTS_THEME)
   graphChart.setOption({
     tooltip: {},
-    legend: { top: 6, textStyle: { color: '#9ec5ea', fontSize: 11 } },
+    legend: { top: 6, textStyle: { color: '#9ec5ea', fontSize: 14 } },
     series: [
       {
         type: 'graph',
         layout: 'force',
         roam: true,
         draggable: true,
-        label: { show: true, position: 'right', color: '#e6f2ff', fontSize: 11 },
-        edgeLabel: { show: true, formatter: '{c}', color: '#7fa8cf', fontSize: 10 },
+        label: { show: true, position: 'right', color: '#e6f2ff', fontSize: 14 },
+        edgeLabel: { show: true, formatter: '{c}', color: '#7fa8cf', fontSize: 14 },
         force: { repulsion: 260, edgeLength: 105 },
         categories: [{ name: '电子目标' }, { name: '装备与雷达' }, { name: '机场与区域' }, { name: '通信网' }],
         data: [
@@ -206,11 +209,11 @@ function removeCatalogItem(row) {
       </div>
       <div class="split-layout">
         <div class="tree-pane">
-          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px">图谱文件夹</div>
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px">图谱文件夹</div>
           <div v-for="f in gpFolders" :key="f" class="tree-node" :class="{ active: gpFolder === f }" @click="gpFolder = f">
             <span>📁 {{ f }}</span>
           </div>
-          <div style="border-top: 1px solid var(--border-light); margin: 12px 0; padding-top: 10px; font-size: 12px; color: var(--text-muted)">
+          <div style="border-top: 1px solid var(--border-light); margin: 12px 0; padding-top: 10px; font-size: 14px; color: var(--text-muted)">
             图谱项目列表
           </div>
           <div
@@ -227,7 +230,7 @@ function removeCatalogItem(row) {
           <div class="info-card" style="margin-bottom: 12px">
             <div class="card-top">
               <div class="card-title">{{ activeGraphProject?.name || '电子对抗知识图谱预览' }}</div>
-              <span style="font-size: 12px; color: var(--primary)">
+              <span style="font-size: 14px; color: var(--primary)">
                 节点 {{ activeGraphProject?.nodes || 0 }} · 关系边 {{ activeGraphProject?.edges || 0 }}
               </span>
             </div>
@@ -270,12 +273,12 @@ function removeCatalogItem(row) {
         <div class="content-pane">
           <el-table :data="filteredUdfs" border stripe>
             <el-table-column prop="name" label="名称" width="190" />
-            <el-table-column prop="type" label="类型" width="85">
+            <el-table-column prop="type" label="类型" width="108">
               <template #default="{ row }"><el-tag size="small" effect="plain">{{ row.type }}</el-tag></template>
             </el-table-column>
-            <el-table-column prop="method" label="方法名称" width="190" />
-            <el-table-column prop="resultType" label="结果类型" width="90" />
-            <el-table-column prop="status" label="状态" width="90">
+            <el-table-column prop="method" label="方法名称" width="196" />
+            <el-table-column prop="resultType" label="结果类型" width="110" />
+            <el-table-column prop="status" label="状态" width="110">
               <template #default="{ row }">
                 <el-tag size="small" :type="row.status === '已发布' ? 'success' : 'warning'">{{ row.status }}</el-tag>
               </template>
@@ -324,7 +327,7 @@ function removeCatalogItem(row) {
       </div>
       <div class="split-layout">
         <div class="tree-pane" style="width: 185px">
-          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px">系统目录（6）</div>
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px">系统目录（6）</div>
           <div
             v-for="mod in systemModules"
             :key="mod"
@@ -337,7 +340,7 @@ function removeCatalogItem(row) {
           </div>
         </div>
         <div class="tree-pane" style="width: 195px">
-          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px">{{ activeSystemModule }} · 目录树</div>
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px">{{ activeSystemModule }} · 目录树</div>
           <div v-for="c in currentCatalogRows" :key="c.id" class="tree-node active">
             <span>📁 {{ c.name }}</span>
             <span class="ont-nav-count">{{ c.count }}</span>
@@ -347,10 +350,10 @@ function removeCatalogItem(row) {
           <el-table :data="currentCatalogRows" border stripe>
             <el-table-column prop="name" label="名称" width="140" />
             <el-table-column prop="desc" label="描述" min-width="200" />
-            <el-table-column prop="sort" label="排序" width="75" />
-            <el-table-column prop="creator" label="创建人" width="100" />
-            <el-table-column prop="createdAt" label="创建时间" width="160" />
-            <el-table-column label="操作" width="90" fixed="right">
+            <el-table-column prop="sort" label="排序" width="84" />
+            <el-table-column prop="creator" label="创建人" width="106" />
+            <el-table-column prop="createdAt" label="创建时间" width="186" />
+            <el-table-column label="操作" width="96" fixed="right">
               <template #default="{ row }">
                 <el-button link type="danger" size="small" @click="removeCatalogItem(row)">删除</el-button>
               </template>

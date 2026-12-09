@@ -108,7 +108,7 @@ body,
   background: #0d1d33;
   color: var(--text-primary);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
   transition: all 0.18s;
 }
 .back-btn:hover {
@@ -126,7 +126,7 @@ body,
   white-space: nowrap;
 }
 .ont-brand-badge {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 99px;
@@ -160,7 +160,7 @@ body,
   background: rgba(16, 31, 51, 0.7);
   color: var(--text-regular);
   text-decoration: none;
-  font-size: 12px;
+  font-size: 14px;
   transition: all 0.16s;
 }
 .quick-nav-link:hover {
@@ -189,7 +189,7 @@ body,
 }
 
 .ont-nav-group-title {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--text-muted);
@@ -212,7 +212,7 @@ body,
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-regular);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   text-align: left;
   transition: all 0.15s;
@@ -231,7 +231,7 @@ body,
 }
 
 .ont-nav-count {
-  font-size: 11px;
+  font-size: 14px;
   padding: 1px 6px;
   border-radius: 10px;
   background: #12243b;
@@ -267,7 +267,7 @@ body,
 }
 .panel-title-block p {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 
@@ -297,7 +297,7 @@ body,
   padding: 12px 14px;
 }
 .kpi-card .kpi-label {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 .kpi-card .kpi-val {
@@ -308,7 +308,7 @@ body,
 }
 .kpi-card .kpi-sub {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -342,7 +342,7 @@ body,
   color: #edf5ff;
 }
 .card-desc {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--text-secondary);
   margin: 0 0 10px;
@@ -351,7 +351,7 @@ body,
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-muted);
   border-top: 1px solid var(--border-light);
   padding-top: 9px;
@@ -381,7 +381,7 @@ body,
   justify-content: space-between;
   padding: 7px 10px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-regular);
   cursor: pointer;
   margin-bottom: 3px;
@@ -418,7 +418,7 @@ body,
   background: #0d1c30;
   text-align: center;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
   transition: all 0.16s;
@@ -454,7 +454,7 @@ body,
   margin: 8px 0 10px;
 }
 .step-pill {
-  font-size: 11px;
+  font-size: 14px;
   padding: 2px 8px;
   border-radius: 4px;
   background: #132842;

@@ -353,8 +353,8 @@ const validNearby = computed(() => (props.nearbyBases || [])
   backdrop-filter: blur(4px);
 }
 .geo-dot { width: 6px; height: 6px; border-radius: 50%; background: #64b8ff; box-shadow: 0 0 8px #64b8ff; }
-.geo-badge b { font-family: Consolas, monospace; font-size: 12px; letter-spacing: 0.6px; color: #dcecff; }
-.geo-badge em { font-style: normal; font-size: 12px; color: #7c93ad; }
+.geo-badge b { font-family: Consolas, monospace; font-size: 14px; letter-spacing: 0.6px; color: #dcecff; }
+.geo-badge em { font-style: normal; font-size: 14px; color: #7c93ad; }
 
 .geo-controls {
   position: absolute;
@@ -376,7 +376,7 @@ const validNearby = computed(() => (props.nearbyBases || [])
   border-radius: 3px;
   background: rgba(8, 20, 36, 0.88);
   color: #c5d4e4;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   transition: border-color 0.18s ease, color 0.18s ease;
 }
@@ -394,7 +394,7 @@ const validNearby = computed(() => (props.nearbyBases || [])
   border-radius: 3px;
   background: rgba(6, 16, 28, 0.86);
   font-family: Consolas, monospace;
-  font-size: 12px;
+  font-size: 14px;
   color: #9fc9ee;
 }
 .geo-coords em { font-style: normal; color: #5a6b80; }

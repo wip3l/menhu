@@ -12,6 +12,7 @@ import { appStore } from './store'
 import './styles/theme.css'
 import './styles/global.css'
 import './assets/iconfont.css'
+import '../../src/shared/min-font-14.css'
 
 const i18n = createI18n({
   legacy: false,

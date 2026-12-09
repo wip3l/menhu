@@ -46,7 +46,7 @@
 .fusion-page .page-heading p {
   margin: 0;
   padding-left: 12px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--custom-text-color-secondary);
 }
@@ -76,7 +76,7 @@
 }
 .fusion-page .fusion-toolbar .toolbar-field label {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-secondary);
   white-space: nowrap;
 }
@@ -118,7 +118,7 @@
 }
 .fusion-page .fusion-toolbar .toolbar-meta .toolbar-tip {
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
   white-space: nowrap;
   overflow: hidden;
@@ -127,7 +127,7 @@
 /* 计数永不收缩:空间不够时先让提示文字缩短 */
 .fusion-page .fusion-toolbar .toolbar-meta .toolbar-count {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-secondary);
   white-space: nowrap;
 }
@@ -215,7 +215,7 @@
   width: 350px;
 }
 .fusion-page .fusion-filters .filter-field label {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 16px;
   color: var(--custom-text-color-secondary);
   white-space: nowrap;
@@ -257,12 +257,12 @@
   color: var(--custom-text-color-primary);
 }
 .fusion-page .table-summary .summary-count {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
   font-variant-numeric: tabular-nums;
 }
 .fusion-page .table-summary .summary-right {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-secondary);
 }
 
@@ -335,7 +335,7 @@
 }
 .fusion-detail .info-item label {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
   margin-bottom: 5px;
 }
@@ -363,7 +363,7 @@
   background: var(--custom-color-primary);
 }
 .fusion-detail .detail-subtitle {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
   margin: 0 0 12px;
 }
@@ -375,7 +375,7 @@
 }
 .fusion-detail .detail-footnote {
   padding-top: 12px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
 }
 .fusion-detail .model-card {
@@ -428,7 +428,7 @@
   background: transparent;
   color: var(--custom-text-color-secondary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 18px;
 }
 .fusion-page .fusion-stats-wrap .stats-collapse:hover {
@@ -474,7 +474,7 @@
 .fusion-page .fusion-stats .stat-card small {
   display: block;
   color: var(--custom-text-color-secondary);
-  font-size: 12px;
+  font-size: 14px;
 }
 .fusion-page .fusion-stats .stat-card strong {
   display: block;
@@ -555,7 +555,7 @@
 .fusion-list-page .fusion-filter-section h3 {
   margin: 0 0 11px;
   color: #c8d9ea;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .fusion-list-page .fusion-stats {
@@ -577,7 +577,7 @@
   background: linear-gradient(145deg, #102139 0%, #0b192a 72%);
 }
 .fusion-list-page .fusion-stats .stat-card:disabled { cursor: default; }
-.fusion-list-page .fusion-stats .stat-card span { font-size: 12px; line-height: 1.35; }
+.fusion-list-page .fusion-stats .stat-card span { font-size: 14px; line-height: 1.35; }
 .fusion-list-page .fusion-stats .stat-card strong { flex: none; font-size: 19px; line-height: 1; }
 .fusion-list-page .fusion-stats .stat-card:hover,
 .fusion-list-page .fusion-stats .stat-card.is-active {
@@ -599,7 +599,7 @@
 .fusion-list-page .fusion-mode-tabs .el-tabs__item {
   height: 40px;
   color: #91a8c1;
-  font-size: 13px;
+  font-size: 14px;
 }
 .fusion-list-page .fusion-mode-tabs .el-tabs__item:hover,
 .fusion-list-page .fusion-mode-tabs .el-tabs__item.is-active {
@@ -694,18 +694,18 @@
 }
 .source-objects-page .target-filter-info strong,
 .source-objects-page .target-filter-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.source-objects-page .target-filter-info strong { color: #dceafa; font-size: 12px; }
-.source-objects-page .target-filter-info span { color: #8fa8c2; font-size: 12px; }
+.source-objects-page .target-filter-info strong { color: #dceafa; font-size: 14px; }
+.source-objects-page .target-filter-info span { color: #8fa8c2; font-size: 14px; }
 .source-objects-page .target-archive-button {
   padding: 4px 2px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .source-objects-page .target-archive-label {
   display: inline-flex;
   align-items: center;
   gap: 7px;
 }
-.source-objects-page .target-archive-button .iconfont { font-size: 13px; }
+.source-objects-page .target-archive-button .iconfont { font-size: 14px; }
 .fusion-list-page .fusion-results-panel {
   display: flex;
   flex-direction: column;
@@ -724,7 +724,7 @@
   align-items: center;
   gap: 7px;
   color: #6bd6a4;
-  font-size: 12px;
+  font-size: 14px;
 }
 .source-objects-page .receiving-indicator i {
   width: 7px;
@@ -777,7 +777,7 @@
   height: 44px;
   background: #102139;
   color: #d9e8f7;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .fusion-list-page .fusion-table-wrap .el-table__body tr:hover > td.el-table__cell {

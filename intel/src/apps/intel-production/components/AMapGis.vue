@@ -890,7 +890,7 @@ onBeforeUnmount(() => {
   border-radius: 3px;
   background: rgba(8, 20, 35, 0.82);
   color: #e6f1fc;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.3;
   white-space: nowrap;
   pointer-events: auto;
@@ -993,7 +993,7 @@ onBeforeUnmount(() => {
     top: -14px;
     display: block;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 14px;
     color: var(--kind-color, #5298ff);
     text-shadow:

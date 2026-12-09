@@ -55,16 +55,16 @@
           <el-table-column prop="scope" :label="$t('intelProduction.views.emActivity.list.scope')" min-width="170" show-overflow-tooltip />
           <el-table-column prop="range" :label="$t('intelProduction.timeRange')" min-width="170" />
           <el-table-column prop="area" :label="$t('intelProduction.views.emActivity.filters.area')" min-width="140" show-overflow-tooltip />
-          <el-table-column prop="targets" :label="$t('intelProduction.views.emActivity.col.fusedTargets')" width="90" align="center" />
-          <el-table-column prop="emitters" :label="$t('intelProduction.views.emActivity.col.emitters')" width="86" align="center" />
-          <el-table-column prop="comms" :label="$t('intelProduction.views.emActivity.col.commTargets')" width="90" align="center" />
-          <el-table-column prop="creator" :label="$t('intelProduction.views.emActivity.list.creator')" width="88" />
-          <el-table-column prop="created" :label="$t('intelProduction.views.emActivity.list.created')" min-width="150" />
-          <el-table-column prop="lastRun" :label="$t('intelProduction.views.emActivity.list.lastRun')" min-width="150" />
-          <el-table-column :label="$t('intelProduction.status')" width="96" align="center">
+          <el-table-column prop="targets" :label="$t('intelProduction.views.emActivity.col.fusedTargets')" width="112" align="center" />
+          <el-table-column prop="emitters" :label="$t('intelProduction.views.emActivity.col.emitters')" width="106" align="center" />
+          <el-table-column prop="comms" :label="$t('intelProduction.views.emActivity.col.commTargets')" width="112" align="center" />
+          <el-table-column prop="creator" :label="$t('intelProduction.views.emActivity.list.creator')" width="98" />
+          <el-table-column prop="created" :label="$t('intelProduction.views.emActivity.list.created')" min-width="174" />
+          <el-table-column prop="lastRun" :label="$t('intelProduction.views.emActivity.list.lastRun')" min-width="174" />
+          <el-table-column :label="$t('intelProduction.status')" width="112" align="center">
             <template #default="{ row }"><el-tag :type="STATUS_TAG[row.status]" size="small">{{ statusLabel(row.status) }}</el-tag></template>
           </el-table-column>
-          <el-table-column :label="$t('intelProduction.views.emActivity.list.hasResult')" width="90" align="center">
+          <el-table-column :label="$t('intelProduction.views.emActivity.list.hasResult')" width="106" align="center">
             <template #default="{ row }">{{ row.hasResult ? $t('intelProduction.views.emActivity.list.yes') : $t('intelProduction.views.emActivity.list.no') }}</template>
           </el-table-column>
           <el-table-column :label="$t('intelProduction.operation')" width="236" fixed="right">
@@ -262,11 +262,11 @@
                 </ChartPanel>
                 <ChartPanel title="典型空域雷达开关机规律特征" note="统计各关注空域高频开机点、关机静默段与主关联辐射源">
                   <el-table :data="radarSwitchRows" height="290" size="small">
-                    <el-table-column prop="area" label="监测空域" width="128" />
-                    <el-table-column prop="radar" label="主关联雷达" min-width="118" show-overflow-tooltip />
-                    <el-table-column prop="onZone" label="高频开机区段" min-width="115" show-overflow-tooltip />
-                    <el-table-column prop="offZone" label="高频关机/静默段" min-width="120" show-overflow-tooltip />
-                    <el-table-column prop="rate" label="切换频次" width="84" align="center" />
+                    <el-table-column prop="area" label="监测空域" width="136" />
+                    <el-table-column prop="radar" label="主关联雷达" min-width="126" show-overflow-tooltip />
+                    <el-table-column prop="onZone" label="高频开机区段" min-width="136" show-overflow-tooltip />
+                    <el-table-column prop="offZone" label="高频关机/静默段" min-width="148" show-overflow-tooltip />
+                    <el-table-column prop="rate" label="切换频次" width="102" align="center" />
                   </el-table>
                 </ChartPanel>
               </div>
@@ -288,11 +288,11 @@
                 </ChartPanel>
                 <ChartPanel title="通信目标调制样式、工作频率与带宽规律明细" note="汇总摩洛哥及周边方向主力机载电台与数据链参数使用规律">
                   <el-table :data="commModBwRows" height="270" size="small">
-                    <el-table-column prop="modulation" label="调制样式" width="110" />
-                    <el-table-column prop="freqBand" label="工作频率区间" min-width="135" />
-                    <el-table-column prop="bandwidth" label="典型带宽" width="94" align="center" />
-                    <el-table-column prop="radio" label="典型电台/数据链" min-width="115" show-overflow-tooltip />
-                    <el-table-column prop="pattern" label="使用规律特征" min-width="145" show-overflow-tooltip />
+                    <el-table-column prop="modulation" label="调制样式" width="118" />
+                    <el-table-column prop="freqBand" label="工作频率区间" min-width="142" />
+                    <el-table-column prop="bandwidth" label="典型带宽" width="106" align="center" />
+                    <el-table-column prop="radio" label="典型电台/数据链" min-width="148" show-overflow-tooltip />
+                    <el-table-column prop="pattern" label="使用规律特征" min-width="156" show-overflow-tooltip />
                   </el-table>
                 </ChartPanel>
               </div>
@@ -577,7 +577,7 @@ const overviewCards = computed(() => {
 const radarHourOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { ...GRID, left: 46 },
-  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 1 } }),
+  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 1 } }),
   yAxis: valAxis(T('chart.activityCount')),
   series: [barSeries(T('chart.radarActivity'), data.value.radar.hourMain, ACCENT)],
 }))
@@ -613,7 +613,7 @@ const radarMonthlyOption = computed(() => ({
 const radarDailyOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { ...GRID },
-  xAxis: catAxis(data.value.radar.daily.labels, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 4, formatter: (v) => v.slice(5) } }),
+  xAxis: catAxis(data.value.radar.daily.labels, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 4, formatter: (v) => v.slice(5) } }),
   yAxis: valAxis(T('chart.activityCount')),
   series: [lineSeries(T('chart.radarActivity'), data.value.radar.daily.values, '#e6b01d', { areaStyle: { color: 'rgba(230,176,29,0.12)' } })],
 }))
@@ -642,7 +642,7 @@ const paramHistOption = (param) => ({
   tooltip: { ...TOOLTIP },
   legend: legend(),
   grid: { ...GRID, left: 44, bottom: 62 },
-  xAxis: catAxis(param.labels, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 0, rotate: 26 } }),
+  xAxis: catAxis(param.labels, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 0, rotate: 26 } }),
   yAxis: valAxis(T('chart.observations')),
   series: param.series.map((s, i) => ({
     name: s.name,
@@ -663,8 +663,8 @@ const paramTrendOption = computed(() => {
     valAxis(name, {
       position,
       offset,
-      nameTextStyle: { color, fontSize: 11 },
-      axisLabel: { color, fontSize: 11 },
+      nameTextStyle: { color, fontSize: 14 },
+      axisLabel: { color, fontSize: 14 },
       axisLine: { show: true, lineStyle: { color } },
       splitLine: hideSplit ? { show: false } : { lineStyle: { color: '#16273d' } },
     })
@@ -690,7 +690,7 @@ const paramTrendOption = computed(() => {
 const signalOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { ...GRID, left: 60, bottom: 62 },
-  xAxis: catAxis(data.value.comm.signalDist.labels, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 0, rotate: 22 } }),
+  xAxis: catAxis(data.value.comm.signalDist.labels, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 0, rotate: 22 } }),
   yAxis: valAxis(T('chart.occurrences')),
   series: [barSeries(T('chart.signalOccurrences'), data.value.comm.signalDist.values, '#5298ff')],
 }))
@@ -746,7 +746,7 @@ const linkProfileOption = computed(() => {
     // 双 Y 轴的第二轴名绘制在右上角,图例同样置顶会互相压字,因此图例移至底部
     legend: legend({ top: 'auto', bottom: 0, left: 'center', right: 'auto' }),
     grid: { ...GRID, bottom: 62 },
-    xAxis: catAxis(p.labels, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 3 } }),
+    xAxis: catAxis(p.labels, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 3 } }),
     yAxis: [valAxis(T('chart.altitude')), valAxis(T('chart.eventCount'), { splitLine: { show: false }, minInterval: 1 })],
     series: [
       barSeries(T('chart.altitude'), p.alt, 'rgba(239,119,119,0.55)', { barMaxWidth: 14 }),
@@ -758,7 +758,7 @@ const linkStageOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   legend: legend(),
   grid: { ...GRID, bottom: 78 },
-  xAxis: catAxis(data.value.trackLink.stages, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 0, rotate: 26 } }),
+  xAxis: catAxis(data.value.trackLink.stages, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 0, rotate: 26 } }),
   yAxis: valAxis(T('chart.statusRecords')),
   series: [
     barSeries(T('chart.radarStatusRecords'), data.value.trackLink.stageRadar, ACCENT),
@@ -786,7 +786,7 @@ const freqHeatOption = computed(() => {
     },
     grid: { left: 138, right: 30, top: 16, bottom: 62 },
     xAxis: catAxis(m.periods),
-    yAxis: catAxis(m.freqs, { axisLabel: { color: '#a6b0c0', fontSize: 12 } }),
+    yAxis: catAxis(m.freqs, { axisLabel: { color: '#a6b0c0', fontSize: 14 } }),
     visualMap: heatVisualMap(max, { orient: 'vertical', left: 6, top: 'center', itemHeight: 90 }),
     series: [
       {
@@ -824,14 +824,14 @@ const radarSwitchHeatOption = computed(() => {
       formatter: (p) => `${RADAR_SWITCH_AREAS[p.value[1]]}<br/>${RADAR_SWITCH_PHASES[p.value[0]]}：<b>${p.value[2]} 次</b>`,
     },
     grid: { left: 132, right: 20, top: 14, bottom: 44 },
-    xAxis: catAxis(RADAR_SWITCH_PHASES, { axisLabel: { color: '#a6b0c0', fontSize: 12 } }),
-    yAxis: catAxis(RADAR_SWITCH_AREAS, { axisLabel: { color: '#a6b0c0', fontSize: 11 } }),
+    xAxis: catAxis(RADAR_SWITCH_PHASES, { axisLabel: { color: '#a6b0c0', fontSize: 14 } }),
+    yAxis: catAxis(RADAR_SWITCH_AREAS, { axisLabel: { color: '#a6b0c0', fontSize: 14 } }),
     visualMap: heatVisualMap(34, { orient: 'vertical', left: 2, top: 'center', itemHeight: 82 }),
     series: [
       {
         type: 'heatmap',
         data: pts,
-        label: { show: true, color: '#f1f5f9', fontSize: 11 },
+        label: { show: true, color: '#f1f5f9', fontSize: 14 },
         itemStyle: { borderColor: '#16161a', borderWidth: 1 },
       },
     ],
@@ -862,7 +862,7 @@ const commModBwOption = computed(() => {
     tooltip: { ...TOOLTIP },
     legend: legend(),
     grid: { ...GRID, left: 54, right: 58, bottom: 48, top: 40 },
-    xAxis: catAxis(mods, { axisLabel: { color: '#a6b0c0', fontSize: 11, interval: 0 } }),
+    xAxis: catAxis(mods, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 0 } }),
     yAxis: [
       valAxis('截获频次'),
       { ...valAxis('典型带宽(kHz)'), type: 'log', min: 10, max: 20000, splitLine: { show: false } },
@@ -896,7 +896,7 @@ const freqCompareOption = computed(() => {
     tooltip: { ...TOOLTIP },
     legend: legend(),
     grid: { ...GRID, bottom: 46 },
-    xAxis: catAxis(c.labels, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 0 } }),
+    xAxis: catAxis(c.labels, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 0 } }),
     yAxis: valAxis(T('chart.observations')),
     series: [
       barSeries(T('freq.radarFreq'), c.radar, ACCENT, { barMaxWidth: 56 }),
@@ -935,7 +935,7 @@ const sourcePosOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { ...GRID, left: 90, bottom: 46 },
   xAxis: valAxis(T('chart.statusRecords')),
-  yAxis: catAxis(data.value.trackLink.posStats.map((p) => p.level), { axisLabel: { color: '#a6b0c0', fontSize: 12 } }),
+  yAxis: catAxis(data.value.trackLink.posStats.map((p) => p.level), { axisLabel: { color: '#a6b0c0', fontSize: 14 } }),
   series: [
     barSeries(T('chart.statusRecords'), data.value.trackLink.posStats.map((p) => p.count), '#7e5cf3', {
       barMaxWidth: 22,
@@ -973,7 +973,7 @@ const radarArchiveCards = computed(() => {
 const archiveHourOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { ...GRID, left: 46 },
-  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 1 } }),
+  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 1 } }),
   yAxis: valAxis(T('chart.activityCount')),
   series: [barSeries(T('chart.radarActivity'), radarArchive.value.hour, ACCENT)],
 }))
@@ -1034,7 +1034,7 @@ const openArchiveFromSource = (row) => {
   gap: 8px;
   line-height: 1.6;
   color: #c8d2e0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .em-grade-item .el-tag {
   flex-shrink: 0;
@@ -1082,7 +1082,7 @@ const openArchiveFromSource = (row) => {
   background: #ef7777;
 }
 .em-cond-count {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
 }
 .em-cond-head .el-button {
@@ -1105,7 +1105,7 @@ const openArchiveFromSource = (row) => {
   min-width: 0;
 }
 .em-cond-field > span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-secondary);
 }
 .em-cond-field :deep(.el-select) {
@@ -1134,7 +1134,7 @@ const openArchiveFromSource = (row) => {
   padding: 0;
 }
 .ip-em :deep(.el-alert .el-alert__title) {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--custom-text-color-regular);
 }

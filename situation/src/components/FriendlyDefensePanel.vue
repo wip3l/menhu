@@ -215,7 +215,7 @@ function submitAsset() {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .defense-scroll {
   flex: 1;
@@ -241,7 +241,7 @@ function submitAsset() {
 }
 .def-section > header strong {
   color: #e0f1fc;
-  font-size: 13px;
+  font-size: 14px;
 }
 .ring-toggle {
   display: inline-flex;
@@ -288,7 +288,7 @@ function submitAsset() {
   border: 1px solid #355e7a;
   background: #11293b;
   color: #8cd0f4;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 .weight-grid {
@@ -301,7 +301,7 @@ function submitAsset() {
   flex-direction: column;
   gap: 4px;
   color: #9ab7cb;
-  font-size: 11px;
+  font-size: 14px;
 }
 .weight-grid input {
   height: 28px;
@@ -314,7 +314,7 @@ function submitAsset() {
 .def-note {
   margin: 8px 0 0;
   color: #7c9bb0;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .add-asset-form {
@@ -335,7 +335,7 @@ function submitAsset() {
   border: 1px solid #2d516b;
   background: #0a1722;
   color: #e2f1fa;
-  font-size: 12px;
+  font-size: 14px;
 }
 .add-row {
   display: grid;
@@ -379,10 +379,10 @@ function submitAsset() {
 }
 .asset-check strong {
   color: #e4f3fc;
-  font-size: 12px;
+  font-size: 14px;
 }
 .priority-tag {
-  font-size: 10px;
+  font-size: 14px;
   padding: 1px 6px;
   border-radius: 2px;
   background: rgba(46, 204, 138, 0.16);
@@ -391,7 +391,7 @@ function submitAsset() {
 .asset-card p {
   margin: 5px 0 7px;
   color: #8faac0;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .asset-foot {
@@ -402,7 +402,7 @@ function submitAsset() {
 }
 .asset-foot small {
   color: #799ab2;
-  font-size: 11px;
+  font-size: 14px;
 }
 .asset-ops {
   display: flex;
@@ -414,7 +414,7 @@ function submitAsset() {
   border: 1px solid #355d78;
   background: #122b3e;
   color: #8ed1f5;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 .asset-ops button.danger {

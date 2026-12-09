@@ -137,7 +137,7 @@ defineExpose({ openDialog })
   border-radius: 4px;
   background: #091727;
   color: #c5d4e4;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -175,7 +175,7 @@ defineExpose({ openDialog })
   border-radius: 8px;
   background: #64b8ff;
   color: #081525;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

@@ -337,13 +337,13 @@ const summary = computed(() => {
 
 .zs-title-row h3 {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: #f2f7ff;
 }
 
 .zs-sub {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 
@@ -363,7 +363,7 @@ const summary = computed(() => {
   margin: 4px 0 0;
   padding: 12px 0;
   color: var(--o-muted);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .zs-kpis {
@@ -384,7 +384,7 @@ const summary = computed(() => {
 }
 
 .zs-kpi-k {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 
@@ -400,7 +400,7 @@ const summary = computed(() => {
 .zs-kpi-v.is-amber { color: #fcd34d; }
 
 .zs-kpi-s {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-dim);
 }
 
@@ -423,13 +423,13 @@ const summary = computed(() => {
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #cfe4fa;
 }
 
 .zs-hint {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--o-dim);
 }
@@ -464,7 +464,7 @@ const summary = computed(() => {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .rank-name {
@@ -486,7 +486,7 @@ const summary = computed(() => {
 
 .rank-sub {
   margin: 3px 0 5px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-dim);
 }
 
@@ -515,7 +515,7 @@ const summary = computed(() => {
 }
 
 .mini-bar-num {
-  font-size: 10.5px;
+  font-size: 14px;
   color: #cfe4fa;
   margin-bottom: 3px;
 }
@@ -528,7 +528,7 @@ const summary = computed(() => {
 }
 
 .mini-bar-lbl {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-muted);
   margin-top: 5px;
 }
@@ -541,7 +541,7 @@ const summary = computed(() => {
   margin: 10px 0 0;
   padding-top: 8px;
   border-top: 1px dashed rgba(73, 139, 222, 0.18);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--o-dim);
 }
@@ -555,7 +555,7 @@ const summary = computed(() => {
 .cb-top {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--o-text-sub);
   margin-bottom: 4px;
 }
@@ -575,7 +575,7 @@ const summary = computed(() => {
   border-radius: 3px;
   background: rgba(56, 152, 245, 0.09);
   color: #b7d7f4;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 @media (max-width: 780px) {

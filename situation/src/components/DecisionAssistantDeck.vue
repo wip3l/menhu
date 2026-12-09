@@ -184,7 +184,7 @@ onMounted(() => {
   background: rgba(12, 24, 40, 0.94);
   border: 1px solid #264366;
   color: #e2effb;
-  font-size: 12px;
+  font-size: 14px;
 }
 .dd-head {
   display: flex;
@@ -200,7 +200,7 @@ onMounted(() => {
 }
 .dd-title strong {
   color: #64b8ff;
-  font-size: 12.5px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .dd-target-select {
@@ -211,7 +211,7 @@ onMounted(() => {
   border: 1px solid #2a486b;
   background: #081524;
   color: #e4f2ff;
-  font-size: 11px;
+  font-size: 14px;
 }
 .dd-head-actions {
   display: flex;
@@ -225,7 +225,7 @@ onMounted(() => {
   border: 1px solid #4ea9f8;
   background: #64b8ff;
   color: #061424;
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -250,7 +250,7 @@ onMounted(() => {
   border: 1px solid #2a486b;
   background: #0d1d31;
   color: #bed7f0;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 .dd-pill:hover,
@@ -279,14 +279,14 @@ onMounted(() => {
   align-items: center;
   margin-bottom: 6px;
   color: #7cc5ff;
-  font-size: 12px;
+  font-size: 14px;
 }
 .dd-card time {
-  font-size: 10.5px;
+  font-size: 14px;
   color: #7c97b3;
 }
 .dd-kv-tag {
-  font-size: 11px;
+  font-size: 14px;
   color: #9ed2ff;
   margin-bottom: 6px;
 }
@@ -304,15 +304,15 @@ onMounted(() => {
   flex-direction: column;
 }
 .dd-param small {
-  font-size: 10px;
+  font-size: 14px;
   color: #849fb9;
 }
 .dd-param strong {
-  font-size: 11px;
+  font-size: 14px;
   color: #e7f3ff;
 }
 .dd-subhead {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: #9ec5ea;
   margin: 6px 0 4px;
@@ -323,7 +323,7 @@ onMounted(() => {
 .dd-bar-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 14px;
   margin-bottom: 2px;
 }
 .dd-bar-track {
@@ -346,20 +346,20 @@ onMounted(() => {
 }
 .dd-note {
   display: block;
-  font-size: 10.5px;
+  font-size: 14px;
   color: #85a0bb;
   margin-top: 2px;
 }
 .dd-summary {
   margin: 6px 0 0;
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: #c5daf0;
 }
 .dd-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 14px;
 }
 .dd-table th,
 .dd-table td {
@@ -385,11 +385,11 @@ onMounted(() => {
   flex-direction: column;
 }
 .dd-metric-strip small {
-  font-size: 10px;
+  font-size: 14px;
   color: #849fb9;
 }
 .dd-metric-strip strong {
-  font-size: 12.5px;
+  font-size: 14px;
   color: #64b8ff;
 }
 .dd-threat-banner {
@@ -404,7 +404,7 @@ onMounted(() => {
   margin-bottom: 6px;
 }
 .dd-report-block {
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 1.5;
   margin-bottom: 4px;
   color: #cde0f3;
@@ -412,7 +412,7 @@ onMounted(() => {
 .dd-evidence {
   margin: 4px 0 0 16px;
   padding: 0;
-  font-size: 11px;
+  font-size: 14px;
   color: #9cb8d4;
 }
 .dd-plan-card {
@@ -436,7 +436,7 @@ onMounted(() => {
   margin-bottom: 3px;
 }
 .dd-prio {
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   padding: 1px 5px;
   border-radius: 3px;
@@ -452,19 +452,19 @@ onMounted(() => {
   color: #8ccaff;
 }
 .dd-plan-meta {
-  font-size: 10.5px;
+  font-size: 14px;
   color: #84a0bc;
   margin-bottom: 4px;
 }
 .dd-plan-steps {
   margin: 0 0 5px 16px;
   padding: 0;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.45;
   color: #d0e2f4;
 }
 .dd-plan-foot {
-  font-size: 10.5px;
+  font-size: 14px;
   line-height: 1.45;
   color: #9ab6d2;
 }

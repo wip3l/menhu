@@ -58,12 +58,12 @@
           </el-table-column>
           <el-table-column prop="range" :label="$t('intelProduction.views.areaActivity.filters.analysisRange')" min-width="170" />
           <el-table-column prop="scope" :label="$t('intelProduction.views.areaActivity.list.scope')" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="creator" :label="$t('intelProduction.creator')" min-width="88" />
-          <el-table-column prop="lastRun" :label="$t('intelProduction.lastAnalysisTime')" min-width="150" />
-          <el-table-column :label="$t('intelProduction.status')" min-width="96" align="center">
+          <el-table-column prop="creator" :label="$t('intelProduction.creator')" min-width="98" />
+          <el-table-column prop="lastRun" :label="$t('intelProduction.lastAnalysisTime')" min-width="174" />
+          <el-table-column :label="$t('intelProduction.status')" min-width="112" align="center">
             <template #default="{ row }"><el-tag :type="STATUS_TAG[row.status]" size="small">{{ statusLabel(row.status) }}</el-tag></template>
           </el-table-column>
-          <el-table-column :label="$t('intelProduction.views.areaActivity.list.archived')" min-width="90" align="center">
+          <el-table-column :label="$t('intelProduction.views.areaActivity.list.archived')" min-width="106" align="center">
             <template #default="{ row }">{{ row.archived ? $t('intelProduction.views.areaActivity.list.yes') : $t('intelProduction.views.areaActivity.list.no') }}</template>
           </el-table-column>
           <el-table-column :label="$t('intelProduction.operation')" width="200" fixed="right">
@@ -133,9 +133,9 @@
                   <div class="kv-item"><span class="kv-label">{{ $t('intelProduction.views.areaActivity.hot.trend') }}</span><span class="kv-value">{{ $t('intelProduction.views.areaActivity.hot.trendText') }}</span></div>
                 </div>
                 <el-table :data="hotSectorRows" size="small" height="170">
-                  <el-table-column prop="sector" label="高密空域栅格" min-width="115" />
-                  <el-table-column prop="coord" label="核心坐标" min-width="120" />
-                  <el-table-column prop="density" label="热力密度" width="84" align="center" />
+                  <el-table-column prop="sector" label="高密空域栅格" min-width="132" />
+                  <el-table-column prop="coord" label="核心坐标" min-width="136" />
+                  <el-table-column prop="density" label="热力密度" width="102" align="center" />
                   <el-table-column prop="dominant" label="高频机型" min-width="120" show-overflow-tooltip />
                 </el-table>
               </ChartPanel>
@@ -177,24 +177,24 @@
           <AMapGis :areas="managedAreas" height="100%" />
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between">
-          <span style="font-size: 13px; color: #b7c2d4">当前纳管空域 {{ managedAreas.length }} 个，支持动态调整监测范围或划定新空域并实时联动热力分析</span>
+          <span style="font-size: 14px; color: #b7c2d4">当前纳管空域 {{ managedAreas.length }} 个，支持动态调整监测范围或划定新空域并实时联动热力分析</span>
           <el-button type="primary" size="small" @click="startNewArea"><i class="iconfont icon-add"></i>&nbsp;新增监测区域</el-button>
         </div>
         <el-table :data="managedAreas" size="small" height="220" highlight-current-row @row-click="editManagedArea">
           <el-table-column prop="id" label="编码" width="90" />
           <el-table-column prop="name" label="区域名称" min-width="140" />
-          <el-table-column label="类型" width="92" align="center">
+          <el-table-column label="类型" width="114" align="center">
             <template #default="{ row }">
               <el-tag :type="row.kind === 'task' ? 'danger' : 'info'" size="small" effect="plain">{{ row.kind === 'task' ? '任务区域' : '普通区域' }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="taskKind" label="任务性质" width="90" align="center">
+          <el-table-column prop="taskKind" label="任务性质" width="106" align="center">
             <template #default="{ row }">{{ row.taskKind || '—' }}</template>
           </el-table-column>
-          <el-table-column label="中心坐标" min-width="130">
+          <el-table-column label="中心坐标" min-width="145">
             <template #default="{ row }">{{ fmtCoord(row.center[0], row.center[1], 2) }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="150" fixed="right">
+          <el-table-column label="操作" width="212" fixed="right">
             <template #default="{ row }">
               <el-button link type="primary" size="small" @click.stop="editManagedArea(row)">调边界</el-button>
               <el-button link type="success" size="small" @click.stop="analyzeManagedArea(row)">热力分析</el-button>
@@ -203,7 +203,7 @@
           </el-table-column>
         </el-table>
         <div style="padding: 12px 14px; border: 1px solid var(--custom-border-color-light); border-radius: 6px; background: var(--custom-fill-color-light)">
-          <div style="font-size: 13px; font-weight: 600; color: var(--custom-text-color-primary); margin-bottom: 10px">
+          <div style="font-size: 14px; font-weight: 600; color: var(--custom-text-color-primary); margin-bottom: 10px">
             {{ areaForm.isNew ? '新增地理监测空域' : `动态调整区域边界：${areaForm.id}` }}
           </div>
           <el-form label-width="86px" size="small">
@@ -590,7 +590,7 @@ const hourOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   legend: legend(),
   grid: { ...GRID, left: 46 },
-  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 1 } }),
+  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 1 } }),
   yAxis: valAxis(t(`${P}.charts.axisActivityCount`)),
   series: [barSeries(t(`${P}.charts.seriesMainPeriod`), data.value.hourMain, ACCENT), barSeries(t(`${P}.charts.seriesComparePeriod`), data.value.hourCompare, '#e6b01d')],
 }))
@@ -631,7 +631,7 @@ const heatOption = computed(() => {
       formatter: (p) => `${fmtCoord(d.lonBins[p.value[0]], d.latBins[p.value[1]])}<br/>${t(`${P}.charts.trackDensity`)} ${p.value[2]}`,
     },
     grid: { left: 52, right: 20, top: 18, bottom: 64 },
-    xAxis: catAxis(d.lonBins.map((x) => x.toFixed(2)), { axisLabel: { color: '#a6b0c0', fontSize: 12, rotate: 38 } }),
+    xAxis: catAxis(d.lonBins.map((x) => x.toFixed(2)), { axisLabel: { color: '#a6b0c0', fontSize: 14, rotate: 38 } }),
     yAxis: catAxis(d.latBins.map((y) => y.toFixed(2))),
     visualMap: heatVisualMap(24, { orient: 'vertical', left: 4, top: 'center', itemHeight: 80 }),
     series: [{ type: 'heatmap', data: d.data, itemStyle: { borderColor: '#16161a', borderWidth: 1 } }],

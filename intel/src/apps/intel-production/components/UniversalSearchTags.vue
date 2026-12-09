@@ -85,7 +85,7 @@ const removeSingle = (idx) => {
   flex-shrink: 0;
 }
 .ust-label {
-  font-size: 11.5px;
+  font-size: 14px;
   color: #8b9cb0;
   white-space: nowrap;
 }
@@ -107,7 +107,7 @@ const removeSingle = (idx) => {
   border-radius: 3px;
   background: rgba(100, 184, 255, 0.14);
   color: #b8dcff;
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .ust-chip-text {
@@ -159,7 +159,7 @@ const removeSingle = (idx) => {
   padding: 0;
   background: transparent;
   color: #64b8ff;
-  font-size: 11.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 .ust-link:hover {

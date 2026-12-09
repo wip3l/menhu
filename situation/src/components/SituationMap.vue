@@ -3062,7 +3062,7 @@ function renderBattlefieldOverlays() {
     const el = document.createElement('div')
     el.className = 'friendly-asset-marker'
     el.innerHTML = `<span class="fa-dot"></span><span class="fa-label">${asset.name}</span>`
-    el.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:3px;background:rgba(12,38,32,0.92);border:1px solid #39d98a;color:#9cf5c8;font-size:11px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);transform:translate(-12px,-50%);'
+    el.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:3px;background:rgba(12,38,32,0.92);border:1px solid #39d98a;color:#9cf5c8;font-size:14px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.45);transform:translate(-12px,-50%);'
     const dot = el.querySelector('.fa-dot') as HTMLElement | null
     if (dot) dot.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#39d98a;box-shadow:0 0 8px #39d98a;flex:none;'
     const marker = new AMap.Marker({
@@ -3094,7 +3094,7 @@ function renderBattlefieldOverlays() {
     const cLng = gf.polygon.reduce((s, p) => s + p[0], 0) / gf.polygon.length
     const cLat = gf.polygon.reduce((s, p) => s + p[1], 0) / gf.polygon.length
     const tagEl = document.createElement('div')
-    tagEl.style.cssText = `padding:2px 7px;border-radius:3px;background:rgba(28,12,20,0.88);border:1px solid ${gf.color || '#ff4f61'};color:#ffd8de;font-size:11px;white-space:nowrap;pointer-events:none;`
+    tagEl.style.cssText = `padding:2px 7px;border-radius:3px;background:rgba(28,12,20,0.88);border:1px solid ${gf.color || '#ff4f61'};color:#ffd8de;font-size:14px;white-space:nowrap;pointer-events:none;`
     tagEl.textContent = `🛡 ${gf.name} (${gf.riskLevel})`
     const tagMarker = new AMap.Marker({ position: [cLng, cLat], content: tagEl, zIndex: 34 })
     map.add(tagMarker)
@@ -3120,7 +3120,7 @@ function renderBattlefieldOverlays() {
 
     const btn = document.createElement('button')
     btn.type = 'button'
-    btn.style.cssText = `display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:4px;background:${isSel ? 'rgba(20,52,78,0.98)' : 'rgba(9,21,34,0.92)'};border:${isSel ? '2px' : '1px'} solid ${color};color:#eef7ff;font-size:11px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.5);transform:translate(-14px,-50%);`
+    btn.style.cssText = `display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:4px;background:${isSel ? 'rgba(20,52,78,0.98)' : 'rgba(9,21,34,0.92)'};border:${isSel ? '2px' : '1px'} solid ${color};color:#eef7ff;font-size:14px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.5);transform:translate(-14px,-50%);`
     btn.innerHTML = `<i style="width:8px;height:8px;border-radius:50%;background:${color};box-shadow:0 0 8px ${color};flex:none;"></i><strong style="font-weight:600;">${target.id}</strong><span style="color:#b8d7ec;">${target.model} (${target.probability}%)</span><em style="font-style:normal;padding:0 4px;border-radius:2px;background:${color}28;color:${color};font-weight:600;">${assessment.threatScore}分</em>`
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation()

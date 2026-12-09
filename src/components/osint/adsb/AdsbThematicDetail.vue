@@ -447,7 +447,7 @@ function isMilAp(code) {
 
 .detail-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--o-muted);
   line-height: 1.55;
 }
@@ -479,7 +479,7 @@ function isMilAp(code) {
   display: flex;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11px;
+  font-size: 14px;
   margin-bottom: 4px;
 }
 
@@ -507,7 +507,7 @@ function isMilAp(code) {
   display: grid;
   grid-template-columns: 118px minmax(0, 1fr) 82px;
   gap: 9px;
-  font-size: 10.5px;
+  font-size: 14px;
   color: var(--o-dim);
   margin-bottom: 5px;
 }
@@ -528,19 +528,19 @@ function isMilAp(code) {
 }
 
 .relay-lbl {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: #fde68a;
 }
 
 .relay-legend {
-  font-size: 10px;
+  font-size: 14px;
   color: #5fe3cb;
   text-align: right;
 }
 
 .gantt-name {
-  font-size: 11.5px;
+  font-size: 14px;
   color: #c5d4e4;
   white-space: nowrap;
   overflow: hidden;
@@ -558,7 +558,7 @@ function isMilAp(code) {
 }
 
 .gantt-time {
-  font-size: 10.5px;
+  font-size: 14px;
   color: #7ac4ff;
   text-align: right;
 }
@@ -566,7 +566,7 @@ function isMilAp(code) {
 .share-top {
   display: flex;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .play-cell {
@@ -582,13 +582,13 @@ function isMilAp(code) {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-muted);
   margin-bottom: 4px;
 }
 
 .ew-symptom {
   color: #fca5a5;
-  font-size: 12px;
+  font-size: 14px;
 }
 </style>

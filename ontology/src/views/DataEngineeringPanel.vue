@@ -373,7 +373,7 @@ function createSchedule() {
 
       <div class="split-layout">
         <div class="tree-pane">
-          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px">目录分类</div>
+          <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px">目录分类</div>
           <div
             v-for="f in dbFolders"
             :key="f"
@@ -399,15 +399,15 @@ function createSchedule() {
           </div>
           <el-table :data="filteredDatasources" border stripe>
             <el-table-column prop="name" label="名称" width="180" />
-            <el-table-column prop="type" label="类型" width="110">
+            <el-table-column prop="type" label="类型" width="136">
               <template #default="{ row }"><el-tag size="small" effect="plain">{{ row.type }}</el-tag></template>
             </el-table-column>
-            <el-table-column prop="host" label="IP主机名" width="130" />
-            <el-table-column prop="db" label="数据库" width="130" />
-            <el-table-column prop="schema" label="Schema" width="90" />
-            <el-table-column prop="creator" label="创建人" width="100" />
-            <el-table-column prop="createdAt" label="创建时间" width="160" />
-            <el-table-column label="操作" width="210" fixed="right">
+            <el-table-column prop="host" label="IP主机名" width="156" />
+            <el-table-column prop="db" label="数据库" width="140" />
+            <el-table-column prop="schema" label="Schema" width="106" />
+            <el-table-column prop="creator" label="创建人" width="106" />
+            <el-table-column prop="createdAt" label="创建时间" width="186" />
+            <el-table-column label="操作" width="250" fixed="right">
               <template #default="{ row }">
                 <el-button link type="primary" size="small" @click="openDbQuery(row)">数据查询</el-button>
                 <el-button link type="primary" size="small" @click="openDbEdit(row)">编辑</el-button>
@@ -451,15 +451,15 @@ function createSchedule() {
       </el-dialog>
 
       <el-drawer v-model="dbQueryDrawer" :title="`数据查询预览 · ${dbQueryTarget?.name || ''}`" size="640px">
-        <div v-if="dbQueryTarget" style="margin-bottom: 12px; font-size: 12px; color: var(--text-secondary)">
+        <div v-if="dbQueryTarget" style="margin-bottom: 12px; font-size: 14px; color: var(--text-secondary)">
           连接：{{ dbQueryTarget.type }} · {{ dbQueryTarget.host }}:{{ dbQueryTarget.port }}/{{ dbQueryTarget.db }}
         </div>
         <el-table :data="sampleQueryRows" size="small" border>
-          <el-table-column prop="elec_object_id" label="elec_object_id" width="125" />
-          <el-table-column prop="platform_model" label="platform_model" width="150" />
-          <el-table-column prop="radar_model" label="radar_model" width="120" />
-          <el-table-column prop="rf_mhz" label="rf_mhz" width="80" />
-          <el-table-column prop="updated_at" label="updated_at" />
+          <el-table-column prop="elec_object_id" label="elec_object_id" width="156" />
+          <el-table-column prop="platform_model" label="platform_model" width="164" />
+          <el-table-column prop="radar_model" label="radar_model" width="140" />
+          <el-table-column prop="rf_mhz" label="rf_mhz" width="100" />
+          <el-table-column prop="updated_at" label="updated_at" min-width="160" />
         </el-table>
       </el-drawer>
     </template>
@@ -514,11 +514,11 @@ function createSchedule() {
           <el-button size="small" type="danger" plain @click="transferRecords = []">全部删除</el-button>
         </div>
         <el-table :data="transferTab === 'done' ? transferRecords : []" size="small" border>
-          <el-table-column prop="name" label="文件名称" />
-          <el-table-column prop="size" label="大小" width="85" />
-          <el-table-column prop="folder" label="目录" width="75" />
-          <el-table-column prop="status" label="状态" width="85" />
-          <el-table-column label="进度" width="80">
+          <el-table-column prop="name" label="文件名称" min-width="180" />
+          <el-table-column prop="size" label="大小" width="96" />
+          <el-table-column prop="folder" label="目录" width="90" />
+          <el-table-column prop="status" label="状态" width="100" />
+          <el-table-column label="进度" width="92">
             <template #default="{ row }">{{ row.progress }}%</template>
           </el-table-column>
         </el-table>
@@ -546,18 +546,18 @@ function createSchedule() {
         <el-table-column prop="name" label="名称" width="180" />
         <el-table-column prop="desc" label="描述" min-width="230" />
         <el-table-column prop="creator" label="创建人" width="105" />
-        <el-table-column prop="status" label="状态" width="95">
+        <el-table-column prop="status" label="状态" width="110">
           <template #default="{ row }">
             <el-tag size="small" :type="row.status === '已发布' ? 'success' : 'warning'">{{ row.status }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="scheduleStatus" label="调度状态" width="100">
+        <el-table-column prop="scheduleStatus" label="调度状态" width="114">
           <template #default="{ row }">
             <el-tag size="small" :type="row.scheduleStatus === '调度中' ? 'primary' : 'info'">{{ row.scheduleStatus }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="cron" label="触发周期" width="120" />
-        <el-table-column label="操作" width="260" fixed="right">
+        <el-table-column prop="cron" label="触发周期" width="142" />
+        <el-table-column label="操作" width="270" fixed="right">
           <template #default="{ row }">
             <el-button link type="success" size="small" @click="runPipelineNow(row)">立即执行</el-button>
             <el-button link type="primary" size="small" @click="openPolicyDialog(row)">调度策略</el-button>
@@ -628,11 +628,11 @@ function createSchedule() {
       </div>
       <el-table :data="filteredLogs" border stripe>
         <el-table-column prop="instanceName" label="实例名称" min-width="220" />
-        <el-table-column prop="scheduleTime" label="调度时间" width="160" />
-        <el-table-column prop="duration" label="时长(s)" width="85" />
-        <el-table-column prop="runCount" label="次数" width="65" />
-        <el-table-column prop="runType" label="运行类型" width="95" />
-        <el-table-column prop="status" label="运行状态" width="90">
+        <el-table-column prop="scheduleTime" label="调度时间" width="186" />
+        <el-table-column prop="duration" label="时长(s)" width="96" />
+        <el-table-column prop="runCount" label="次数" width="80" />
+        <el-table-column prop="runType" label="运行类型" width="108" />
+        <el-table-column prop="status" label="运行状态" width="108">
           <template #default="{ row }">
             <el-tag size="small" :type="row.status === '成功' ? 'success' : 'danger'">{{ row.status }}</el-tag>
           </template>
@@ -646,7 +646,7 @@ function createSchedule() {
       </el-table>
 
       <el-dialog :model-value="!!activeLogDetail" title="集成任务执行日志" width="580px" @close="activeLogDetail = null">
-        <div v-if="activeLogDetail" style="background: #06101c; border: 1px solid var(--border-light); border-radius: 6px; padding: 14px; font-family: Consolas, monospace; font-size: 12px; line-height: 1.7; color: #b8d6f4">
+        <div v-if="activeLogDetail" style="background: #06101c; border: 1px solid var(--border-light); border-radius: 6px; padding: 14px; font-family: Consolas, monospace; font-size: 14px; line-height: 1.7; color: #b8d6f4">
           <div>[INSTANCE] {{ activeLogDetail.instanceName }}</div>
           <div>[START]    {{ activeLogDetail.startTime }} | [END] {{ activeLogDetail.endTime }} ({{ activeLogDetail.duration }}s)</div>
           <div>[STATUS]   {{ activeLogDetail.status }} (Runs: {{ activeLogDetail.runCount }})</div>
@@ -681,10 +681,10 @@ function createSchedule() {
           </div>
           <el-table :data="filteredSchedules" border stripe>
             <el-table-column prop="name" label="策略名称" width="210" />
-            <el-table-column prop="type" label="执行频率" width="110">
+            <el-table-column prop="type" label="执行频率" width="124">
               <template #default="{ row }"><el-tag size="small">{{ row.type }}</el-tag></template>
             </el-table-column>
-            <el-table-column prop="cron" label="执行时间 / Cron" width="170" />
+            <el-table-column prop="cron" label="执行时间 / Cron" width="192" />
             <el-table-column prop="desc" label="描述" min-width="220" />
             <el-table-column prop="creator" label="创建人" width="100" />
           </el-table>

@@ -44,3 +44,5 @@
 }
 * { scrollbar-width: thin; scrollbar-color: #2d4a6b #0a1424; }
 ::selection { background: #224058; color: #e2ecf5; }
+small { font-size: max(14px, 0.85em); }
+sub, sup { font-size: max(14px, 0.75em); }

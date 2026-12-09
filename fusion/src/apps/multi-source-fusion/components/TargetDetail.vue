@@ -408,26 +408,26 @@ const tabs = computed(() => [
 ])
 
 const memberColumns = computed(() => [
-  { prop: 'type', label: t('multiSourceFusion.objectType'), width: 130 },
-  { prop: 'id', label: t('multiSourceFusion.sourceId'), width: 145 },
+  { prop: 'type', label: t('multiSourceFusion.objectType'), width: 146 },
+  { prop: 'id', label: t('multiSourceFusion.sourceId'), width: 152 },
   { prop: 'name', label: '对象标识与特征', minWidth: 200 },
   { prop: 'device', label: t('multiSourceFusion.sourceDevice'), minWidth: 190, format: deviceLabel },
   { prop: 'position', label: t('multiSourceFusion.latestPositionShort'), minWidth: 240, format: formatPosition },
-  { prop: 'operation', label: t('multiSourceFusion.operation'), width: 90, fixed: 'right' },
+  { prop: 'operation', label: t('multiSourceFusion.operation'), width: 112, fixed: 'right' },
 ])
 
 const trajectoryColumns = computed(() => [
-  { prop: 'businessTime', label: t('multiSourceFusion.businessTime'), width: 180 },
+  { prop: 'businessTime', label: t('multiSourceFusion.businessTime'), width: 190 },
   { prop: 'position', label: t('multiSourceFusion.fusedPosition'), minWidth: 260, format: formatPosition },
   { prop: 'motion', label: t('multiSourceFusion.motion'), minWidth: 180, format: formatMotion },
-  { prop: 'confidence', label: t('multiSourceFusion.confidence'), width: 100, format: (row) => formatConfidence(row.confidence) },
+  { prop: 'confidence', label: t('multiSourceFusion.confidence'), width: 112, format: (row) => formatConfidence(row.confidence) },
 ])
 
 const recognitionColumns = computed(() => [
-  { prop: 'businessTime', label: t('multiSourceFusion.businessTime'), width: 180 },
+  { prop: 'businessTime', label: t('multiSourceFusion.businessTime'), width: 190 },
   { prop: 'source', label: '判定依据', minWidth: 200, format: (row) => translateValue(row.source) || '—' },
   { prop: 'model', label: '推荐/判定型号', minWidth: 170, format: (row) => translateValue(row.model) },
-  { prop: 'category', label: '目标类别', width: 110, format: (row) => optionLabel(targetCategories, row.category) },
+  { prop: 'category', label: '目标类别', width: 118, format: (row) => optionLabel(targetCategories, row.category) },
   {
     prop: 'confidence',
     label: '概率',
@@ -437,8 +437,8 @@ const recognitionColumns = computed(() => [
 ])
 
 const editColumns = computed(() => [
-  { prop: 'time', label: t('multiSourceFusion.editTime'), width: 180 },
-  { prop: 'operator', label: t('multiSourceFusion.editor'), width: 110, format: (row) => translateValue(row.operator) },
+  { prop: 'time', label: t('multiSourceFusion.editTime'), width: 190 },
+  { prop: 'operator', label: t('multiSourceFusion.editor'), width: 118, format: (row) => translateValue(row.operator) },
   { prop: 'summary', label: t('multiSourceFusion.operation'), minWidth: 160, format: (row) => t(row.summary) },
   { prop: 'previous', label: t('multiSourceFusion.before'), minWidth: 220, format: (row) => formatEditState(row.previous) },
   { prop: 'changes', label: t('multiSourceFusion.after'), minWidth: 220, format: (row) => formatEditState(row.changes) },
@@ -486,7 +486,7 @@ const formatEditState = (values = {}) =>
     white-space: nowrap;
     .el-tag__content {
       max-width: none;
-      font-size: 12px;
+      font-size: 14px;
       overflow: visible;
     }
   }
@@ -507,7 +507,7 @@ const formatEditState = (values = {}) =>
   border-radius: 4px;
   background: rgba(230, 176, 29, 0.18);
   color: #f6ce63;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 .inference-links {
@@ -522,7 +522,7 @@ const formatEditState = (values = {}) =>
   height: 28px;
   padding: 0 11px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 14px;
   text-decoration: none;
   transition: opacity 0.15s;
   &:hover {
@@ -554,11 +554,11 @@ const formatEditState = (values = {}) =>
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   span {
-    font-size: 11px;
+    font-size: 14px;
     color: #869db5;
   }
   b {
-    font-size: 12px;
+    font-size: 14px;
     color: #dce9f5;
     font-weight: 500;
   }
@@ -573,7 +573,7 @@ const formatEditState = (values = {}) =>
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 14px;
   color: #9cb4cc;
   small {
     color: #7992ab;
@@ -596,7 +596,7 @@ const formatEditState = (values = {}) =>
 .cand-rank {
   font-weight: 700;
   color: #64b8ff;
-  font-size: 12px;
+  font-size: 14px;
 }
 .cand-name-line {
   display: flex;
@@ -604,17 +604,17 @@ const formatEditState = (values = {}) =>
   gap: 8px;
   strong {
     color: #eef5fc;
-    font-size: 13px;
+    font-size: 14px;
   }
   small {
     color: #8ba3bc;
-    font-size: 11px;
+    font-size: 14px;
   }
 }
 .picked-badge {
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
   background: rgba(30, 187, 108, 0.2);
   color: #4ee396;
 }
@@ -634,7 +634,7 @@ const formatEditState = (values = {}) =>
 }
 .custom-model-label {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: #9cb4cc;
   white-space: nowrap;
 }
@@ -659,7 +659,7 @@ const formatEditState = (values = {}) =>
   span {
     padding: 1px 6px;
     border-radius: 3px;
-    font-size: 11px;
+    font-size: 14px;
     color: #a9c4dc;
     background: rgba(100, 184, 255, 0.12);
   }
@@ -671,7 +671,7 @@ const formatEditState = (values = {}) =>
   b {
     width: 38px;
     text-align: right;
-    font-size: 12px;
+    font-size: 14px;
     color: #f4cc62;
   }
 }
@@ -694,7 +694,7 @@ const formatEditState = (values = {}) =>
   gap: 8px;
 }
 .cand-osint-link {
-  font-size: 12px;
+  font-size: 14px;
   color: #17c7bb;
   text-decoration: none;
   &:hover {
@@ -704,7 +704,7 @@ const formatEditState = (values = {}) =>
 .inference-evidence {
   margin: 10px 0 0;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: 14px;
   color: #98b1c9;
   line-height: 1.65;
 }
@@ -736,7 +736,7 @@ const formatEditState = (values = {}) =>
   }
   p {
     margin: 10px 0 0;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--custom-text-color-secondary);
     line-height: 1.5;
   }

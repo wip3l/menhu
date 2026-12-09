@@ -188,7 +188,7 @@ function pickRow(targetId: string) {
   border-bottom: 2px solid transparent;
   background: transparent;
   color: #8ba9be;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .wb-head nav button.active {
@@ -199,14 +199,14 @@ function pickRow(targetId: string) {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .wb-auto-sync {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   color: #5be59e;
-  font-size: 11px;
+  font-size: 14px;
 }
 .wb-auto-sync i {
   width: 6px;
@@ -217,7 +217,7 @@ function pickRow(targetId: string) {
 }
 .wb-actions a {
   color: #5ce6dc;
-  font-size: 12px;
+  font-size: 14px;
   text-decoration: none;
 }
 .wb-actions a:hover {
@@ -234,7 +234,7 @@ function pickRow(targetId: string) {
 .wb-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 14px;
 }
 .wb-table th {
   text-align: left;
@@ -265,19 +265,19 @@ function pickRow(targetId: string) {
 .wb-table td small {
   display: block;
   color: #7e9eb4;
-  font-size: 11px;
+  font-size: 14px;
 }
 .wb-pill {
   padding: 2px 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .wb-pill.is-adsb { background: rgba(30, 187, 108, 0.18); color: #5be59e; }
 .wb-pill.is-osint { background: rgba(230, 176, 29, 0.18); color: #f5ce62; }
 .dev-badge {
   padding: 2px 7px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .dev-badge.is-dev { background: rgba(255, 104, 121, 0.22); color: #ff8291; }
 .dev-badge.is-ok { background: rgba(30, 187, 108, 0.16); color: #5ce49e; }
@@ -313,10 +313,10 @@ function pickRow(targetId: string) {
 }
 .wb-bl-card header strong {
   color: #eaf6fe;
-  font-size: 12px;
+  font-size: 14px;
 }
 .wb-bl-card header span {
-  font-size: 11px;
+  font-size: 14px;
   padding: 1px 6px;
   border-radius: 3px;
   background: rgba(82, 152, 255, 0.2);
@@ -326,12 +326,12 @@ function pickRow(targetId: string) {
   display: block;
   margin-top: 4px;
   color: #7ea3bc;
-  font-size: 11px;
+  font-size: 14px;
 }
 .wb-bl-card p {
   margin: 7px 0;
   color: #b4cde0;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.55;
 }
 .wb-bl-card footer {
@@ -341,6 +341,6 @@ function pickRow(targetId: string) {
   padding-top: 6px;
   border-top: 1px solid rgba(74, 137, 181, 0.16);
   color: #84a6bd;
-  font-size: 11px;
+  font-size: 14px;
 }
 </style>

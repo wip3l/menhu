@@ -77,7 +77,7 @@
 
         <div class="ip-table-body">
           <el-table :data="pagedTasks" height="100%" :row-key="(r) => r.id">
-            <el-table-column label="任务名称" min-width="180">
+            <el-table-column label="任务名称" min-width="190">
               <template #default="{ row }">
                 <button type="button" class="tc-name-link" :title="row.name" @click="openTask(row)">
                   {{ row.name }}
@@ -86,7 +86,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="任务类型" width="94" align="center">
+            <el-table-column label="任务类型" width="120" align="center">
               <template #default="{ row }">
                 <span class="tc-type-pill" :style="{ '--tp-color': typeMeta(row.type).color }">
                   <i class="iconfont" :class="typeMeta(row.type).icon"></i>
@@ -95,7 +95,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="时间范围" width="128">
+            <el-table-column label="时间范围" width="144">
               <template #default="{ row }">
                 <div class="tc-range-stack mono">
                   <span>{{ row.params?.timeRange?.[0] || '2026-04-01' }}</span>
@@ -104,7 +104,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="对象筛选参数" min-width="165">
+            <el-table-column label="对象筛选参数" min-width="260">
               <template #default="{ row }">
                 <div class="ip-param-tags">
                   <span
@@ -120,7 +120,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="区域 / 空间范围" min-width="155">
+            <el-table-column label="区域 / 空间范围" min-width="160">
               <template #default="{ row }">
                 <div class="tc-region-cell">
                   <span class="tc-region-name" :title="formatRegionInfo(row).text">{{ formatRegionInfo(row).text }}</span>
@@ -129,7 +129,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="状态 / 最近分析" width="132">
+            <el-table-column label="状态 / 最近分析" width="156">
               <template #default="{ row }">
                 <div class="tc-status-cell">
                   <el-tag :type="STATUS_TAG_MAP[row.status] || 'info'" size="small" effect="plain">
@@ -140,7 +140,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="操作" width="192" fixed="right">
+            <el-table-column label="操作" width="236" fixed="right">
               <template #default="{ row }">
                 <div class="tc-ops">
                   <template v-if="hasTaskResult(row)">
@@ -629,7 +629,7 @@ watch(() => route.query, applyRouteQuery, { deep: true })
   border: 0;
   background: transparent;
   color: #64b8ff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-align: left;
   white-space: nowrap;
@@ -642,7 +642,7 @@ watch(() => route.query, applyRouteQuery, { deep: true })
   text-decoration: underline;
 }
 .tc-sub-id {
-  font-size: 11px;
+  font-size: 14px;
   color: #6f86a0;
   line-height: 1.4;
 }
@@ -656,25 +656,25 @@ watch(() => route.query, applyRouteQuery, { deep: true })
   border-radius: 3px;
   background: color-mix(in srgb, var(--tp-color, #64b8ff) 13%, transparent);
   color: color-mix(in srgb, var(--tp-color, #64b8ff) 85%, #ffffff);
-  font-size: 11.5px;
+  font-size: 14px;
   white-space: nowrap;
   flex-shrink: 0;
 }
 .tc-type-pill i {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .tc-range-stack {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 1.3;
   color: #c5d4e4;
   white-space: nowrap;
 }
 .tc-range-stack small {
-  font-size: 11px;
+  font-size: 14px;
   color: #8b9cb0;
 }
 
@@ -685,14 +685,14 @@ watch(() => route.query, applyRouteQuery, { deep: true })
   min-width: 0;
 }
 .tc-region-name {
-  font-size: 12.5px;
+  font-size: 14px;
   color: #e2ecf5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .tc-region-kind {
-  font-size: 11px;
+  font-size: 14px;
   color: #7d96ae;
 }
 
@@ -703,8 +703,9 @@ watch(() => route.query, applyRouteQuery, { deep: true })
   gap: 3px;
 }
 .tc-time {
-  font-size: 11px;
+  font-size: 14px;
   color: #7d96ae;
+  white-space: nowrap;
 }
 
 .tc-ops {
@@ -716,7 +717,7 @@ watch(() => route.query, applyRouteQuery, { deep: true })
 .tc-ops .el-button {
   margin-left: 0;
   padding: 2px 2px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 /* 工作台顶栏 */
@@ -767,7 +768,7 @@ watch(() => route.query, applyRouteQuery, { deep: true })
   background: rgba(100, 184, 255, 0.1);
 }
 .tc-rename-btn i {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* 顶部「任务参数 / 分析结果」Tab 切换 */
@@ -792,13 +793,13 @@ watch(() => route.query, applyRouteQuery, { deep: true })
   border-radius: 3px;
   background: transparent;
   color: #8b9cb0;
-  font-size: 12.5px;
+  font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease;
 }
 .tc-view-tabs button i {
-  font-size: 13.5px;
+  font-size: 14px;
 }
 .tc-view-tabs button:hover:not(.is-active) {
   color: #e2ecf5;

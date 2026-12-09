@@ -318,7 +318,7 @@ function shortDate(dateStr) {
 }
 
 .gd-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #edf5ff;
 }
@@ -331,7 +331,7 @@ function shortDate(dateStr) {
 }
 
 .gd-cnt {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -372,7 +372,7 @@ function shortDate(dateStr) {
   gap: 8px;
   margin-top: 4px;
   padding-left: 14px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 
@@ -385,7 +385,7 @@ function shortDate(dateStr) {
 
 .gd-sub-right {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-dim);
 }
 
@@ -402,11 +402,11 @@ function shortDate(dateStr) {
 }
 
 .icao-link {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .icao-link-sm {
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .icao-link:hover,
@@ -418,7 +418,7 @@ function shortDate(dateStr) {
 .mini-tag {
   padding: 0 5px;
   border-radius: 2px;
-  font-size: 10.5px;
+  font-size: 14px;
   line-height: 1.6;
   font-weight: 600;
   flex-shrink: 0;
@@ -452,7 +452,7 @@ function shortDate(dateStr) {
   gap: 8px;
   padding: 6px 12px 6px 26px;
   border-bottom: 1px dashed rgba(73, 139, 222, 0.14);
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-dim);
 }
 
@@ -465,7 +465,7 @@ function shortDate(dateStr) {
 }
 
 .id-org {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 
@@ -473,7 +473,7 @@ function shortDate(dateStr) {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .id-lbl {
@@ -495,7 +495,7 @@ function shortDate(dateStr) {
   border-radius: 2px;
   background: #0b1829;
   color: #cfe4fa;
-  font-size: 10.5px;
+  font-size: 14px;
 }
 
 .id-routes {
@@ -561,7 +561,7 @@ function shortDate(dateStr) {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .si-date {
@@ -576,11 +576,11 @@ function shortDate(dateStr) {
 
 .si-dim {
   color: var(--o-dim);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .si-sub {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-dim);
   white-space: nowrap;
   overflow: hidden;
@@ -604,7 +604,7 @@ function shortDate(dateStr) {
   border-radius: 3px;
   background: #0f2036;
   color: var(--o-text-sub);
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.14s ease;
 }
@@ -623,7 +623,7 @@ function shortDate(dateStr) {
 }
 
 .si-doc-link {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 

@@ -440,11 +440,11 @@ const removeRegion = async (index) => {
 }
 
 .wb-type-name {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .wb-type-count {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
 }
 
@@ -481,7 +481,7 @@ const removeRegion = async (index) => {
   border-radius: 3px;
   background: transparent;
   color: var(--custom-text-color-regular);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
   text-align: left;
@@ -509,7 +509,7 @@ const removeRegion = async (index) => {
 }
 
 .wb-drawing-tip {
-  font-size: 12px;
+  font-size: 14px;
   color: #f0c53a;
   align-self: center;
 }
@@ -544,7 +544,7 @@ const removeRegion = async (index) => {
   border: none;
   background: transparent;
   color: var(--custom-text-color-placeholder);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -555,7 +555,7 @@ const removeRegion = async (index) => {
 .wb-collapse-icon {
   display: inline-block;
   transform: rotate(180deg);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .wb-type-list {
@@ -614,7 +614,7 @@ const removeRegion = async (index) => {
   border-radius: 3px;
   background: transparent;
   color: var(--custom-text-color-regular);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   text-align: left;
 }
@@ -651,7 +651,7 @@ const removeRegion = async (index) => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--custom-text-color-primary);
 }
 
@@ -660,7 +660,7 @@ const removeRegion = async (index) => {
   border: none;
   background: transparent;
   color: var(--custom-text-color-placeholder);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   line-height: 1;
 }
@@ -680,13 +680,13 @@ const removeRegion = async (index) => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .wb-region-empty {
   padding: 20px;
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
 }
 
@@ -720,11 +720,11 @@ const removeRegion = async (index) => {
   gap: 2px;
 }
 .wb-meta-rows span {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--custom-text-color-secondary);
 }
 .wb-meta-rows strong {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--custom-text-color-primary);
   overflow: hidden;

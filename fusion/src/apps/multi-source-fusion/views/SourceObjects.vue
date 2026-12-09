@@ -283,14 +283,14 @@ const threatTagType = (level) => level === '高' || level === '高危' ? 'danger
 
 const columns = computed(() => [
   { prop: 'targetNumber', label: '目标编号', width: 112 },
-  { prop: 'type', label: t('multiSourceFusion.objectType'), width: 118, showOverflowTooltip: false },
-  { prop: 'businessTime', label: t('multiSourceFusion.latestBusinessTime'), width: 162 },
-  { prop: 'lng', label: t('multiSourceFusion.longitude'), minWidth: 102, format: formatLongitude },
-  { prop: 'lat', label: t('multiSourceFusion.latitude'), minWidth: 102, format: formatLatitude },
-  { prop: 'altitude', label: t('multiSourceFusion.altitude'), minWidth: 84, format: formatAltitude },
-  { prop: 'model', label: t('multiSourceFusion.targetModel'), minWidth: 140, format: formatModel },
+  { prop: 'type', label: t('multiSourceFusion.objectType'), width: 130, showOverflowTooltip: false },
+  { prop: 'businessTime', label: t('multiSourceFusion.latestBusinessTime'), width: 166 },
+  { prop: 'lng', label: t('multiSourceFusion.longitude'), minWidth: 94, format: formatLongitude },
+  { prop: 'lat', label: t('multiSourceFusion.latitude'), minWidth: 94, format: formatLatitude },
+  { prop: 'altitude', label: t('multiSourceFusion.altitude'), minWidth: 86, format: formatAltitude },
+  { prop: 'model', label: t('multiSourceFusion.targetModel'), minWidth: 160, format: formatModel },
   { prop: 'threatLevel', label: t('multiSourceFusion.threatLevel'), width: 88, showOverflowTooltip: false },
-  { prop: 'operation', label: t('multiSourceFusion.operation'), width: 76, fixed: 'right', showOverflowTooltip: false },
+  { prop: 'operation', label: t('multiSourceFusion.operation'), width: 72, fixed: 'right', showOverflowTooltip: false },
 ])
 
 const toggleAllTargets = () => {

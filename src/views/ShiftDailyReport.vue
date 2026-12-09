@@ -109,7 +109,7 @@
                   <th style="width: 170px">活动区域 / 围栏</th>
                   <th>行为与载荷表现</th>
                   <th>研判结论</th>
-                  <th style="width: 55px">操作</th>
+                  <th style="width: 74px">操作</th>
                 </tr>
               </thead>
               <tbody>
@@ -309,7 +309,7 @@ function printReport() {
   border: 1px solid #284566;
   background: #0d1d33;
   color: #e6f2ff;
-  font-size: 12.5px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -320,7 +320,7 @@ function printReport() {
   white-space: nowrap;
 }
 .dr-title span {
-  font-size: 12px;
+  font-size: 14px;
   color: #8ba5c0;
 }
 .dr-top-actions {
@@ -334,7 +334,7 @@ function printReport() {
   border: 1px solid #2a486b;
   background: #0f2138;
   color: #dcebfa;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -358,7 +358,7 @@ function printReport() {
   overflow-y: auto;
 }
 .dr-side-head {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #84a0bc;
   margin-bottom: 10px;
@@ -386,7 +386,7 @@ function printReport() {
   margin-bottom: 4px;
 }
 .dr-status-tag {
-  font-size: 11px;
+  font-size: 14px;
   padding: 1px 7px;
   border-radius: 99px;
 }
@@ -394,11 +394,11 @@ function printReport() {
 .dr-status-tag.review { background: rgba(230, 176, 29, 0.2); color: #ffd56b; }
 .dr-status-tag.draft { background: rgba(100, 184, 255, 0.2); color: #8ccaff; }
 .dr-item-shift {
-  font-size: 12px;
+  font-size: 14px;
   color: #c2d7ec;
 }
 .dr-item-meta {
-  font-size: 11px;
+  font-size: 14px;
   color: #7c97b3;
   margin-top: 3px;
 }
@@ -422,7 +422,7 @@ function printReport() {
 }
 .dr-kpi small {
   display: block;
-  font-size: 11.5px;
+  font-size: 14px;
   color: #84a0bc;
 }
 .dr-kpi strong {
@@ -452,7 +452,7 @@ function printReport() {
   font-size: 18px;
 }
 .dr-sheet-head small {
-  font-size: 11.5px;
+  font-size: 14px;
   color: #84a0bc;
 }
 .dr-workflow-btns {
@@ -469,7 +469,7 @@ function printReport() {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 12px;
+  font-size: 14px;
   color: #9ab5d1;
 }
 .dr-meta-grid input,
@@ -481,7 +481,7 @@ function printReport() {
   border: 1px solid #294666;
   background: #091525;
   color: #eaf4ff;
-  font-size: 12.5px;
+  font-size: 14px;
   width: 100%;
   font-family: inherit;
 }
@@ -505,7 +505,7 @@ function printReport() {
   border: 1px solid #2a486b;
   background: #0d1d33;
   color: #8ccaff;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .dr-table {
@@ -516,7 +516,7 @@ function printReport() {
 .dr-table td {
   padding: 6px;
   border-bottom: 1px solid #1b304a;
-  font-size: 12px;
+  font-size: 14px;
   text-align: left;
 }
 .dr-table th {

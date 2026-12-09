@@ -578,7 +578,7 @@ function focusNode(minute) {
   align-items: center;
   gap: 7px;
   color: var(--o-muted);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .hero-badges {
@@ -590,7 +590,7 @@ function focusNode(minute) {
 }
 
 .hero-win {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 
@@ -616,7 +616,7 @@ function focusNode(minute) {
 }
 
 .ac-sec-lbl {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #cfe4fa;
   margin-bottom: 7px;
@@ -632,7 +632,7 @@ function focusNode(minute) {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 3px;
 }
 
@@ -657,7 +657,7 @@ function focusNode(minute) {
 }
 
 .ac-wk-num {
-  font-size: 10.5px;
+  font-size: 14px;
   color: #cfe4fa;
   margin-bottom: 3px;
 }
@@ -670,7 +670,7 @@ function focusNode(minute) {
 
 .ac-wk-lbl {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 </style>

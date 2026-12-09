@@ -44,11 +44,11 @@
           <el-table-column prop="scope" :label="$t('intelProduction.views.routePatterns.table.scope')" min-width="180" show-overflow-tooltip />
           <el-table-column prop="range" :label="$t('intelProduction.views.routePatterns.table.range')" min-width="180" />
           <el-table-column prop="area" :label="$t('intelProduction.views.routePatterns.table.area')" min-width="130" />
-          <el-table-column prop="samples" :label="$t('intelProduction.views.routePatterns.table.samples')" min-width="90" align="center" />
-          <el-table-column prop="routes" :label="$t('intelProduction.views.routePatterns.table.typicalRoutes')" min-width="90" align="center" />
-          <el-table-column prop="creator" :label="$t('intelProduction.creator')" min-width="88" />
-          <el-table-column prop="lastRun" :label="$t('intelProduction.lastAnalysisTime')" min-width="150" />
-          <el-table-column :label="$t('intelProduction.status')" min-width="96" align="center">
+          <el-table-column prop="samples" :label="$t('intelProduction.views.routePatterns.table.samples')" min-width="106" align="center" />
+          <el-table-column prop="routes" :label="$t('intelProduction.views.routePatterns.table.typicalRoutes')" min-width="106" align="center" />
+          <el-table-column prop="creator" :label="$t('intelProduction.creator')" min-width="98" />
+          <el-table-column prop="lastRun" :label="$t('intelProduction.lastAnalysisTime')" min-width="174" />
+          <el-table-column :label="$t('intelProduction.status')" min-width="112" align="center">
             <template #default="{ row }"><el-tag :type="STATUS_TAG[row.status]" size="small">{{ row.status }}</el-tag></template>
           </el-table-column>
           <el-table-column :label="$t('intelProduction.operation')" width="200" fixed="right">
@@ -119,16 +119,16 @@
               </div>
               <ChartPanel :title="$t('intelProduction.views.routePatterns.panels.clusterTitle')" :note="$t('intelProduction.views.routePatterns.routes.categoryNote')">
                 <el-table :data="categorizedRoutes" height="340" size="small" @row-click="selectRoute">
-                  <el-table-column prop="id" :label="$t('intelProduction.views.routePatterns.table.id')" width="70" />
-                  <el-table-column prop="name" :label="$t('intelProduction.views.routePatterns.table.routeName')" min-width="150" show-overflow-tooltip />
-                  <el-table-column :label="$t('intelProduction.views.routePatterns.routes.categoryCol')" width="92" align="center">
+                  <el-table-column prop="id" :label="$t('intelProduction.views.routePatterns.table.id')" width="90" />
+                  <el-table-column prop="name" :label="$t('intelProduction.views.routePatterns.table.routeName')" min-width="156" show-overflow-tooltip />
+                  <el-table-column :label="$t('intelProduction.views.routePatterns.routes.categoryCol')" width="112" align="center">
                     <template #default="{ row }">
                       <el-tag size="small" effect="plain" :type="categoryTag(row.category)">{{ categoryLabel(row.category) }}</el-tag>
                     </template>
                   </el-table-column>
-                  <el-table-column prop="kind" :label="$t('intelProduction.views.routePatterns.routes.rawKind')" width="106" />
-                  <el-table-column prop="useCount" :label="$t('intelProduction.views.routePatterns.table.useCount')" width="84" align="center" />
-                  <el-table-column :label="$t('intelProduction.views.routePatterns.table.sampleCount')" width="66" align="center">
+                  <el-table-column prop="kind" :label="$t('intelProduction.views.routePatterns.routes.rawKind')" width="122" />
+                  <el-table-column prop="useCount" :label="$t('intelProduction.views.routePatterns.table.useCount')" width="102" align="center" />
+                  <el-table-column :label="$t('intelProduction.views.routePatterns.table.sampleCount')" width="96" align="center">
                     <template #default="{ row }">{{ row.sampleCount }}</template>
                   </el-table-column>
                   <template #empty>{{ $t('intelProduction.views.routePatterns.routes.emptyCategory') }}</template>
@@ -443,7 +443,7 @@ const profileOption = computed(() => {
     tooltip: { ...TOOLTIP },
     legend: legend(),
     grid: { ...GRID },
-    xAxis: catAxis(p.labels, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 3 } }),
+    xAxis: catAxis(p.labels, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 3 } }),
     yAxis: [valAxis(t('intelProduction.views.routePatterns.chart.altM')), valAxis(t('intelProduction.views.routePatterns.chart.spdKmh'), { splitLine: { show: false } })],
     series: [
       lineSeries(t('intelProduction.views.routePatterns.chart.alt'), p.alt, ACCENT, { areaStyle: { color: 'rgba(126,92,243,0.12)' } }),
@@ -455,14 +455,14 @@ const profileOption = computed(() => {
 const usageOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { ...GRID, bottom: 76 },
-  xAxis: catAxis(ROUTES.map((r) => r.id), { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 0, rotate: 34 } }),
+  xAxis: catAxis(ROUTES.map((r) => r.id), { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 0, rotate: 34 } }),
   yAxis: valAxis(t('intelProduction.views.routePatterns.chart.useCount')),
   series: [barSeries(t('intelProduction.views.routePatterns.chart.useCount'), ROUTES.map((r) => r.useCount), ACCENT)],
 }))
 const usageHourOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { ...GRID, left: 46 },
-  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 1 } }),
+  xAxis: catAxis(HOURS, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 1 } }),
   yAxis: valAxis(t('intelProduction.views.routePatterns.chart.useCount')),
   series: [barSeries(t('intelProduction.views.routePatterns.chart.routeUsage'), data.routeUsage.hourMain, '#5298ff')],
 }))
@@ -472,7 +472,7 @@ const usageTypeOption = computed(() => {
     tooltip: { ...TOOLTIP },
     legend: legend(),
     grid: { ...GRID, bottom: 76 },
-    xAxis: catAxis(ts.routes, { axisLabel: { color: '#a6b0c0', fontSize: 12, interval: 0, rotate: 26 } }),
+    xAxis: catAxis(ts.routes, { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 0, rotate: 26 } }),
     yAxis: valAxis(t('intelProduction.views.routePatterns.chart.useCount')),
     series: ts.types.map((t, i) => ({
       name: t,
@@ -539,7 +539,7 @@ void curveCoords
   border-left: 3px solid var(--custom-border-color);
   border-radius: 0 4px 4px 0;
   color: var(--custom-text-color-secondary);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 22px;
 }
 </style>

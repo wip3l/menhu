@@ -1,6 +1,29 @@
 (function (global) {
   'use strict'
   const D = global.KnowledgeArchiveData, C = global.KnowledgeArchiveCharts, E = global.echarts
+  const ECHARTS_MIN_FONT_THEME = 'ew-min-font-14'
+  if (E && typeof E.registerTheme === 'function') {
+    E.registerTheme(ECHARTS_MIN_FONT_THEME, {
+      textStyle: { fontSize: 14 },
+      title: { textStyle: { fontSize: 16 }, subtextStyle: { fontSize: 14 } },
+      legend: { textStyle: { fontSize: 14 } },
+      tooltip: { textStyle: { fontSize: 14 } },
+      categoryAxis: { axisLabel: { fontSize: 14 }, nameTextStyle: { fontSize: 14 } },
+      valueAxis: { axisLabel: { fontSize: 14 }, nameTextStyle: { fontSize: 14 } },
+      timeAxis: { axisLabel: { fontSize: 14 }, nameTextStyle: { fontSize: 14 } },
+      logAxis: { axisLabel: { fontSize: 14 }, nameTextStyle: { fontSize: 14 } },
+      visualMap: { textStyle: { fontSize: 14 } },
+      dataZoom: { textStyle: { fontSize: 14 } },
+      radar: { axisName: { fontSize: 14 } },
+      calendar: { dayLabel: { fontSize: 14 }, monthLabel: { fontSize: 14 }, yearLabel: { fontSize: 14 } },
+      geo: { label: { fontSize: 14 } },
+      bar: { label: { fontSize: 14 } },
+      line: { label: { fontSize: 14 } },
+      pie: { label: { fontSize: 14 } },
+      scatter: { label: { fontSize: 14 } },
+      graph: { label: { fontSize: 14 }, edgeLabel: { fontSize: 14 } },
+    })
+  }
   const G = global.ArchiveArcgisBasemap
   const A = global.KnowledgeAircraft
   const F = global.KnowledgeFilterBar
@@ -155,7 +178,7 @@
   }
   function mountCharts(scope = content) {
     scope.querySelectorAll('[data-chart]').forEach(element => {
-      const instance = E.init(element, null, { renderer: 'canvas' })
+      const instance = E.init(element, ECHARTS_MIN_FONT_THEME, { renderer: 'canvas' })
       instance.setOption(chartOptions.get(element.dataset.chart))
       const tileLayer = element.parentElement.querySelector('[data-gis-tiles]')
       if (tileLayer) {

@@ -78,11 +78,11 @@
               </ChartPanel>
               <ChartPanel title="各通信网物理/逻辑拓扑与用频规律汇总" note="沉淀组网规模、出入网与用频规律，同步服务下游研判">
                 <el-table :data="netTopologySummaryRows" height="270" size="small">
-                  <el-table-column prop="netId" label="通信网编号" width="112" />
-                  <el-table-column prop="structure" label="逻辑拓扑形态" width="115" />
-                  <el-table-column prop="mainBand" label="主用频段" min-width="135" show-overflow-tooltip />
-                  <el-table-column prop="hopBw" label="跳频与带宽规律" min-width="140" show-overflow-tooltip />
-                  <el-table-column prop="activeWindow" label="高频活跃时段" width="108" align="center" />
+                  <el-table-column prop="netId" label="通信网编号" width="124" />
+                  <el-table-column prop="structure" label="逻辑拓扑形态" width="134" />
+                  <el-table-column prop="mainBand" label="主用频段" min-width="145" show-overflow-tooltip />
+                  <el-table-column prop="hopBw" label="跳频与带宽规律" min-width="156" show-overflow-tooltip />
+                  <el-table-column prop="activeWindow" label="高频活跃时段" width="134" align="center" />
                 </el-table>
               </ChartPanel>
             </div>
@@ -106,12 +106,12 @@
             >
               <el-table :data="data.nets" height="100%">
                 <el-table-column prop="id" :label="$t('intelProduction.views.commNetworks.filters.netId')" width="130" />
-                <el-table-column prop="obsCount" :label="$t('intelProduction.views.commNetworks.overview.obsCount')" width="96" align="center" sortable />
-                <el-table-column prop="firstObs" :label="$t('intelProduction.views.commNetworks.overview.firstObs')" width="150" />
-                <el-table-column prop="lastObs" :label="$t('intelProduction.views.commNetworks.overview.lastObs')" width="150" />
-                <el-table-column prop="memberCount" :label="$t('intelProduction.views.commNetworks.overview.seenMembers')" width="110" align="center" />
-                <el-table-column prop="avgMembers" :label="$t('intelProduction.views.commNetworks.overview.avgMembers')" width="104" align="center" />
-                <el-table-column prop="maxMembers" :label="$t('intelProduction.views.commNetworks.overview.maxSingleMembers')" width="120" align="center" />
+                <el-table-column prop="obsCount" :label="$t('intelProduction.views.commNetworks.overview.obsCount')" width="124" align="center" sortable />
+                <el-table-column prop="firstObs" :label="$t('intelProduction.views.commNetworks.overview.firstObs')" width="174" />
+                <el-table-column prop="lastObs" :label="$t('intelProduction.views.commNetworks.overview.lastObs')" width="174" />
+                <el-table-column prop="memberCount" :label="$t('intelProduction.views.commNetworks.overview.seenMembers')" width="124" align="center" />
+                <el-table-column prop="avgMembers" :label="$t('intelProduction.views.commNetworks.overview.avgMembers')" width="122" align="center" />
+                <el-table-column prop="maxMembers" :label="$t('intelProduction.views.commNetworks.overview.maxSingleMembers')" width="138" align="center" />
                 <el-table-column :label="$t('intelProduction.operation')" width="130" fixed="right">
                   <template #default="{ row }">
                     <el-button link type="primary" @click="netId = row.id; tab = 'topology'">查看拓扑</el-button>
@@ -136,9 +136,9 @@
               </ChartPanel>
               <ChartPanel :title="$t('intelProduction.views.commNetworks.change.diffTitle')" :note="$t('intelProduction.views.commNetworks.change.diffNote')">
                 <el-table v-if="diffRows.length" :data="diffRows" height="100%" size="small">
-                  <el-table-column prop="time" :label="$t('intelProduction.views.commNetworks.change.obsTime')" width="150" />
-                  <el-table-column prop="count" :label="$t('intelProduction.views.commNetworks.charts.memberCount')" width="88" align="center" />
-                  <el-table-column :label="$t('intelProduction.views.commNetworks.change.countChange')" width="92" align="center">
+                  <el-table-column prop="time" :label="$t('intelProduction.views.commNetworks.change.obsTime')" width="174" />
+                  <el-table-column prop="count" :label="$t('intelProduction.views.commNetworks.charts.memberCount')" width="110" align="center" />
+                  <el-table-column :label="$t('intelProduction.views.commNetworks.change.countChange')" width="108" align="center">
                     <template #default="{ row }">
                       <span :style="{ color: row.delta > 0 ? '#1ebb6c' : row.delta < 0 ? '#f32f60' : '' }">
                         {{ row.delta > 0 ? `+${row.delta}` : row.delta }}
@@ -148,7 +148,7 @@
                   <el-table-column prop="common" :label="$t('intelProduction.views.commNetworks.change.commonMembers')" min-width="160" show-overflow-tooltip />
                   <el-table-column prop="added" :label="$t('intelProduction.views.commNetworks.change.newlyObserved')" min-width="140" show-overflow-tooltip />
                   <el-table-column prop="removed" :label="$t('intelProduction.views.commNetworks.change.noLongerSeen')" min-width="140" show-overflow-tooltip />
-                  <el-table-column prop="similarity" :label="$t('intelProduction.views.commNetworks.change.similarity')" width="104" align="center" />
+                  <el-table-column prop="similarity" :label="$t('intelProduction.views.commNetworks.change.similarity')" width="118" align="center" />
                 </el-table>
                 <div v-else class="ip-empty-tip">{{ $t('intelProduction.views.commNetworks.change.empty') }}</div>
               </ChartPanel>
@@ -364,7 +364,7 @@ const netOverviewOption = computed(() => {
     tooltip: { ...TOOLTIP },
     legend: legend(),
     grid: { ...GRID, left: 62, right: 62, top: 44, bottom: 46 },
-    xAxis: catAxis(rows.map((r) => r.id), { axisLabel: { color: '#a6b0c0', fontSize: 12 } }),
+    xAxis: catAxis(rows.map((r) => r.id), { axisLabel: { color: '#a6b0c0', fontSize: 14 } }),
     yAxis: [
       // 固定 3 段刻度:默认分段在 200px 高度里会挤成 6 行并互相重叠
       valAxis(t('intelProduction.views.commNetworks.charts.netObsCount'), {
@@ -397,7 +397,7 @@ const memberFreqOption = computed(() => {
     // 该图 x 轴是数值轴:name 默认落在轴末端并竖排,余量不足时被裁;
     // 改为轴下方居中横排,既不被裁也更易读
     xAxis: valAxis(t('intelProduction.views.commNetworks.freq.freqAxis'), { nameLocation: 'middle', nameGap: 30 }),
-    yAxis: catAxis(rows.map((r) => r.member), { axisLabel: { color: '#a6b0c0', fontSize: 12 } }),
+    yAxis: catAxis(rows.map((r) => r.member), { axisLabel: { color: '#a6b0c0', fontSize: 14 } }),
     series: [
       {
         ...barSeries(t('intelProduction.views.commNetworks.charts.observedCount'), rows.map((r) => r.count), ACCENT, { barMaxHeight: 15 }),
@@ -418,7 +418,7 @@ const changeOption = computed(() => {
     tooltip: { ...TOOLTIP },
     legend: legend(),
     grid: { ...GRID, left: 48, bottom: 58, top: 44 },
-    xAxis: catAxis(rows.map((r) => r.time.slice(5, 16)), { axisLabel: { color: '#a6b0c0', fontSize: 11, interval: 1, rotate: 34 } }),
+    xAxis: catAxis(rows.map((r) => r.time.slice(5, 16)), { axisLabel: { color: '#a6b0c0', fontSize: 14, interval: 1, rotate: 34 } }),
     yAxis: valAxis(t('intelProduction.views.commNetworks.charts.memberCount')),
     series: [
       lineSeries(t('intelProduction.views.commNetworks.charts.memberCount'), rows.map((r) => r.count), ACCENT, { symbolSize: 6 }),
@@ -459,7 +459,7 @@ const overlapOption = computed(() => {
       {
         type: 'heatmap',
         data: o.labels.flatMap((_, i) => o.labels.map((_, j) => (i === j ? null : [i, j, o.data[i]?.[j] ?? 0]))).filter(Boolean),
-        label: { show: true, color: '#e5e9f1', fontSize: 12 },
+        label: { show: true, color: '#e5e9f1', fontSize: 14 },
         labelLayout: { hideOverlap: true },
         itemStyle: { borderColor: '#16161a', borderWidth: 1 },
       },
@@ -563,7 +563,7 @@ const logicalTopoOption = computed(() => {
         links,
         edgeSymbol: ['none', 'arrow'],
         edgeSymbolSize: [4, 8],
-        label: { show: true, position: 'bottom', color: '#dbe4f0', fontSize: 11 },
+        label: { show: true, position: 'bottom', color: '#dbe4f0', fontSize: 14 },
         emphasis: { focus: 'adjacency' },
       },
     ],

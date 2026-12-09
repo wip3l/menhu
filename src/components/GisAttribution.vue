@@ -16,7 +16,7 @@ import { imageryAttribution, imageryCredits } from '../shared/arcgis-basemap.js'
   border-radius: 3px;
   background: #081424d9;
   color: #d5e4f3;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.35;
 }
 </style>

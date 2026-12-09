@@ -57,7 +57,7 @@
     </div>
 
     <div v-if="relations.length" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #1e3550">
-      <div style="font-size: 12px; color: #9ec5ea; margin-bottom: 8px">跨实体本体关系过滤条件</div>
+      <div style="font-size: 14px; color: #9ec5ea; margin-bottom: 8px">跨实体本体关系过滤条件</div>
       <div v-for="(rel, rIdx) in relations" :key="rIdx" class="fd-row">
         <el-select v-model="rel.relation" class="fd-col-field" placeholder="选择本体关系">
           <el-option v-for="opt in RELATION_OPTIONS" :key="opt" :label="opt" :value="opt" />

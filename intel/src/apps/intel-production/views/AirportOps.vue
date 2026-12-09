@@ -17,7 +17,7 @@
           value-format="YYYY-MM-DD"
           style="width: 240px"
         />
-        <span style="font-size: 12px; color: #9ec5ea">机场辐射半径 (km)：</span>
+        <span style="font-size: 14px; color: #9ec5ea">机场辐射半径 (km)：</span>
         <el-input-number v-model="radiusKm" :min="20" :max="250" :step="10" size="small" style="width: 110px" />
         <el-button size="small" type="primary" @click="applyAnalysis">重新分析</el-button>
         <ResultExportBar
@@ -33,7 +33,7 @@
       </div>
       <div style="background: #0d1a2c; border: 1px solid #1f3652; border-radius: 8px; padding: 12px; display: flex; flex-direction: column">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
-          <strong style="font-size: 13px; color: #e6f2ff">机场起降潮汐与进近频次统计（半径 {{ radiusKm }} km）</strong>
+          <strong style="font-size: 14px; color: #e6f2ff">机场起降潮汐与进近频次统计（半径 {{ radiusKm }} km）</strong>
           <el-tag size="small" type="primary">9 座空军基地</el-tag>
         </div>
         <EChart :option="chartOption" style="height: 280px" />
@@ -54,11 +54,11 @@
             <el-table-column prop="name" label="名称" width="180" />
             <el-table-column prop="takeoffAirport" label="起飞机场" width="165" />
             <el-table-column prop="landingAirport" label="降落机场" width="165" />
-            <el-table-column prop="takeoffTime" label="起飞时间" width="150" />
-            <el-table-column prop="landingTime" label="降落时间" width="150" />
-            <el-table-column prop="takeoffCoord" label="起飞经纬度" width="145" />
-            <el-table-column prop="landingCoord" label="降落经纬度" width="145" />
-            <el-table-column label="操作" width="90" fixed="right">
+            <el-table-column prop="takeoffTime" label="起飞时间" width="172" />
+            <el-table-column prop="landingTime" label="降落时间" width="172" />
+            <el-table-column prop="takeoffCoord" label="起飞经纬度" width="168" />
+            <el-table-column prop="landingCoord" label="降落经纬度" width="168" />
+            <el-table-column label="操作" width="114" fixed="right">
               <template #default="{ row }">
                 <el-button link type="primary" size="small" @click="focusSortie(row)">定位航迹</el-button>
               </template>
@@ -70,13 +70,13 @@
           <el-table :data="AIRPORTS" size="small" border stripe max-height="270">
             <el-table-column prop="name" label="机场名称" width="185" />
             <el-table-column prop="icao" label="ICAO" width="85" />
-            <el-table-column label="当前辐射半径" width="115">
+            <el-table-column label="当前辐射半径" width="134">
               <template #default>{{ radiusKm }} km</template>
             </el-table-column>
-            <el-table-column prop="sector" label="主进近空域扇区" width="170" />
-            <el-table-column prop="dailySorties" label="日均起降架次" width="115" sortable />
+            <el-table-column prop="sector" label="主进近空域扇区" width="176" />
+            <el-table-column prop="dailySorties" label="日均起降架次" width="150" sortable />
             <el-table-column prop="fleet" label="常驻主力机型" min-width="200" />
-            <el-table-column prop="status" label="空域异常状态" width="120">
+            <el-table-column prop="status" label="空域异常状态" width="138">
               <template #default="{ row }">
                 <el-tag size="small" :type="row.status === '高频演训' ? 'danger' : 'success'">{{ row.status }}</el-tag>
               </template>
@@ -179,7 +179,7 @@ const chartOption = computed(() => ({
   tooltip: { trigger: 'axis' },
   grid: { left: 120, right: 20, top: 14, bottom: 24 },
   xAxis: { type: 'value', axisLabel: { color: '#9bb4cc' }, splitLine: { lineStyle: { color: '#172940' } } },
-  yAxis: { type: 'category', data: AIRPORTS.map((a) => a.name).reverse(), axisLabel: { color: '#cfe4f9', fontSize: 11 } },
+  yAxis: { type: 'category', data: AIRPORTS.map((a) => a.name).reverse(), axisLabel: { color: '#cfe4f9', fontSize: 14 } },
   series: [
     {
       name: '日均起降架次',

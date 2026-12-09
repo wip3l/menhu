@@ -419,7 +419,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
   border: 1px solid #29435f !important;
   border-radius: 4px !important;
   background: #081322 !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
 }
 
 .usb-input:focus {
@@ -459,7 +459,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
   border-radius: 4px;
   background: #091727;
   color: #c5d4e4;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -495,7 +495,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
   border-radius: 8px;
   background: #64b8ff;
   color: #081525;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -509,7 +509,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
   border: 1px solid rgba(165, 180, 252, 0.45);
   background: rgba(99, 102, 241, 0.2);
   color: #c7d2fe;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -533,7 +533,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
   border-radius: 3px;
   background: transparent;
   color: var(--o-muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -576,7 +576,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 

@@ -679,7 +679,7 @@ function submitNewDevice() {
 .lp-count-tag {
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -695,7 +695,7 @@ function submitNewDevice() {
 
 .lp-ext-link {
   color: var(--sit-primary);
-  font-size: 12px;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -733,7 +733,7 @@ function submitNewDevice() {
 }
 
 .lp-kpi span {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
   white-space: nowrap;
 }
@@ -745,7 +745,7 @@ function submitNewDevice() {
 
 .lp-kpi em {
   margin-left: 2px;
-  font-size: 11px;
+  font-size: 14px;
   font-style: normal;
   color: var(--sit-text-secondary);
 }
@@ -781,13 +781,13 @@ function submitNewDevice() {
   border: 1px solid var(--sit-border-light);
   background: var(--sit-bg-card);
   color: var(--sit-text-secondary);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
 .lp-chip em {
   font-style: normal;
-  font-size: 11px;
+  font-size: 14px;
   opacity: 0.85;
 }
 
@@ -808,7 +808,7 @@ function submitNewDevice() {
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
   border-bottom: 1px solid var(--sit-border-light);
   background: rgba(9, 20, 34, 0.7);
@@ -820,7 +820,7 @@ function submitNewDevice() {
   border: 1px solid var(--sit-border);
   background: var(--sit-bg-card);
   color: var(--sit-primary);
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -838,7 +838,7 @@ function submitNewDevice() {
   border: 0;
   background: transparent;
   color: var(--sit-primary);
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -853,7 +853,7 @@ function submitNewDevice() {
   padding: 32px 12px;
   text-align: center;
   color: var(--sit-text-secondary);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 /* 融合目标卡片 */
@@ -905,7 +905,7 @@ function submitNewDevice() {
 }
 
 .tc-score span {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--tone);
 }
 
@@ -925,7 +925,7 @@ function submitNewDevice() {
 }
 
 .tc-top b {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--sit-text-strong);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -934,7 +934,7 @@ function submitNewDevice() {
 
 .tc-conf {
   flex: none;
-  font-size: 11px;
+  font-size: 14px;
   padding: 1px 5px;
   border-radius: 3px;
   background: rgba(100, 184, 255, 0.14);
@@ -942,7 +942,7 @@ function submitNewDevice() {
 }
 
 .tc-headline {
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 1.45;
   color: #cbe2f7;
 }
@@ -956,7 +956,7 @@ function submitNewDevice() {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
@@ -972,7 +972,7 @@ function submitNewDevice() {
 }
 
 .tag-pill {
-  font-size: 10.5px;
+  font-size: 14px;
   padding: 1px 6px;
   border-radius: 3px;
   white-space: nowrap;
@@ -1007,7 +1007,7 @@ function submitNewDevice() {
 }
 
 .lp-sec-head strong {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--sit-text-strong);
 }
 
@@ -1021,7 +1021,7 @@ function submitNewDevice() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
   cursor: pointer;
 }
@@ -1076,7 +1076,7 @@ function submitNewDevice() {
 }
 
 .intel-check strong {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--sit-text-strong);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1102,7 +1102,7 @@ function submitNewDevice() {
   flex: none;
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 10.5px;
+  font-size: 14px;
   background: rgba(239, 119, 119, 0.16);
   color: #ff9aa6;
 }
@@ -1114,7 +1114,7 @@ function submitNewDevice() {
 
 .intel-note {
   margin: 5px 0 6px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--sit-text-secondary);
 }
@@ -1128,7 +1128,7 @@ function submitNewDevice() {
 }
 
 .intel-foot small {
-  font-size: 10.5px;
+  font-size: 14px;
   color: #7c96b0;
 }
 
@@ -1139,7 +1139,7 @@ function submitNewDevice() {
 }
 
 .intel-idle {
-  font-size: 10.5px;
+  font-size: 14px;
   color: #6a829c;
 }
 
@@ -1155,19 +1155,19 @@ function submitNewDevice() {
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--sit-text-primary);
 }
 
 .bm-top span {
-  font-size: 10.5px;
+  font-size: 14px;
   color: #5ae8de;
 }
 
 .baseline-mini-card small {
   display: block;
   margin-top: 3px;
-  font-size: 10.5px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
@@ -1186,7 +1186,7 @@ function submitNewDevice() {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 4px 8px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--sit-text-regular);
 }
 
@@ -1239,7 +1239,7 @@ function submitNewDevice() {
   border: 1px solid var(--sit-border);
   background: var(--sit-bg-input);
   color: var(--sit-text-primary);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .add-dev-grid {
@@ -1259,7 +1259,7 @@ function submitNewDevice() {
   background: var(--sit-primary);
   color: #081525;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -1267,7 +1267,7 @@ function submitNewDevice() {
   flex: none;
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 10.5px;
+  font-size: 14px;
 }
 
 .dev-type-pill.is-radar {
@@ -1290,7 +1290,7 @@ function submitNewDevice() {
   flex-wrap: wrap;
   gap: 5px;
   margin-top: 5px;
-  font-size: 10.5px;
+  font-size: 14px;
   color: #7ca3c4;
 }
 
@@ -1304,7 +1304,7 @@ function submitNewDevice() {
   padding: 5px 8px;
   border-radius: 4px;
   border: 1px solid transparent;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
   text-align: left;
 }
@@ -1336,7 +1336,7 @@ function submitNewDevice() {
 }
 
 .dev-foot small {
-  font-size: 10.5px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
@@ -1351,7 +1351,7 @@ function submitNewDevice() {
   border: 1px solid var(--sit-border);
   background: #13253d;
   color: var(--sit-primary);
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -1399,7 +1399,7 @@ function submitNewDevice() {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .ac-cat {
@@ -1430,18 +1430,18 @@ function submitNewDevice() {
 .ac-head time {
   margin-left: auto;
   color: #7995b0;
-  font-size: 10.5px;
+  font-size: 14px;
 }
 
 .ac-title {
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.4;
   color: var(--sit-text-strong);
 }
 
 .ac-detail {
   margin: 0;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--sit-text-secondary);
 }

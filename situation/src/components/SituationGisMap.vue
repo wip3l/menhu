@@ -593,7 +593,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--sit-text-primary);
   cursor: pointer;
   user-select: none;
@@ -647,7 +647,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--sit-border);
   background: #102238;
   color: var(--sit-text-primary);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -684,7 +684,7 @@ onBeforeUnmount(() => {
   background: rgba(56, 20, 31, 0.92);
   border: 1px solid rgba(239, 119, 119, 0.55);
   color: #ffd9de;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .sit-coord-hud {
@@ -700,7 +700,7 @@ onBeforeUnmount(() => {
   background: rgba(8, 19, 34, 0.86);
   border: 1px solid rgba(58, 98, 140, 0.45);
   color: #9ec0dc;
-  font-size: 11px;
+  font-size: 14px;
   pointer-events: none;
 }
 
@@ -727,7 +727,7 @@ onBeforeUnmount(() => {
   border-radius: 3px;
   background: rgba(100, 184, 255, 0.18);
   color: var(--sit-primary);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -753,7 +753,7 @@ onBeforeUnmount(() => {
   border: 1px solid transparent;
   background: rgba(16, 33, 56, 0.9);
   color: #dcebf8;
-  font-size: 11.5px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
 }

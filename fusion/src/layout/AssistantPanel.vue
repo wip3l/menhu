@@ -277,7 +277,7 @@ watch(
   padding: 8px 12px;
   border-radius: 8px;
   background: var(--custom-fill-color);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
   // 助手回复里用 \n 分段,需要保留换行
   p {
@@ -307,7 +307,7 @@ watch(
   background: transparent;
   color: var(--custom-text-color-secondary);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
   &:hover {

@@ -30,19 +30,19 @@
           :accent="ACCENT"
         >
           <el-table :data="radarSwitchRows" height="265" size="small">
-            <el-table-column prop="area" label="监测空域" min-width="116" show-overflow-tooltip />
-            <el-table-column prop="radar" label="主关联雷达" min-width="112" show-overflow-tooltip />
-            <el-table-column prop="onCount" label="开机次数" width="84" align="center" class-name="mono">
+            <el-table-column prop="area" label="监测空域" min-width="126" show-overflow-tooltip />
+            <el-table-column prop="radar" label="主关联雷达" min-width="126" show-overflow-tooltip />
+            <el-table-column prop="onCount" label="开机次数" width="102" align="center" class-name="mono">
               <template #default="{ row }">
                 <span style="color: #ff7e42; font-weight: 600">{{ row.onCount }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="offCount" label="关机次数" width="84" align="center" class-name="mono">
+            <el-table-column prop="offCount" label="关机次数" width="102" align="center" class-name="mono">
               <template #default="{ row }">
                 <span style="color: #36d6e6; font-weight: 600">{{ row.offCount }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="avgOnAlt" label="平均开机高度" width="104" align="center" class-name="mono" />
+            <el-table-column prop="avgOnAlt" label="平均开机高度" width="132" align="center" class-name="mono" />
           </el-table>
         </ChartPanel>
       </div>
@@ -110,11 +110,11 @@
           accent="#64b8ff"
         >
           <el-table :data="commModBwRows" height="265" size="small">
-            <el-table-column prop="modulation" label="调制样式" min-width="108" show-overflow-tooltip />
-            <el-table-column prop="freqBand" label="工作频段" min-width="124" class-name="mono" show-overflow-tooltip />
-            <el-table-column prop="bandwidth" label="典型带宽" width="88" align="center" class-name="mono" />
-            <el-table-column prop="codeRate" label="典型码速率" width="98" align="center" class-name="mono" />
-            <el-table-column prop="count" label="截获频次" width="82" align="center" class-name="mono" />
+            <el-table-column prop="modulation" label="调制样式" min-width="116" show-overflow-tooltip />
+            <el-table-column prop="freqBand" label="工作频段" min-width="136" class-name="mono" show-overflow-tooltip />
+            <el-table-column prop="bandwidth" label="典型带宽" width="104" align="center" class-name="mono" />
+            <el-table-column prop="codeRate" label="典型码速率" width="116" align="center" class-name="mono" />
+            <el-table-column prop="count" label="截获频次" width="102" align="center" class-name="mono" />
           </el-table>
         </ChartPanel>
       </div>
@@ -226,7 +226,7 @@ const radarSwitchBarOption = computed(() => ({
   grid: { left: 46, right: 16, top: 36, bottom: 56 },
   xAxis: catAxis(
     radarSwitchRows.value.map((r) => r.area.replace(/监视区|巡逻区|待战区|侦察区/, '')),
-    { axisLabel: { color: '#8b9cb0', fontSize: 11, rotate: 22 } }
+    { axisLabel: { color: '#8b9cb0', fontSize: 14, rotate: 22 } }
   ),
   yAxis: valAxis('落区次数'),
   series: [
@@ -259,19 +259,19 @@ const radarHourOption = computed(() => {
   const g = radarGranularity.value
   let xLabels = HOURS
   let vals = data.value.radar.hourMain
-  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }
+  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 1 } }
   if (g === 'day') {
     xLabels = radarSeriesBundle.value.day.labels
     vals = radarSeriesBundle.value.day.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 3 } }
   } else if (g === 'week') {
     xLabels = radarSeriesBundle.value.week.labels
     vals = radarSeriesBundle.value.week.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   } else if (g === 'month') {
     xLabels = radarSeriesBundle.value.month.labels
     vals = radarSeriesBundle.value.month.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   }
   return {
     tooltip: { ...TOOLTIP },
@@ -293,7 +293,7 @@ const modeDistOption = computed(() => {
         type: 'pie',
         radius: ['42%', '68%'],
         center: ['50%', '56%'],
-        label: { color: '#c5d4e4', fontSize: 12 },
+        label: { color: '#c5d4e4', fontSize: 14 },
         data: labels.map((l, i) => ({ name: l, value: values[i], itemStyle: { color: PALETTE[i % PALETTE.length] } })),
       },
     ],
@@ -316,7 +316,7 @@ const antennaScanOption = computed(() => ({
   yAxis: {
     type: 'category',
     data: ANTENNA_SCAN_STATS.map((x) => x.name).reverse(),
-    axisLabel: { color: '#c5d4e4', fontSize: 11 },
+    axisLabel: { color: '#c5d4e4', fontSize: 14 },
     axisLine: { lineStyle: { color: '#243b57' } },
     axisTick: { show: false },
   },
@@ -348,7 +348,7 @@ const rfTypeOption = computed(() => ({
       type: 'pie',
       radius: ['42%', '68%'],
       center: ['50%', '56%'],
-      label: { color: '#c5d4e4', fontSize: 12 },
+      label: { color: '#c5d4e4', fontSize: 14 },
       data: RF_TYPE_STATS.map((item, i) => ({
         name: item.name,
         value: item.value,
@@ -374,7 +374,7 @@ const commModBwOption = computed(() => ({
   grid: { ...GRID, left: 50, right: 62, bottom: 44, top: 48 },
   xAxis: catAxis(
     ['AM', 'FM', 'FSK', 'BPSK', 'QPSK', '8PSK'],
-    { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   ),
   yAxis: [
     valAxis('截获频次'),
@@ -403,7 +403,7 @@ const signalOption = computed(() => {
   return {
     tooltip: { ...TOOLTIP },
     grid: { ...GRID, left: 54, bottom: 42 },
-    xAxis: catAxis(finalPairs.map((p) => p.label), { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }),
+    xAxis: catAxis(finalPairs.map((p) => p.label), { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }),
     yAxis: valAxis('截获次数'),
     series: [barSeries('信号截获次数', finalPairs.map((p) => p.count), '#64b8ff')],
   }
@@ -417,7 +417,7 @@ const fixedHopOption = computed(() => ({
       type: 'pie',
       radius: ['42%', '68%'],
       center: ['50%', '55%'],
-      label: { color: '#c5d4e4', fontSize: 12 },
+      label: { color: '#c5d4e4', fontSize: 14 },
       data: [
         { name: data.value.comm.fixedVsHop.labels[0], value: data.value.comm.fixedVsHop.values[0], itemStyle: { color: '#64b8ff' } },
         { name: data.value.comm.fixedVsHop.labels[1], value: data.value.comm.fixedVsHop.values[1], itemStyle: { color: '#17c7bb' } },

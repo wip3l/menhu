@@ -280,7 +280,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 }
 
 .td-head-main strong {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--sit-text-strong);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -291,7 +291,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
   flex: none;
   padding: 2px 7px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -341,7 +341,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 }
 
 .td-name {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--sit-text-primary);
   font-weight: 500;
 }
@@ -349,7 +349,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 .td-conf-badge {
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
   background: rgba(23, 199, 187, 0.16);
   color: #5ae8de;
 }
@@ -358,7 +358,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
   display: flex;
   gap: 14px;
   margin-top: 6px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
@@ -372,7 +372,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 14px;
   color: #8fb4d6;
 }
 
@@ -393,7 +393,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 
 .td-sec h3 {
   margin: 0 0 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--sit-primary);
   font-weight: 600;
 }
@@ -421,7 +421,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
   border: 1px solid var(--sit-border);
   background: #122640;
   color: #8cc8ff;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -465,7 +465,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
   flex: none;
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 600;
   background: rgba(255, 255, 255, 0.08);
   color: #e6f3ff;
@@ -474,7 +474,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 
 .interp-card p {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--sit-text-primary);
 }
@@ -495,21 +495,21 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 
 .fb-top small {
   display: block;
-  font-size: 10.5px;
+  font-size: 14px;
   color: #84b89f;
 }
 
 .fb-top strong {
   display: block;
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: #e6fbf0;
 }
 
 .fb-top em {
   margin-left: 5px;
   font-style: normal;
-  font-size: 11px;
+  font-size: 14px;
   color: #5be59e;
   font-weight: 400;
 }
@@ -518,7 +518,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
   flex: none;
   padding: 2px 6px;
   border-radius: 3px;
-  font-size: 10.5px;
+  font-size: 14px;
   background: rgba(230, 176, 29, 0.2);
   color: #f4d06b;
 }
@@ -534,14 +534,14 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 
 .fb-grid small {
   display: block;
-  font-size: 10.5px;
+  font-size: 14px;
   color: #84b89f;
 }
 
 .fb-grid b {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 14px;
   color: #ffde82;
 }
 
@@ -551,7 +551,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
   border-radius: 4px;
   background: rgba(6, 16, 26, 0.65);
   border: 1px solid rgba(100, 184, 255, 0.24);
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 1.55;
   color: #d6eaf8;
 }
@@ -576,13 +576,13 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 .factor-top {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 4px;
 }
 
 .factor-top em {
   font-style: normal;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
@@ -606,7 +606,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 .factor-item small {
   display: block;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
@@ -623,7 +623,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
   border: 1px solid var(--sit-border-light);
   background: var(--sit-bg-card);
   color: var(--sit-text-secondary);
-  font-size: 11.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -642,7 +642,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 
 .source-note {
   margin: 0 0 8px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
@@ -665,14 +665,14 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 
 .member-row strong {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--sit-text-strong);
 }
 
 .member-row small {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
@@ -684,35 +684,35 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 
 .intel-kv small {
   display: block;
-  font-size: 10.5px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
 .intel-kv b {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--sit-text-primary);
   font-weight: 500;
 }
 
 .intel-kv p {
   margin: 4px 0 0;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--sit-text-secondary);
 }
 
 .osint-title {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--sit-text-strong);
 }
 
 .osint-sub {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
@@ -724,13 +724,13 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 }
 
 .osint-dl dt {
-  font-size: 10.5px;
+  font-size: 14px;
   color: var(--sit-text-secondary);
 }
 
 .osint-dl dd {
   margin: 2px 0 0;
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--sit-text-primary);
 }
 
@@ -743,7 +743,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
 .weapon-chips span {
   padding: 2px 6px;
   border-radius: 3px;
-  font-size: 10.5px;
+  font-size: 14px;
   background: rgba(100, 184, 255, 0.14);
   color: #a9d5fa;
 }
@@ -764,7 +764,7 @@ const intelHref = computed(() => buildSubsystemUrl('intel', '/intel/tasks'))
   justify-content: center;
   height: 30px;
   border-radius: 4px;
-  font-size: 11.5px;
+  font-size: 14px;
   text-decoration: none;
   border: 1px solid transparent;
 }

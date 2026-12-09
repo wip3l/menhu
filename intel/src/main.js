@@ -11,6 +11,7 @@ import { appStore } from './store'
 import './styles/theme.css'
 import './styles/global.css'
 import './assets/iconfont.css'
+import '../../src/shared/min-font-14.css'
 
 const app = createApp(App)
 for (const [name, comp] of Object.entries(Icons)) app.component(name, comp)

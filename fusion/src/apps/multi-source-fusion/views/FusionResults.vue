@@ -395,10 +395,10 @@ const columns = computed(() => [
     minWidth: 216,
     format: formatPosition,
   },
-  { prop: 'memberTotal', label: t('multiSourceFusion.memberTotal'), width: 112, showOverflowTooltip: false },
-  { prop: 'sources', label: t('multiSourceFusion.includedSources'), minWidth: 185, showOverflowTooltip: false },
-  { prop: 'fusionState', label: t('multiSourceFusion.stateFlow.currentState'), width: 88, showOverflowTooltip: false },
-  { prop: 'operation', label: t('multiSourceFusion.operation'), width: 86, fixed: 'right', showOverflowTooltip: false },
+  { prop: 'memberTotal', label: t('multiSourceFusion.memberTotal'), width: 126, showOverflowTooltip: false },
+  { prop: 'sources', label: t('multiSourceFusion.includedSources'), minWidth: 224, showOverflowTooltip: false },
+  { prop: 'fusionState', label: t('multiSourceFusion.stateFlow.currentState'), width: 108, showOverflowTooltip: false },
+  { prop: 'operation', label: t('multiSourceFusion.operation'), width: 96, fixed: 'right', showOverflowTooltip: false },
 ])
 
 const openTarget = (row, tab = 'members') => {
@@ -504,7 +504,7 @@ const reloadWithStats = async () => {
 }
 .fusion-info-text {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .fusion-info-text + .fusion-info-text {
@@ -531,7 +531,7 @@ const reloadWithStats = async () => {
   white-space: nowrap;
 }
 .target-sub-id {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
   font-family: Consolas, monospace;
   line-height: 1.4;
@@ -556,7 +556,7 @@ const reloadWithStats = async () => {
   flex: none;
   padding: 0 5px;
   border-radius: 3px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -574,7 +574,7 @@ const reloadWithStats = async () => {
 }
 .model-alt {
   color: var(--custom-text-color-secondary);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 18px;
 }
 .tag-flex {

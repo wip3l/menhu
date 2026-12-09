@@ -147,7 +147,7 @@ const handleConfirm = () => {
   background: #0d1a2c;
 }
 .cfd-presets-label {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
   white-space: nowrap;
 }
@@ -158,7 +158,7 @@ const handleConfirm = () => {
   border-radius: 3px;
   background: #091727;
   color: #b7cae0;
-  font-size: 11.5px;
+  font-size: 14px;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
@@ -186,7 +186,7 @@ const handleConfirm = () => {
 }
 .cfd-footer-left {
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .cfd-error {
   color: #ff8d96;

@@ -136,5 +136,5 @@ onBeforeUnmount(() => {
 .archive-workspace .knowledge-frame { flex: 1; min-height: 0; }
 .archive-status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0a1424; color: #8b9cb0; font-size: 14px; }
 .archive-status button { border: 1px solid #64b8ff; border-radius: 4px; background: #64b8ff; color: #081525; padding: 6px 14px; font: inherit; cursor: pointer; }
-.knowledge-notice { position: absolute; bottom: 20px; right: 24px; padding: 10px 18px; border-radius: 4px; background: #17283f; border: 1px solid #243b57; color: #e2ecf5; font-size: 13px; }
+.knowledge-notice { position: absolute; bottom: 20px; right: 24px; padding: 10px 18px; border-radius: 4px; background: #17283f; border: 1px solid #243b57; color: #e2ecf5; font-size: 14px; }
 </style>

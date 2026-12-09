@@ -78,7 +78,7 @@ const tabType = computed(() => (!props.type ? '' : 'border-card'))
       background: var(--custom-color-danger);
       border: 1px solid #fff;
       border-radius: 9px;
-      font-size: 12px;
+      font-size: 14px;
       color: #fff;
     }
   }

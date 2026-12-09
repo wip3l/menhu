@@ -71,7 +71,7 @@ const fullText = computed(() => items.value.map((item) => t(item.label)).join(' 
 }
 .source-types .sep {
   opacity: 0.45;
-  font-size: 11px;
+  font-size: 14px;
 }
 .source-types .more {
   flex-shrink: 0;
@@ -79,7 +79,7 @@ const fullText = computed(() => items.value.map((item) => t(item.label)).join(' 
   border-radius: 3px;
   background: var(--custom-fill-color-dark);
   color: var(--custom-text-color-secondary);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 18px;
   white-space: nowrap;
 }

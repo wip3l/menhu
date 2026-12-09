@@ -96,7 +96,7 @@ onMounted(() => {
       align-items: center;
     }
     .el-tag__content {
-      font-size: 12px;
+      font-size: 14px;
     }
   }
   .el-table__header-wrapper {

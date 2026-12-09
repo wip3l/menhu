@@ -5,7 +5,7 @@ export const TOOLTIP = {
   trigger: 'axis',
   backgroundColor: '#081525',
   borderColor: '#243b57',
-  textStyle: { color: '#e2ecf5', fontSize: 12 },
+  textStyle: { color: '#e2ecf5', fontSize: 14 },
 }
 
 export const TOOLTIP_ITEM = {
@@ -16,7 +16,7 @@ export const TOOLTIP_ITEM = {
 export const GRID = { left: 56, right: 24, top: 44, bottom: 34 }
 
 export function legend(extra = {}) {
-  return { top: 8, right: 8, textStyle: { color: '#8b9cb0', fontSize: 12 }, itemWidth: 14, itemHeight: 8, ...extra }
+  return { top: 8, right: 8, textStyle: { color: '#8b9cb0', fontSize: 14 }, itemWidth: 14, itemHeight: 8, ...extra }
 }
 
 export function catAxis(data, extra = {}) {
@@ -25,7 +25,7 @@ export function catAxis(data, extra = {}) {
     data,
     axisLine: { lineStyle: { color: '#243b57' } },
     axisTick: { show: false },
-    axisLabel: { color: '#8b9cb0', fontSize: 12 },
+    axisLabel: { color: '#8b9cb0', fontSize: 14 },
     ...extra,
   }
 }
@@ -34,8 +34,8 @@ export function valAxis(name = '', extra = {}) {
   return {
     type: 'value',
     name,
-    nameTextStyle: { color: '#5a6b80', fontSize: 12 },
-    axisLabel: { color: '#8b9cb0', fontSize: 12 },
+    nameTextStyle: { color: '#5a6b80', fontSize: 14 },
+    axisLabel: { color: '#8b9cb0', fontSize: 14 },
     splitLine: { lineStyle: { color: '#16273d' } },
     ...extra,
   }
@@ -70,7 +70,7 @@ export function heatVisualMap(max, extra = {}) {
     bottom: 0,
     itemHeight: 90,
     itemWidth: 10,
-    textStyle: { color: '#8b9cb0', fontSize: 12 },
+    textStyle: { color: '#8b9cb0', fontSize: 14 },
     inRange: { color: ['#1b2430', '#23344c', '#3a64a1', '#5298ff', '#9ecbff'] },
     ...extra,
   }

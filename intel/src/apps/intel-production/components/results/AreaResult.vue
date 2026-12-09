@@ -45,10 +45,10 @@
 
         <ChartPanel title="核心高密空域栅格统计" :accent="ACCENT">
           <el-table :data="hotSectorRows" size="small" height="196">
-            <el-table-column prop="sector" label="高密空域栅格" min-width="116" show-overflow-tooltip />
-            <el-table-column prop="coord" label="核心坐标" min-width="118" class-name="mono" />
-            <el-table-column prop="density" label="热力密度" width="88" align="center" class-name="mono" />
-            <el-table-column prop="dominant" label="高频机型" min-width="125" show-overflow-tooltip />
+            <el-table-column prop="sector" label="高密空域栅格" min-width="132" show-overflow-tooltip />
+            <el-table-column prop="coord" label="核心坐标" min-width="136" class-name="mono" />
+            <el-table-column prop="density" label="热力密度" width="102" align="center" class-name="mono" />
+            <el-table-column prop="dominant" label="高频机型" min-width="132" show-overflow-tooltip />
           </el-table>
         </ChartPanel>
       </div>
@@ -81,11 +81,11 @@
     <div v-if="data.isTask" class="ip-charts cols-2 area-row">
       <ChartPanel title="任务区域典型轨迹形态统计" :accent="ACCENT">
         <el-table :data="data.patterns" size="small" height="240">
-          <el-table-column prop="kind" label="轨迹形态" width="102" />
-          <el-table-column prop="count" label="出现频次" width="84" align="center" class-name="mono" />
-          <el-table-column prop="axis" label="空间尺度" min-width="135" show-overflow-tooltip />
-          <el-table-column prop="duration" label="典型时长" width="88" align="center" class-name="mono" />
-          <el-table-column label="置信度" width="82" align="center">
+          <el-table-column prop="kind" label="轨迹形态" width="116" />
+          <el-table-column prop="count" label="出现频次" width="102" align="center" class-name="mono" />
+          <el-table-column prop="axis" label="空间尺度" min-width="140" show-overflow-tooltip />
+          <el-table-column prop="duration" label="典型时长" width="102" align="center" class-name="mono" />
+          <el-table-column label="置信度" width="104" align="center">
             <template #default="{ row }">
               <el-tag :type="row.confidence === '稳定' ? 'success' : 'warning'" size="small" effect="plain">
                 {{ row.confidence }}
@@ -262,7 +262,7 @@ const heatOption = computed(() => {
       formatter: (p) => `${fmtCoord(d.lonBins[p.value[0]], d.latBins[p.value[1]])}<br/>轨迹密度：<b>${p.value[2]} 航次</b>`,
     },
     grid: { left: 48, right: 16, top: 12, bottom: 68 },
-    xAxis: catAxis(d.lonBins.map((x) => x.toFixed(2)), { axisLabel: { color: '#8b9cb0', fontSize: 11, rotate: 28 } }),
+    xAxis: catAxis(d.lonBins.map((x) => x.toFixed(2)), { axisLabel: { color: '#8b9cb0', fontSize: 14, rotate: 28 } }),
     yAxis: catAxis(d.latBins.map((y) => y.toFixed(2))),
     visualMap: heatVisualMap(24, { orient: 'horizontal', left: 'center', bottom: 4, itemHeight: 110 }),
     series: [{ type: 'heatmap', data: d.data, itemStyle: { borderColor: '#0b1726', borderWidth: 1 } }],
@@ -324,23 +324,23 @@ const hourOption = computed(() => {
   let xLabels = HOURS
   let enterData = data.value.hourMain.map((v) => Math.max(1, Math.round(v * filterScale.value)))
   let leaveData = data.value.hourCompare.map((v) => Math.max(1, Math.round(v * filterScale.value)))
-  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }
+  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 1 } }
 
   if (g === 'day') {
     xLabels = timeSeriesBundle.value.day.labels
     enterData = timeSeriesBundle.value.day.enter
     leaveData = timeSeriesBundle.value.day.leave
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 3 } }
   } else if (g === 'week') {
     xLabels = timeSeriesBundle.value.week.labels
     enterData = timeSeriesBundle.value.week.enter
     leaveData = timeSeriesBundle.value.week.leave
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   } else if (g === 'month') {
     xLabels = timeSeriesBundle.value.month.labels
     enterData = timeSeriesBundle.value.month.enter
     leaveData = timeSeriesBundle.value.month.leave
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   }
 
   return {
@@ -360,8 +360,8 @@ const monthlyOption = computed(() => {
   const g = trendGranularity.value
   const src = timeSeriesBundle.value[g] || timeSeriesBundle.value.month
   const axisOpt = g === 'day'
-    ? { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
-    : { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    ? { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 3 } }
+    : { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   const seriesLabel = g === 'day' ? '日活动量' : g === 'week' ? '周活动量' : '月度活动量'
   return {
     tooltip: { ...TOOLTIP },
@@ -378,7 +378,7 @@ const monthlyOption = computed(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
   flex-shrink: 0;
 }
@@ -388,7 +388,7 @@ const monthlyOption = computed(() => {
   border-radius: 4px;
   background: #0d1b2c;
   color: #9fb4ca;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .area-switch-btn.is-active {
@@ -426,7 +426,7 @@ const monthlyOption = computed(() => {
   border-radius: 3px;
   background: transparent;
   color: #8b9cb0;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 20px;
   white-space: nowrap;
   cursor: pointer;

@@ -131,10 +131,10 @@ const handleNavTo = (item) => {
     line-height: 1;
   }
   span {
-    max-width: 54px;
+    max-width: 64px;
     padding: 0;
-    font-size: 12px;
-    line-height: 1.18;
+    font-size: 14px;
+    line-height: 1.2;
     text-align: center;
     overflow-wrap: break-word;
     letter-spacing: 0.015em;

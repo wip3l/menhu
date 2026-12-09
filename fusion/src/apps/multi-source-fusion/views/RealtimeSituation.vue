@@ -1011,7 +1011,7 @@ onBeforeUnmount(() => {
     background: transparent;
     color: var(--custom-text-color-secondary);
     cursor: pointer;
-    font-size: 13px;
+    font-size: 14px;
     &:hover {
       background: var(--custom-fill-color-dark);
       color: var(--custom-color-primary);
@@ -1045,7 +1045,7 @@ onBeforeUnmount(() => {
   small {
     display: block;
     color: var(--custom-text-color-secondary);
-    font-size: 12px;
+    font-size: 14px;
   }
   strong {
     display: block;
@@ -1148,7 +1148,7 @@ onBeforeUnmount(() => {
   background: transparent;
   color: var(--custom-text-color-secondary);
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   writing-mode: vertical-rl;
   text-orientation: upright;
   letter-spacing: 1px;
@@ -1203,7 +1203,7 @@ onBeforeUnmount(() => {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
   &:hover {
@@ -1273,7 +1273,7 @@ onBeforeUnmount(() => {
   min-width: 0;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--custom-text-color-primary);
   i {
@@ -1290,12 +1290,12 @@ onBeforeUnmount(() => {
 }
 .type-badge {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .tc-model {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-regular);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1364,7 +1364,7 @@ onBeforeUnmount(() => {
     height: 24px;
   }
   :deep(.el-checkbox__label) {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--custom-text-color-regular);
     padding-left: 6px;
   }
@@ -1443,7 +1443,7 @@ onBeforeUnmount(() => {
   }
   h3 {
     margin: 16px 0 8px;
-    font-size: 12.5px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--custom-text-color-primary);
   }
@@ -1456,7 +1456,7 @@ onBeforeUnmount(() => {
 }
 .detail-id-code {
   font-family: Consolas, monospace;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
 }
 .model-section-head {
@@ -1473,7 +1473,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   padding: 0 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 18px;
   white-space: nowrap;
   &.is-confirmed {
@@ -1510,11 +1510,11 @@ onBeforeUnmount(() => {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13.5px;
+    font-size: 14px;
     color: var(--custom-text-color-primary);
   }
   .prob-note {
-    font-size: 11.5px;
+    font-size: 14px;
     color: #e9b85b;
     font-family: Consolas, monospace;
     white-space: nowrap;
@@ -1551,7 +1551,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--custom-text-color-secondary);
   b {
     color: var(--custom-color-primary);
@@ -1585,7 +1585,7 @@ onBeforeUnmount(() => {
   background: rgba(100, 184, 255, 0.14);
   color: #8cc9ff;
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 18px;
   white-space: nowrap;
   cursor: pointer;
@@ -1609,7 +1609,7 @@ onBeforeUnmount(() => {
   background: rgba(30, 187, 108, 0.2);
   border: 1px solid rgba(30, 187, 108, 0.45);
   color: #5ce49e;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 18px;
   white-space: nowrap;
 }
@@ -1633,7 +1633,7 @@ onBeforeUnmount(() => {
     }
   }
   :deep(.el-input__inner) {
-    font-size: 12px;
+    font-size: 14px;
     color: #e1edf9;
   }
 }
@@ -1642,11 +1642,11 @@ onBeforeUnmount(() => {
   height: 28px;
   padding: 0 10px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .source-model-val {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--custom-text-color-regular);
 }
 
@@ -1655,7 +1655,7 @@ onBeforeUnmount(() => {
   grid-template-columns: 95px minmax(0, 1fr);
   gap: 8px 10px;
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   dt {
     color: var(--custom-text-color-secondary);
   }
@@ -1688,12 +1688,12 @@ onBeforeUnmount(() => {
     border-color: var(--custom-color-primary);
   }
   strong {
-    font-size: 12.5px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--custom-text-color-primary);
   }
   small {
-    font-size: 11.5px;
+    font-size: 14px;
     color: var(--custom-text-color-secondary);
   }
 }
@@ -1712,7 +1712,7 @@ onBeforeUnmount(() => {
   height: 28px;
   padding: 0 8px;
   border-radius: 4px;
-  font-size: 11.5px;
+  font-size: 14px;
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
@@ -1741,7 +1741,7 @@ onBeforeUnmount(() => {
   padding: 8px 16px;
   border-top: 1px solid var(--custom-border-color-light);
   background: var(--custom-bg-color);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-secondary);
   flex-shrink: 0;
   .el-button + .el-button {
@@ -1753,7 +1753,7 @@ onBeforeUnmount(() => {
   }
   time {
     font-family: Consolas, monospace;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--custom-text-color-regular);
     white-space: nowrap;
   }
@@ -1785,7 +1785,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 14px;
   color: #8ba6be;
   time {
     margin-left: auto;
@@ -1815,12 +1815,12 @@ onBeforeUnmount(() => {
 }
 .fusion-toast-headline {
   margin-top: 5px;
-  font-size: 13px;
+  font-size: 14px;
   color: #f0f7ff;
 }
 .fusion-toast-sub {
   margin: 4px 0 8px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: #9ab3ca;
 }
 .fusion-toast-actions {
@@ -1836,7 +1836,7 @@ onBeforeUnmount(() => {
   height: 24px;
   padding: 0 9px;
   border-radius: 4px;
-  font-size: 11.5px;
+  font-size: 14px;
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
@@ -1882,7 +1882,7 @@ onBeforeUnmount(() => {
   background: var(--custom-bg-color);
   color: var(--custom-text-color-regular);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   i {
     color: #e9b85b;
@@ -1894,7 +1894,7 @@ onBeforeUnmount(() => {
   border-radius: 9px;
   background: #ef7777;
   color: #fff;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 17px;
   text-align: center;
 }
@@ -1921,7 +1921,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   flex: 1;
-  font-size: 12px;
+  font-size: 14px;
   color: #e9b85b;
 }
 .civil-alert-dot {
@@ -1949,7 +1949,7 @@ onBeforeUnmount(() => {
     border: 1px solid var(--custom-border-color);
     background: transparent;
     color: var(--custom-text-color-secondary);
-    font-size: 11px;
+    font-size: 14px;
     cursor: pointer;
     span {
       margin-left: 4px;
@@ -1993,19 +1993,19 @@ onBeforeUnmount(() => {
       background: rgba(239, 119, 119, 0.22);
       color: #ef7777;
       font-style: normal;
-      font-size: 10px;
+      font-size: 14px;
       white-space: nowrap;
     }
     b {
       overflow: hidden;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 500;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
   }
   small {
-    font-size: 11px;
+    font-size: 14px;
     color: var(--custom-text-color-secondary);
   }
   &.lv-medium {
@@ -2021,7 +2021,7 @@ onBeforeUnmount(() => {
 .alert-dock-empty {
   margin: 16px 0;
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--custom-text-color-placeholder);
 }
 
@@ -2114,7 +2114,7 @@ onBeforeUnmount(() => {
   min-height: 22px;
   margin-bottom: 7px;
   color: #c8d9ea;
-  font-size: 12px;
+  font-size: 14px;
   strong { font-weight: 600; }
   > span { color: #91a8c1; }
 }
@@ -2156,7 +2156,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .situation-statistics .stat-card strong {
@@ -2214,7 +2214,7 @@ onBeforeUnmount(() => {
   border-left: 0;
   border-radius: 4px;
   color: var(--situation-text-muted);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.5px;
   &.active {
     color: #e3f1ff;
@@ -2288,19 +2288,19 @@ onBeforeUnmount(() => {
 .target-card-main:hover { color: #e1edf9; }
 
 .tc-row1 { min-height: 17px; }
-.tc-title { font-size: 12px; }
+.tc-title { font-size: 14px; }
 .type-badge {
   padding: 2px 6px;
   border: 1px solid currentColor;
   border-radius: 3px;
   background: rgba(233, 184, 91, 0.06);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.2;
 }
 .tc-model {
   padding-left: 12px;
   color: #9fb4ca;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -2363,7 +2363,7 @@ onBeforeUnmount(() => {
   min-height: 0;
   padding: 12px 14px 14px;
   overflow-y: auto;
-  h3 { font-size: 12px; }
+  h3 { font-size: 14px; }
 }
 
 .detail-id-code,
@@ -2375,7 +2375,7 @@ onBeforeUnmount(() => {
 .fusion-toast-sub,
 .toast-btn-primary,
 .toast-btn-osint,
-.toast-btn-situation { font-size: 12px; }
+.toast-btn-situation { font-size: 14px; }
 
 .member-card {
   border-color: var(--situation-border);
@@ -2416,11 +2416,11 @@ onBeforeUnmount(() => {
   background: rgba(9, 23, 39, 0.97);
 }
 
-.fusion-toast-headline { font-size: 13px; }
+.fusion-toast-headline { font-size: 14px; }
 .alert-dock-tabs button,
 .alert-dock-item .alert-dock-item-head em,
-.alert-dock-item small { font-size: 12px; }
-.alert-dock-badge { font-size: 12px; }
+.alert-dock-item small { font-size: 14px; }
+.alert-dock-badge { font-size: 14px; }
 
 @media (max-width: 1450px) {
   .target-list { width: 320px; }
@@ -2511,7 +2511,7 @@ onBeforeUnmount(() => {
   min-height: 22px;
   margin-bottom: 7px;
   color: #c8d9ea;
-  font-size: 12px;
+  font-size: 14px;
   strong { font-weight: 600; }
   > span { color: #91a8c1; }
 }
@@ -2553,7 +2553,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .situation-statistics .stat-card strong {

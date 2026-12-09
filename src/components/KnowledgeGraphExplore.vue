@@ -436,7 +436,7 @@ const countryPieOption = computed(() => {
   filteredRows.value.forEach((r) => { map[r.country] = (map[r.country] || 0) + 1 })
   return {
     tooltip: { trigger: 'item' },
-    legend: { bottom: 0, textStyle: { color: '#9ec5ea', fontSize: 11 } },
+    legend: { bottom: 0, textStyle: { color: '#9ec5ea', fontSize: 14 } },
     series: [{ type: 'pie', radius: ['42%', '68%'], label: { color: '#e4f2ff' }, data: Object.entries(map).map(([name, value]) => ({ name, value })) }],
   }
 })
@@ -457,7 +457,7 @@ const radarBarOption = computed(() => ({
   tooltip: { trigger: 'axis' },
   grid: { left: 140, right: 24, top: 14, bottom: 24 },
   xAxis: { type: 'value', axisLabel: { color: '#9bb4cc' }, splitLine: { lineStyle: { color: '#172940' } } },
-  yAxis: { type: 'category', data: filteredRows.value.map((r) => r.name), axisLabel: { color: '#cfe4f9', fontSize: 11 } },
+  yAxis: { type: 'category', data: filteredRows.value.map((r) => r.name), axisLabel: { color: '#cfe4f9', fontSize: 14 } },
   series: [{ type: 'bar', barWidth: 14, data: filteredRows.value.map((r) => (r.threat === '高' ? 92 : 64)), itemStyle: { color: '#2bd4a7', borderRadius: [0, 4, 4, 0] } }],
 }))
 
@@ -479,8 +479,8 @@ const graphChartOption = computed(() => {
         layout: 'force',
         roam: true,
         draggable: true,
-        label: { show: true, position: 'right', color: '#eaf4ff', fontSize: 11.5 },
-        edgeLabel: { show: true, formatter: '{c}', color: '#7fa8cf', fontSize: 10 },
+        label: { show: true, position: 'right', color: '#eaf4ff', fontSize: 14 },
+        edgeLabel: { show: true, formatter: '{c}', color: '#7fa8cf', fontSize: 14 },
         force: { repulsion: 320, edgeLength: 115 },
         data: topTypes.map((t) => ({
           name: t.name,
@@ -524,7 +524,7 @@ const graphChartOption = computed(() => {
   border: 1px solid #294666;
   background: #0a1626;
   color: #eaf4ff;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 .kge-input {
   flex: 1;
@@ -536,7 +536,7 @@ const graphChartOption = computed(() => {
   border: 1px solid #2b4a6e;
   background: #0e2038;
   color: #cfe4f9;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .kge-btn:hover {
@@ -554,7 +554,7 @@ const graphChartOption = computed(() => {
   border: 1px solid #264160;
   background: #0a1626;
   color: #a9c2dc;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .kge-mode-switch button.active {
@@ -580,7 +580,7 @@ const graphChartOption = computed(() => {
   padding: 4px 8px;
   border-radius: 5px;
   background: #132842;
-  font-size: 12px;
+  font-size: 14px;
 }
 .kge-rule-chip select,
 .kge-rule-chip input {
@@ -589,7 +589,7 @@ const graphChartOption = computed(() => {
   border: 1px solid #2a4769;
   background: #091525;
   color: #eaf4ff;
-  font-size: 11.5px;
+  font-size: 14px;
 }
 .kge-rule-chip button,
 .kge-link-btn {
@@ -597,7 +597,7 @@ const graphChartOption = computed(() => {
   border: none;
   color: #7cc5ff;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
 }
 .kge-body {
   flex: 1;
@@ -617,7 +617,7 @@ const graphChartOption = computed(() => {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: #9ab5d1;
 }
 .kge-scheme-pills button {
@@ -627,7 +627,7 @@ const graphChartOption = computed(() => {
   border: 1px solid #2b4a6e;
   background: #10233b;
   color: #8ccaff;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 .kge-table-wrap {
@@ -640,7 +640,7 @@ const graphChartOption = computed(() => {
 .kge-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 .kge-table th,
 .kge-table td {
@@ -664,7 +664,7 @@ const graphChartOption = computed(() => {
 .kge-pill {
   padding: 2px 7px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 .kge-pill.high {
@@ -698,7 +698,7 @@ const graphChartOption = computed(() => {
   font-size: 14px;
 }
 .kge-preview-head small {
-  font-size: 11px;
+  font-size: 14px;
   color: #84a0bc;
 }
 .kge-preview-head button {
@@ -718,7 +718,7 @@ const graphChartOption = computed(() => {
   border: none;
   background: #0c1829;
   color: #9bb4cc;
-  font-size: 11.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 .kge-dim-tabs button.active {
@@ -745,7 +745,7 @@ const graphChartOption = computed(() => {
   border: 1px solid #294666;
   background: #091525;
   color: #eaf4ff;
-  font-size: 12px;
+  font-size: 14px;
 }
 .kge-add-row button {
   padding: 6px 10px;
@@ -753,7 +753,7 @@ const graphChartOption = computed(() => {
   border: none;
   background: #64b8ff;
   color: #061424;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -770,7 +770,7 @@ const graphChartOption = computed(() => {
   border-radius: 99px;
   background: #142a44;
   border: 1px solid #2a4a6e;
-  font-size: 12px;
+  font-size: 14px;
 }
 .kge-tag button {
   background: none;
@@ -786,7 +786,7 @@ const graphChartOption = computed(() => {
   grid-template-columns: 92px 1fr;
   padding: 6px 0;
   border-bottom: 1px solid #1b314a;
-  font-size: 12px;
+  font-size: 14px;
 }
 .kge-dl dt {
   color: #85a0bb;
@@ -803,7 +803,7 @@ const graphChartOption = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .kge-mini-card.clickable {
   cursor: pointer;
@@ -813,7 +813,7 @@ const graphChartOption = computed(() => {
 }
 .kge-mini-card small {
   color: #84a0bc;
-  font-size: 11px;
+  font-size: 14px;
 }
 .kge-media-filters {
   display: flex;
@@ -826,7 +826,7 @@ const graphChartOption = computed(() => {
   border: 1px solid #274464;
   background: #0b1728;
   color: #b7d0e8;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 .kge-media-filters button.active {
@@ -859,7 +859,7 @@ const graphChartOption = computed(() => {
 }
 .kge-chart-card h4 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: #9ec5ea;
 }
 .kge-explore-side {
@@ -876,7 +876,7 @@ const graphChartOption = computed(() => {
 }
 .kge-explore-side h4 {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: 14px;
   color: #8ccaff;
 }
 .kge-graph-canvas {

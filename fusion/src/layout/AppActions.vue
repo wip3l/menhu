@@ -156,7 +156,7 @@ const savePassword = () => {
   color: var(--custom-text-color-secondary);
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   transition:
     color 0.2s,
     border-color 0.2s,

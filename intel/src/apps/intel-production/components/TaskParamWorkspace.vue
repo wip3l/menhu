@@ -436,14 +436,14 @@
               @row-click="selectArea"
             >
               <el-table-column prop="name" label="区域名称" min-width="125" show-overflow-tooltip />
-              <el-table-column label="类型" width="82" align="center">
+              <el-table-column label="类型" width="112" align="center">
                 <template #default="{ row }">
                   <el-tag :type="row.kind === 'task' ? 'danger' : 'info'" size="small" effect="plain">
                     {{ row.kind === 'task' ? (row.taskKind || '任务区') : '普通区' }}
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="96" fixed="right">
+              <el-table-column label="操作" width="118" fixed="right">
                 <template #default="{ row }">
                   <div class="am-row-ops">
                     <el-button link type="primary" size="small" @click.stop="redrawArea(row)">重绘</el-button>
@@ -1182,7 +1182,7 @@ defineExpose({
 }
 .tpw-params-title {
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tpw-field {
   display: inline-flex;
@@ -1191,7 +1191,7 @@ defineExpose({
   flex-shrink: 0;
 }
 .tpw-field > label {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
   white-space: nowrap;
 }
@@ -1200,7 +1200,7 @@ defineExpose({
   color: #f32f60;
 }
 .tpw-unit {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
 }
 .tpw-toggle-group {
@@ -1214,7 +1214,7 @@ defineExpose({
   border-radius: 3px;
   background: #091727;
   color: #8b9cb0;
-  font-size: 11.5px;
+  font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
@@ -1230,12 +1230,12 @@ defineExpose({
   font-weight: 500;
 }
 .tpw-filter-empty {
-  font-size: 11.5px;
+  font-size: 14px;
   color: #6f86a0;
   white-space: nowrap;
 }
 .tpw-sync-hint {
-  font-size: 11.5px;
+  font-size: 14px;
   color: #6f86a0;
   white-space: nowrap;
 }
@@ -1253,7 +1253,7 @@ defineExpose({
 }
 .tpw-preset-added {
   color: #17c7bb;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* 热力梯度控制条（单行精简版，雷达模式下内联承载开关机与空间关系控制） */
@@ -1292,7 +1292,7 @@ defineExpose({
   border-radius: 3px;
   background: transparent;
   color: #8b9cb0;
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 20px;
   white-space: nowrap;
   cursor: pointer;
@@ -1323,7 +1323,7 @@ defineExpose({
   flex-shrink: 0;
 }
 .am-heat-field > label {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
   white-space: nowrap;
 }
@@ -1339,7 +1339,7 @@ defineExpose({
   border-radius: 3px;
   background: #0b1726;
   color: #8b9cb0;
-  font-size: 11.5px;
+  font-size: 14px;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
@@ -1364,7 +1364,7 @@ defineExpose({
   flex-shrink: 0;
 }
 .am-heat-stat {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
   white-space: nowrap;
 }
@@ -1390,7 +1390,7 @@ defineExpose({
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 14px;
   color: #8b9cb0;
 }
 .am-heat-ramp {
@@ -1410,7 +1410,7 @@ defineExpose({
   background: linear-gradient(90deg, rgba(36, 118, 255, 0.35) 0%, #2476ff 30%, #1ae0da 68%, #9ff4ff 100%);
 }
 .am-heat-off {
-  font-size: 12px;
+  font-size: 14px;
   color: #6f86a0;
 }
 
@@ -1430,7 +1430,7 @@ defineExpose({
   border-radius: 3px;
   background: transparent;
   color: #8b9cb0;
-  font-size: 11.5px;
+  font-size: 14px;
   line-height: 20px;
   white-space: nowrap;
   cursor: pointer;
@@ -1459,7 +1459,7 @@ defineExpose({
   border-radius: 4px;
   background: #091727;
   color: #9fb4ca;
-  font-size: 11.5px;
+  font-size: 14px;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
@@ -1475,7 +1475,7 @@ defineExpose({
   color: #e6f3ff;
 }
 .am-radar-summary {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1534,12 +1534,12 @@ defineExpose({
   border-radius: 3px;
   background: transparent;
   color: #8b9cb0;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 .am-mode-switch button i {
-  font-size: 13px;
+  font-size: 14px;
 }
 .am-mode-switch button.is-active {
   background: #64b8ff;
@@ -1548,7 +1548,7 @@ defineExpose({
 }
 
 .am-draw-hint {
-  font-size: 12px;
+  font-size: 14px;
   color: #f4ce6a;
   flex: 1;
   min-width: 180px;
@@ -1639,7 +1639,7 @@ defineExpose({
 }
 .tpw-empty-areas p {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
   color: #7d93ab;
 }
@@ -1692,7 +1692,7 @@ defineExpose({
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   color: #e2ecf5;
 }
@@ -1719,11 +1719,11 @@ defineExpose({
   gap: 2px;
 }
 .am-geo-metrics span {
-  font-size: 11px;
+  font-size: 14px;
   color: #7d93ab;
 }
 .am-geo-metrics b {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: #dcebff;
   white-space: nowrap;
@@ -1749,12 +1749,12 @@ defineExpose({
   gap: 1px;
 }
 .am-rz-grid span {
-  font-size: 10.5px;
+  font-size: 14px;
   color: #7d93ab;
   white-space: nowrap;
 }
 .am-rz-grid b {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #dcebff;
 }
@@ -1771,7 +1771,7 @@ defineExpose({
   gap: 8px;
 }
 .am-rz-tendency {
-  font-size: 11px;
+  font-size: 14px;
   color: #9fb4ca;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1782,7 +1782,7 @@ defineExpose({
   padding: 0;
   background: transparent;
   color: #64b8ff;
-  font-size: 11.5px;
+  font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
@@ -1793,7 +1793,7 @@ defineExpose({
 
 .am-sketch-empty {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: #8b9cb0;
 }
@@ -1813,7 +1813,7 @@ defineExpose({
   grid-column: 1 / -1;
 }
 .am-field > label {
-  font-size: 11.5px;
+  font-size: 14px;
   color: #8b9cb0;
 }
 .am-field > label .req {

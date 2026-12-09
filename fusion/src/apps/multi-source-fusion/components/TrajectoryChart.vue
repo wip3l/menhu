@@ -10,6 +10,9 @@
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as echarts from 'echarts'
+import { ensureEChartsMinFontTheme } from '../../../../../src/shared/echarts-min-font.js'
+
+const ECHARTS_THEME = ensureEChartsMinFontTheme(echarts)
 import { appStore } from '@/store/index.js'
 import { PALETTE, TOOLTIP, LEGEND, AXIS_LABEL, AXIS_LINE, SPLIT_LINE } from '../utils/chart.js'
 
@@ -21,7 +24,7 @@ let observer
 const render = async () => {
   await nextTick()
   if (!container.value) return
-  chart ||= echarts.init(container.value)
+  chart ||= echarts.init(container.value, ECHARTS_THEME)
   chart.setOption({
     color: PALETTE,
     tooltip: TOOLTIP,
@@ -43,14 +46,14 @@ const render = async () => {
         type: 'value',
         name: 'km/h',
         axisLabel: AXIS_LABEL,
-        nameTextStyle: { color: '#5a6b80', fontSize: 12 },
+        nameTextStyle: { color: '#5a6b80', fontSize: 14 },
         splitLine: SPLIT_LINE,
       },
       {
         type: 'value',
         name: 'm',
         axisLabel: AXIS_LABEL,
-        nameTextStyle: { color: '#5a6b80', fontSize: 12 },
+        nameTextStyle: { color: '#5a6b80', fontSize: 14 },
         splitLine: { show: false },
       },
     ],

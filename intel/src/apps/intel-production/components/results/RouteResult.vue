@@ -46,14 +46,14 @@
           highlight-current-row
           @row-click="(r) => (highlightedId = highlightedId === r.id ? '' : r.id)"
         >
-          <el-table-column prop="id" label="编号" width="68" class-name="mono" />
-          <el-table-column prop="name" label="航线名称" min-width="145" show-overflow-tooltip />
-          <el-table-column label="归口" width="82" align="center">
+          <el-table-column prop="id" label="编号" width="90" class-name="mono" />
+          <el-table-column prop="name" label="航线名称" min-width="156" show-overflow-tooltip />
+          <el-table-column label="归口" width="110" align="center">
             <template #default="{ row }">
               <el-tag size="small" effect="plain" :type="CATEGORY_TAG[row.category]">{{ row.category }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="useCount" label="使用频次" width="80" align="center" class-name="mono" />
+          <el-table-column prop="useCount" label="使用频次" width="102" align="center" class-name="mono" />
         </el-table>
       </ChartPanel>
     </div>
@@ -229,19 +229,19 @@ const usageHourOption = computed(() => {
   const g = usageGranularity.value
   let xLabels = HOURS
   let vals = data.routeUsage.hourMain
-  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }
+  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 1 } }
   if (g === 'day') {
     xLabels = usageSeriesBundle.value.day.labels
     vals = usageSeriesBundle.value.day.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 3 } }
   } else if (g === 'week') {
     xLabels = usageSeriesBundle.value.week.labels
     vals = usageSeriesBundle.value.week.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   } else if (g === 'month') {
     xLabels = usageSeriesBundle.value.month.labels
     vals = usageSeriesBundle.value.month.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   }
   return {
     tooltip: { ...TOOLTIP },
@@ -255,7 +255,7 @@ const usageHourOption = computed(() => {
 const usageOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { ...GRID, bottom: 42 },
-  xAxis: catAxis(ROUTES.map((r) => r.id), { axisLabel: { color: '#8b9cb0', fontSize: 11 } }),
+  xAxis: catAxis(ROUTES.map((r) => r.id), { axisLabel: { color: '#8b9cb0', fontSize: 14 } }),
   yAxis: valAxis('使用次数'),
   series: [barSeries('使用频次', ROUTES.map((r) => r.useCount), ACCENT)],
 }))
@@ -266,7 +266,7 @@ const usageTypeOption = computed(() => {
     tooltip: { ...TOOLTIP },
     legend: legend(),
     grid: { ...GRID, bottom: 42 },
-    xAxis: catAxis(ts.routes, { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }),
+    xAxis: catAxis(ts.routes, { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }),
     yAxis: valAxis('使用次数'),
     series: ts.types.map((tp, i) => ({
       name: tp,
@@ -297,7 +297,7 @@ const usageTypeOption = computed(() => {
   border-radius: 4px;
   background: #0d1b2c;
   color: #9fb4ca;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   transition: border-color 0.16s, background 0.16s, color 0.16s;
 }

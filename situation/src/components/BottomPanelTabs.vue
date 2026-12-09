@@ -22,17 +22,17 @@ import { activeBottomTab, bottomPanelState, closeBottomTab, openTimelineTab, sel
 
 <style scoped>
 .bottom-panel-tabs { position: relative; height: 34px; display: flex; align-items: stretch; gap: 0; min-width: 0; padding: 0; background: transparent; }
-.bottom-panel-toggle { width: 31px; flex: none; display: grid; place-items: center; padding: 0; color: #aebbc8; background: rgba(11,17,24,.96); border: 1px solid #385e77; border-right: 0; font-size: 12px; cursor: pointer; }.bottom-panel-toggle:hover { color: #e8f5ff; background: #182d3e; }.bottom-panel-toggle svg { width: 16px; height: 16px; fill: currentColor; }
+.bottom-panel-toggle { width: 31px; flex: none; display: grid; place-items: center; padding: 0; color: #aebbc8; background: rgba(11,17,24,.96); border: 1px solid #385e77; border-right: 0; font-size: 14px; cursor: pointer; }.bottom-panel-toggle:hover { color: #e8f5ff; background: #182d3e; }.bottom-panel-toggle svg { width: 16px; height: 16px; fill: currentColor; }
 .bottom-panel-tab-list { display: flex; align-items: stretch; gap: 0; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #3c6985 transparent; }
 .bottom-panel-tab { display: flex; align-items: stretch; flex: none; min-width: 0; max-width: 220px; color: #aebbc8; background: rgba(11,17,24,.96); border: 1px solid #385e77; }
 .bottom-panel-tab + .bottom-panel-tab { border-left: 0; }
 .bottom-panel-tab.active { color: #eaf5fc; background: #152736; box-shadow: inset 0 -2px #4ca8ff; }
-.bottom-panel-tab > button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 0 9px; color: inherit; background: transparent; border: 0; font-size: 12px; cursor: pointer; }
+.bottom-panel-tab > button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 0 9px; color: inherit; background: transparent; border: 0; font-size: 14px; cursor: pointer; }
 .bottom-panel-tab > button:first-child { flex: 1; }
 .bottom-panel-tab > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bottom-panel-tab svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
 .bottom-panel-tab > .bottom-panel-tab-close { padding: 0 6px; color: #819eb2; }
 .bottom-panel-tab > .bottom-panel-tab-close:hover { color: #ff8291; background: rgba(209,74,94,.14); }
 .bottom-panel-tab-close svg { width: 13px; height: 13px; }
-.bottom-panel-add { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0 9px; color: #9bc4d9; background: transparent; border: 1px dashed #3b6985; font-size: 12px; cursor: pointer; }.bottom-panel-add svg { width: 14px; height: 14px; fill: currentColor; }
+.bottom-panel-add { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0 9px; color: #9bc4d9; background: transparent; border: 1px dashed #3b6985; font-size: 14px; cursor: pointer; }.bottom-panel-add svg { width: 14px; height: 14px; fill: currentColor; }
 </style>

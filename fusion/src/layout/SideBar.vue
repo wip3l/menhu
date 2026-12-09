@@ -139,10 +139,10 @@ const handleNavTo = (item) => {
     /* 侧栏内容宽约 58px。原来 overflow-wrap:anywhere 会让 6 字标签
        ("多源对象查看")按 5+1 断成「多源对象查/看」,读起来像错字。
        收窄到 50px 后,6 字稳定折成 4+2(「多源对象/查看」),4 字仍单行。 */
-    max-width: 50px;
+    max-width: 64px;
     padding: 0;
-    font-size: 12px;
-    line-height: 1.18;
+    font-size: 14px;
+    line-height: 1.2;
     text-align: center;
     overflow-wrap: break-word;
     letter-spacing: 0.015em;

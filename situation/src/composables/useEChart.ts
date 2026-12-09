@@ -4,8 +4,10 @@ import { BarChart, CustomChart, GraphChart, HeatmapChart, LineChart, PieChart, S
 import { GridComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent, VisualMapComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsCoreOption, EChartsType } from 'echarts/core'
+import { ensureEChartsMinFontTheme } from '../../../src/shared/echarts-min-font.js'
 
 echarts.use([BarChart, CustomChart, GraphChart, HeatmapChart, LineChart, PieChart, ScatterChart, GridComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent, VisualMapComponent, CanvasRenderer])
+const ECHARTS_THEME = ensureEChartsMinFontTheme(echarts)
 
 export function useEChart(element: Ref<HTMLElement | null>, option: ComputedRef<EChartsCoreOption>) {
   const chart = shallowRef<EChartsType | null>(null)
@@ -17,7 +19,7 @@ export function useEChart(element: Ref<HTMLElement | null>, option: ComputedRef<
       if (!element.value || !element.value.clientWidth || !element.value.clientHeight) return
       if (chart.value) chart.value.resize()
       else {
-        const instance = echarts.init(element.value, undefined, { renderer: 'canvas' })
+        const instance = echarts.init(element.value, ECHARTS_THEME, { renderer: 'canvas' })
         chart.value = instance
         instance.setOption(option.value)
       }

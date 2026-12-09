@@ -209,7 +209,7 @@ function createSkill() {
             </div>
           </div>
           <p class="card-desc">{{ item.desc }}</p>
-          <div style="font-size: 11px; color: var(--primary); margin-bottom: 8px; word-break: break-all">
+          <div style="font-size: 14px; color: var(--primary); margin-bottom: 8px; word-break: break-all">
             {{ item.endpoint }}
           </div>
           <div class="card-meta" style="justify-content: space-between; align-items: center">
@@ -325,7 +325,7 @@ function createSkill() {
             </div>
           </div>
           <p class="card-desc">{{ sk.desc }}</p>
-          <div style="padding: 8px 10px; border-radius: 6px; background: #0b1626; border: 1px solid var(--border-light); font-size: 11px; color: #a7c5e3; margin-bottom: 10px">
+          <div style="padding: 8px 10px; border-radius: 6px; background: #0b1626; border: 1px solid var(--border-light); font-size: 14px; color: #a7c5e3; margin-bottom: 10px">
             <strong>执行策略摘要：</strong>{{ sk.promptSummary }}
           </div>
           <div class="card-meta">

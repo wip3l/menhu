@@ -41,16 +41,16 @@ export const TOOLTIP = {
   trigger: 'axis',
   backgroundColor: COLORS.tooltipBg,
   borderColor: COLORS.tooltipBorder,
-  textStyle: { color: COLORS.tooltipText, fontSize: 12 },
+  textStyle: { color: COLORS.tooltipText, fontSize: 14 },
 }
 
 export const TOOLTIP_ITEM = { ...TOOLTIP, trigger: 'item' }
 
 // 轴与图例的公共样式(读 CSS 变量会拿到改版后的深藏蓝底,这里给等价的静态值)
-export const AXIS_LABEL = { color: COLORS.text, fontSize: 12 }
+export const AXIS_LABEL = { color: COLORS.text, fontSize: 14 }
 export const SPLIT_LINE = { lineStyle: { color: COLORS.splitLine } }
 export const AXIS_LINE = { lineStyle: { color: COLORS.line } }
-export const LEGEND = { textStyle: { color: COLORS.text, fontSize: 12 }, itemWidth: 14, itemHeight: 8 }
+export const LEGEND = { textStyle: { color: COLORS.text, fontSize: 14 }, itemWidth: 14, itemHeight: 8 }
 
 // 类别轴 / 数值轴
 export const catAxis = (data, extra = {}) => ({
@@ -65,7 +65,7 @@ export const catAxis = (data, extra = {}) => ({
 export const valAxis = (name = '', extra = {}) => ({
   type: 'value',
   name,
-  nameTextStyle: { color: COLORS.textDim, fontSize: 12 },
+  nameTextStyle: { color: COLORS.textDim, fontSize: 14 },
   axisLabel: AXIS_LABEL,
   splitLine: SPLIT_LINE,
   ...extra,

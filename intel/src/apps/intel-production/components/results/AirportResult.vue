@@ -41,13 +41,13 @@
 
       <ChartPanel :title="`各空军基地进近空域评估 (${scopedAirports.length})`" note="进近扇区、日均架次与演训运行状态" :accent="ACCENT">
         <el-table :data="scopedAirports" size="small" height="265">
-          <el-table-column prop="name" label="基地名称" min-width="138" show-overflow-tooltip />
-          <el-table-column prop="icao" label="ICAO" width="70" class-name="mono" />
-          <el-table-column prop="sector" label="主进近空域扇区" min-width="148" show-overflow-tooltip />
-          <el-table-column label="日均架次" width="76" align="center" class-name="mono">
+          <el-table-column prop="name" label="基地名称" min-width="148" show-overflow-tooltip />
+          <el-table-column prop="icao" label="ICAO" width="84" class-name="mono" />
+          <el-table-column prop="sector" label="主进近空域扇区" min-width="156" show-overflow-tooltip />
+          <el-table-column label="日均架次" width="102" align="center" class-name="mono">
             <template #default="{ row }">{{ Math.round(row.dailySorties * (radiusKm / 100)) }}</template>
           </el-table-column>
-          <el-table-column label="空域状态" width="88" align="center">
+          <el-table-column label="空域状态" width="116" align="center">
             <template #default="{ row }">
               <el-tag size="small" effect="plain" :type="row.status === '高频演训' ? 'danger' : 'success'">
                 {{ row.status }}
@@ -65,9 +65,9 @@
           <el-table-column prop="name" label="目标编队 / 机型" min-width="175" />
           <el-table-column prop="takeoffAirport" label="起飞机场" min-width="150" />
           <el-table-column prop="landingAirport" label="降落机场" min-width="150" />
-          <el-table-column prop="takeoffTime" label="起飞时间" width="142" class-name="mono" />
-          <el-table-column prop="landingTime" label="降落时间" width="142" class-name="mono" />
-          <el-table-column label="操作" width="94" fixed="right" align="center">
+          <el-table-column prop="takeoffTime" label="起飞时间" width="172" class-name="mono" />
+          <el-table-column prop="landingTime" label="降落时间" width="172" class-name="mono" />
+          <el-table-column label="操作" width="114" fixed="right" align="center">
             <template #default="{ row }">
               <el-button link type="primary" size="small" @click="focusSortie(row)">
                 {{ highlightedSortieId === row.id ? '取消高亮' : '定位航迹' }}
@@ -197,11 +197,11 @@ const sortieTracks = computed(() =>
 const chartOption = computed(() => ({
   tooltip: { ...TOOLTIP },
   grid: { left: 118, right: 20, top: 12, bottom: 26 },
-  xAxis: { type: 'value', axisLabel: { color: '#8b9cb0', fontSize: 11 }, splitLine: { lineStyle: { color: '#16273d' } } },
+  xAxis: { type: 'value', axisLabel: { color: '#8b9cb0', fontSize: 14 }, splitLine: { lineStyle: { color: '#16273d' } } },
   yAxis: {
     type: 'category',
     data: scopedAirports.value.map((a) => a.name.replace(/空军基地/, '基地')).reverse(),
-    axisLabel: { color: '#c5d4e4', fontSize: 11 },
+    axisLabel: { color: '#c5d4e4', fontSize: 14 },
     axisLine: { lineStyle: { color: '#243b57' } },
     axisTick: { show: false },
   },
@@ -269,10 +269,10 @@ const tideOption = computed(() => {
   const g = tideGranularity.value
   const src = tideBundle.value[g] || tideBundle.value.hour
   const axisOpt = g === 'hour'
-    ? { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }
+    ? { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 1 } }
     : g === 'day'
-      ? { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
-      : { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+      ? { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 3 } }
+      : { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   return {
     tooltip: { ...TOOLTIP },
     legend: legend(),

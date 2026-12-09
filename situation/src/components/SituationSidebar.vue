@@ -169,7 +169,7 @@ const navItems = computed<
 
 .sit-nav-item span {
   max-width: 56px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.2;
   text-align: center;
 }
@@ -194,7 +194,7 @@ const navItems = computed<
   padding: 0 4px;
   border-radius: 9px;
   font-style: normal;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 17px;
   text-align: center;

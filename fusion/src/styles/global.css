@@ -99,7 +99,7 @@ samp {
  * Add the correct font size in all browsers.
  */
 small {
-  font-size: 80%;
+  font-size: max(14px, 0.85em);
 }
 
 /**
@@ -108,7 +108,7 @@ small {
  */
 sub,
 sup {
-  font-size: 75%;
+  font-size: max(14px, 0.75em);
   line-height: 0;
   position: relative;
   vertical-align: baseline;
@@ -706,7 +706,7 @@ em {
 }
 
 .fs12 {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 18px;
 }
 
@@ -830,11 +830,11 @@ em {
 }
 .custom-input-validate::after {
   position: absolute;
-  bottom: -16px;
+  bottom: -18px;
   display: block;
   content: attr(data-validate-tip);
-  font-size: 12px;
-  line-height: 12px;
+  font-size: 14px;
+  line-height: 16px;
   color: var(--el-color-danger);
 }
 .custom-input-validate .el-input__wrapper {

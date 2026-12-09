@@ -178,7 +178,7 @@ function selectFlight(id) {
                 </a>
                 <span v-else style="color:#e6f0fc;">{{ r.name }}</span>
               </div>
-              <span class="adsb-mono" style="color:#7ac4ff;font-size:11.5px;">{{ r.cnt }} 架次 ({{ r.pct }}%) · 均 {{ r.avgDur }}</span>
+              <span class="adsb-mono" style="color:#7ac4ff;font-size:14px;">{{ r.cnt }} 架次 ({{ r.pct }}%) · 均 {{ r.avgDur }}</span>
             </div>
             <div class="adsb-bar-track">
               <div
@@ -342,7 +342,7 @@ function selectFlight(id) {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 5px;
   color: #cfe0f2;
 }
@@ -381,7 +381,7 @@ function selectFlight(id) {
   align-items: center;
   flex-wrap: wrap;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .country-section {
@@ -390,7 +390,7 @@ function selectFlight(id) {
 }
 
 .sub-section-title {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-muted);
   margin-bottom: 6px;
   font-weight: 600;
@@ -410,7 +410,7 @@ function selectFlight(id) {
   border: 1px solid var(--o-line);
   border-radius: 3px;
   background: #081322;
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .rank-bars {

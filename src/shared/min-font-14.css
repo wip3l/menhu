@@ -1,0 +1,128 @@
+/* 全项目最小字号统一兜底：14px（含 Element Plus 小号组件变量、硬编码规则及 <small> 默认缩放）
+   采用 html:root / html.dark:root 与 html .el-* 提高权重，确保在多入口生产构建的 CSS chunk 顺序下稳定覆盖 Element Plus 默认 12px/13px */
+:root:root,
+html:root,
+html.dark:root {
+  --el-font-size-extra-small: 14px;
+  --el-font-size-small: 14px;
+  --el-font-size-base: 14px;
+  --el-badge-font-size: 14px;
+  --el-carousel-arrow-font-size: 14px;
+  --el-collapse-header-font-size: 14px;
+  --el-collapse-content-font-size: 14px;
+  --el-messagebox-error-font-size: 14px;
+  --el-pagination-font-size-small: 14px;
+  --el-tag-font-size: 14px;
+  --el-anchor-font-size: 14px;
+}
+
+html small {
+  font-size: max(14px, 0.85em);
+}
+
+html sub,
+html sup {
+  font-size: max(14px, 0.75em);
+}
+
+/* Element Plus 组件内部直接硬编码为 12px/13px 的类统一提到 14px */
+html .el-tag,
+html .el-badge,
+html .el-badge__content,
+html .el-button--small,
+html .el-cascader--small,
+html .el-checkbox-button--small .el-checkbox-button__inner,
+html .el-checkbox.is-bordered.el-checkbox--small .el-checkbox__label,
+html .el-checkbox.el-checkbox--small .el-checkbox__label,
+html .el-collapse,
+html .el-collapse-item__header,
+html .el-collapse-item__content,
+html .el-color-picker-panel__footer .el-input,
+html .el-color-predefine,
+html .el-color-picker .el-color-picker__empty,
+html .el-color-picker .el-color-picker__icon,
+html .el-date-table,
+html .el-month-table,
+html .el-quarter-table,
+html .el-year-table,
+html .el-time-spinner__arrow,
+html .el-time-spinner__item,
+html .el-range-editor--small .el-range-separator,
+html .el-range-editor--small .el-range-input,
+html .el-picker-panel__btn,
+html .el-picker-panel__icon-btn,
+html .el-date-picker__time-header,
+html .el-date-range-picker__time-header,
+html .el-time-panel__btn,
+html .el-descriptions--small,
+html .el-descriptions--small .el-descriptions__body .el-descriptions__table .el-descriptions__cell,
+html .el-dropdown-menu--small .el-dropdown-menu__item,
+html .el-form-item--small,
+html .el-form-item__error,
+html .el-textarea .el-input__count,
+html .el-input .el-input__count,
+html .el-input--small,
+html .el-input--small .el-input__inner,
+html .el-input-number__increase,
+html .el-input-number__decrease,
+html .el-input-number--small .el-input-number__increase,
+html .el-input-number--small .el-input-number__decrease,
+html .el-input-tag--small,
+html .el-input-otp--small,
+html .el-sub-menu .el-sub-menu__icon-arrow,
+html .el-menu-item-group__title,
+html .el-pagination--small,
+html .el-pagination .btn-prev .el-icon,
+html .el-pagination .btn-next .el-icon,
+html .el-progress-bar__innerText,
+html .el-radio-button--small .el-radio-button__inner,
+html .el-radio.is-bordered.el-radio--small .el-radio__label,
+html .el-radio.el-radio--small .el-radio__label,
+html .el-select-group__title,
+html .el-select--small .el-select__wrapper,
+html .el-step__description,
+html .el-step.is-simple .el-step__icon,
+html .el-switch__core .el-switch__inner-wrapper,
+html .el-switch--small,
+html .el-switch--small .el-switch__label,
+html .el-switch--small .el-switch__label *,
+html .el-table--small,
+html .el-table__expand-icon,
+html .el-table__expand-icon > .el-icon,
+html .el-tabs__new-tab,
+html .el-tabs__nav-next,
+html .el-tabs__nav-prev,
+html .el-tabs--card > .el-tabs__header .el-tabs__item .is-icon-close,
+html .el-transfer-panel__filter .el-input__inner,
+html .el-transfer-panel .el-transfer-panel__header-count,
+html .el-tree-node__expand-icon,
+html .el-upload__tip,
+html .el-upload-list__item .el-icon--close-tip,
+html .el-upload-list__item-delete,
+html .el-popper,
+html .el-anchor,
+html .el-mention-dropdown__loading,
+html .el-carousel__indicators--labels .el-carousel__button {
+  font-size: 14px;
+}
+
+html .el-tag {
+  --el-tag-font-size: 14px;
+}
+
+html .el-badge {
+  --el-badge-font-size: 14px;
+}
+
+html .el-input-tag--small {
+  --el-input-tag-font-size: 14px;
+}
+
+html .el-input-otp--small {
+  --el-input-otp-font-size: 14px;
+}
+
+/* 表格表头保持单行不截断，防止 14px 字号下表头中文拆字折行 */
+html .el-table th.el-table__cell .cell {
+  white-space: nowrap;
+}

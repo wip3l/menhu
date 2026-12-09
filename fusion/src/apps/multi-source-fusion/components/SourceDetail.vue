@@ -163,7 +163,7 @@ const info = computed(() =>
     : []
 )
 const trajectoryColumns = computed(() => [
-  { prop: 'businessTime', label: t('multiSourceFusion.businessTime'), width: 180 },
+  { prop: 'businessTime', label: t('multiSourceFusion.businessTime'), width: 190 },
   {
     prop: 'position',
     label: t('multiSourceFusion.positionColumn'),

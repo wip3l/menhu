@@ -2,7 +2,7 @@ import type { EChartsCoreOption } from 'echarts/core'
 
 export const reportColors = ['#2264ad', '#279995', '#7864b1', '#b88837', '#c85a68', '#5086a6']
 export type ReportChart = { title: string; caption: string; option: EChartsCoreOption; empty?: boolean }
-const text = { color: '#4c6076', fontSize: 12, fontFamily: 'Microsoft YaHei, sans-serif' }
+const text = { color: '#4c6076', fontSize: 14, fontFamily: 'Microsoft YaHei, sans-serif' }
 const grid = { left: 48, right: 22, top: 24, bottom: 34, containLabel: true }
 const axis = { axisLabel: text, axisLine: { lineStyle: { color: '#b7c7d8' } }, axisTick: { show: false }, splitLine: { lineStyle: { color: '#e6edf5' } } }
 const base = { animation: false, backgroundColor: '#ffffff', color: reportColors, textStyle: text, tooltip: { show: false } }

@@ -265,10 +265,10 @@ const endpoints = computed(() => {
 
 // ---------- SVG 刻度时间尺计算（多架次密度柱 / 单架次高度剖面） ----------
 const RULER_W = 820
-const RULER_H = 88
+const RULER_H = 94
 const PAD_L = 40
 const USABLE_W = 752
-const AXIS_Y = 64
+const AXIS_Y = 66
 
 const rulerData = computed(() => {
   const ticks = []
@@ -363,7 +363,7 @@ const rulerData = computed(() => {
 })
 
 const playheadX = computed(() => PAD_L + scrubFrac.value * USABLE_W)
-const playheadBoxX = computed(() => Math.max(4, Math.min(RULER_W - 126, playheadX.value - 61)))
+const playheadBoxX = computed(() => Math.max(4, Math.min(RULER_W - 160, playheadX.value - 78)))
 
 function stationLabelOffset(ap) {
   if (ap.id === 'LFPG') return { x: 9, y: -4 }
@@ -817,9 +817,9 @@ onBeforeUnmount(() => {
           <text
             :x="playheadX < RULER_W / 2 ? PAD_L + USABLE_W : PAD_L"
             :text-anchor="playheadX < RULER_W / 2 ? 'end' : 'start'"
-            y="13"
+            y="16"
             fill="#8ea5c0"
-            font-size="10"
+            font-size="14"
           >{{ rulerData.hint }}</text>
 
           <template v-if="rulerData.mode === 'single'">
@@ -835,17 +835,17 @@ onBeforeUnmount(() => {
 
           <g v-for="(tick, idx) in rulerData.ticks" :key="idx">
             <line :x1="tick.x" :y1="AXIS_Y" :x2="tick.x" :y2="AXIS_Y + 5" stroke="#64748b" stroke-width="1.1" />
-            <text :x="tick.x" :y="AXIS_Y + 17" text-anchor="middle" fill="#b7cae0" font-size="10.5" font-family="Consolas, monospace">
+            <text :x="tick.x" :y="AXIS_Y + 20" text-anchor="middle" fill="#b7cae0" font-size="14" font-family="Consolas, monospace">
               {{ tick.label }}
             </text>
           </g>
 
           <!-- 实时游标 -->
-          <line :x1="playheadX" y1="19" :x2="playheadX" y2="70" stroke="#66b7ff" stroke-width="1.8" />
-          <polygon :points="`${playheadX - 5},19 ${playheadX + 5},19 ${playheadX},25`" fill="#66b7ff" />
+          <line :x1="playheadX" y1="22" :x2="playheadX" y2="72" stroke="#66b7ff" stroke-width="1.8" />
+          <polygon :points="`${playheadX - 5},22 ${playheadX + 5},22 ${playheadX},28`" fill="#66b7ff" />
           <circle :cx="playheadX" :cy="rulerData.dotY" r="4" fill="#ffffff" stroke="#1f78eb" stroke-width="1.8" />
-          <rect :x="playheadBoxX" y="2" width="122" height="16" rx="3" fill="#3898f5" />
-          <text :x="playheadBoxX + 61" y="13.5" text-anchor="middle" fill="#04101d" font-size="10" font-weight="700" font-family="Consolas, monospace">
+          <rect :x="playheadBoxX" y="2" width="156" height="20" rx="3" fill="#3898f5" />
+          <text :x="playheadBoxX + 78" y="16.5" text-anchor="middle" fill="#04101d" font-size="14" font-weight="700" font-family="Consolas, monospace">
             {{ rulerData.tag }}
           </text>
         </svg>
@@ -916,7 +916,7 @@ onBeforeUnmount(() => {
 }
 
 .map-zone-label {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   stroke: #07111e;
   stroke-width: 3px;
@@ -988,7 +988,7 @@ onBeforeUnmount(() => {
   stroke: #07111e;
   stroke-width: 3px;
   paint-order: stroke;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   font-family: Consolas, 'Microsoft YaHei', monospace;
 }
@@ -1030,7 +1030,7 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(102, 183, 255, 0.25);
   border-radius: 3px;
   background: rgba(7, 17, 30, 0.86);
-  font-size: 11px;
+  font-size: 14px;
   color: #cfe0f2;
   pointer-events: none;
 }
@@ -1095,7 +1095,7 @@ onBeforeUnmount(() => {
 .tl-toolbar :deep(.adsb-button) {
   padding: 0 7px;
   height: 26px;
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .tl-divider {
@@ -1109,7 +1109,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--o-text-sub);
   cursor: pointer;
 }
@@ -1122,7 +1122,7 @@ onBeforeUnmount(() => {
 .tl-speed {
   height: 28px !important;
   padding: 0 6px !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
 }
 
 .tl-clock-group {
@@ -1132,7 +1132,7 @@ onBeforeUnmount(() => {
 }
 
 .tl-range-txt {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 
@@ -1147,12 +1147,12 @@ onBeforeUnmount(() => {
 }
 
 .tl-clock-badge small {
-  font-size: 11px;
+  font-size: 14px;
   color: #82d3ff;
 }
 
 .tl-clock-badge strong {
-  font-size: 12.5px;
+  font-size: 14px;
   color: #f2f7ff;
 }
 
@@ -1184,7 +1184,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--o-line);
   border-radius: 3px;
   background: rgba(16, 33, 56, 0.45);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .tl-tele-main {
@@ -1221,12 +1221,12 @@ onBeforeUnmount(() => {
 }
 
 .tl-tele-meta {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 
 .tl-tele-link {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }

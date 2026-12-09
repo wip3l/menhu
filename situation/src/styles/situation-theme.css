@@ -42,7 +42,7 @@ body,
   background: var(--sit-bg-canvas);
   color: var(--sit-text-primary);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 13px;
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -90,7 +90,7 @@ html.dark .el-button--primary:not(.is-link):not(.is-text):not(.is-plain) {
   background: rgba(8, 20, 34, 0.92);
   border: 1px solid var(--t-color, #64b8ff);
   color: #eef7ff;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
@@ -120,7 +120,7 @@ html.dark .el-button--primary:not(.is-link):not(.is-text):not(.is-plain) {
   border-radius: 2px;
   font-style: normal;
   font-weight: 600;
-  font-size: 10px;
+  font-size: 14px;
   background: rgba(255, 255, 255, 0.1);
   color: var(--t-color, #64b8ff);
 }
@@ -134,7 +134,7 @@ html.dark .el-button--primary:not(.is-link):not(.is-text):not(.is-plain) {
   background: rgba(9, 34, 27, 0.92);
   border: 1px solid #1ebb6c;
   color: #a8f5cc;
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
@@ -161,7 +161,7 @@ html.dark .el-button--primary:not(.is-link):not(.is-text):not(.is-plain) {
   background: rgba(9, 18, 30, 0.86);
   border: 1px solid var(--a-color, #ef7777);
   color: #eef6ff;
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
   pointer-events: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
@@ -173,7 +173,7 @@ html.dark .el-button--primary:not(.is-link):not(.is-text):not(.is-plain) {
   background: rgba(18, 28, 44, 0.94);
   border: 1px solid var(--c-color, #e6b01d);
   color: #fff6dc;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   pointer-events: none;

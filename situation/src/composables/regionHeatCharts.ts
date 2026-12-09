@@ -4,9 +4,9 @@ import { heatLabel, heatUnit, regionHeatCells, selectedHotspotDays, selectedRegi
 import { comprehensiveState } from '../stores/comprehensiveAnalysisStore'
 
 export const heatColors=['#2868b5','#2bacc2','#55cf9f','#e8cf66','#ec647a']
-const text={color:'#8eafc5',fontSize:12}
+const text={color:'#8eafc5',fontSize:14}
 const axis={axisLabel:{...text,hideOverlap:true},axisTick:{show:false},axisLine:{lineStyle:{color:'#31546d'}},splitLine:{lineStyle:{color:'rgba(85,135,169,.13)'}}}
-const base={animation:false,textStyle:{fontSize:12,fontFamily:'Microsoft YaHei, sans-serif'},tooltip:{confine:true,backgroundColor:'#102637',borderColor:'#3b6985',textStyle:{color:'#dcebf5',fontSize:12}}}
+const base={animation:false,textStyle:{fontSize:14,fontFamily:'Microsoft YaHei, sans-serif'},tooltip:{confine:true,backgroundColor:'#102637',borderColor:'#3b6985',textStyle:{color:'#dcebf5',fontSize:14}}}
 export const regionHeatPreviewOption=computed<EChartsCoreOption|null>(()=>{
   const cells=regionHeatCells.value
   if(!cells.length)return null

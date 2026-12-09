@@ -352,7 +352,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .ust-label {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-dim);
   white-space: nowrap;
 }
@@ -380,7 +380,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border: 0;
   background: transparent;
   color: #dceeff;
-  font-size: 11.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -418,7 +418,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   background: none;
   padding: 0;
   color: #66b7ff;
-  font-size: 11.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 

@@ -266,7 +266,7 @@ onBeforeUnmount(() => sortableInstance?.destroy())
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   .context-menu-item {
     padding: 8px 12px;
-    font-size: 12px;
+    font-size: 14px;
     border-radius: 4px;
     cursor: pointer;
     &:hover {

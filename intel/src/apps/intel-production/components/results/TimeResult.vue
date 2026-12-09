@@ -54,11 +54,11 @@
 
       <ChartPanel title="识别周期规律清单" note="满足重复性条件的周期可沉淀为规律基线" :accent="ACCENT">
         <el-table :data="data.cycles" height="265" size="small">
-          <el-table-column prop="name" label="周期类型" width="76" />
-          <el-table-column prop="period" label="周期长度" width="84" class-name="mono" />
-          <el-table-column prop="repeats" label="重复次数" width="74" align="center" class-name="mono" />
-          <el-table-column prop="evidence" label="规律支撑依据" min-width="140" show-overflow-tooltip />
-          <el-table-column label="置信度" width="70" align="center">
+          <el-table-column prop="name" label="周期类型" width="106" />
+          <el-table-column prop="period" label="周期长度" width="106" class-name="mono" />
+          <el-table-column prop="repeats" label="重复次数" width="102" align="center" class-name="mono" />
+          <el-table-column prop="evidence" label="规律支撑依据" min-width="160" show-overflow-tooltip />
+          <el-table-column label="置信度" width="104" align="center">
             <template #default="{ row }">
               <el-tag :type="row.confidence === '稳定' ? 'success' : 'warning'" size="small" effect="plain">
                 {{ row.confidence }}
@@ -168,20 +168,20 @@ const distOption = computed(() => {
   const s = filterScale.value
   let xLabels = HOURS
   let vals = data.hourMain.map((v) => Math.max(1, Math.round(v * s)))
-  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }
+  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 1 } }
 
   if (g === 'day') {
     xLabels = seriesBundle.value.day.labels
     vals = seriesBundle.value.day.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 3 } }
   } else if (g === 'week') {
     xLabels = seriesBundle.value.week.labels
     vals = seriesBundle.value.week.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   } else if (g === 'month') {
     xLabels = seriesBundle.value.month.labels
     vals = seriesBundle.value.month.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   }
 
   return {
@@ -201,7 +201,7 @@ const heatOption = computed(() => {
       formatter: (p) => `${data.heat.days[p.value[1]]} ${String(p.value[0]).padStart(2, '0')}:00<br/>活动频次：<b>${p.value[2]} 次</b>`,
     },
     grid: { left: 46, right: 14, top: 14, bottom: 60 },
-    xAxis: catAxis(HOURS, { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }),
+    xAxis: catAxis(HOURS, { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 1 } }),
     yAxis: catAxis(data.heat.days),
     visualMap: heatVisualMap(Math.round(120 * s), { orient: 'horizontal', left: 'center', bottom: 4, itemHeight: 110 }),
     series: [
@@ -219,8 +219,8 @@ const trendOption = computed(() => {
   const src = seriesBundle.value[g] || seriesBundle.value.month
   const vals = src.values
   const axisOpt = g === 'day'
-    ? { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
-    : { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    ? { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 3 } }
+    : { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   const label = g === 'day' ? '日活动量' : g === 'week' ? '周活动量' : '月活动量'
   return {
     tooltip: { ...TOOLTIP },

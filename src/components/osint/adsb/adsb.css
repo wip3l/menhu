@@ -5,7 +5,7 @@
   min-width: 0;
   flex-direction: column;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--o-text);
 }
 
@@ -71,13 +71,13 @@
 .adsb-panel-head h2 {
   margin: 0;
   color: var(--o-text);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .adsb-panel-sub {
   color: var(--o-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .adsb-panel-body {
@@ -97,7 +97,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   color: #cfe4fa;
   letter-spacing: 0.02em;
@@ -112,7 +112,7 @@
 }
 
 .adsb-tier-hint {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--o-dim);
 }
 
@@ -180,7 +180,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 
@@ -195,7 +195,7 @@
 .adsb-metric strong.is-amber { color: #f6c273; }
 
 .adsb-metric-sub {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-dim);
   white-space: nowrap;
   overflow: hidden;
@@ -222,7 +222,7 @@
   background: #081322;
   color: var(--o-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   outline: none;
   white-space: nowrap;
   overflow: hidden;
@@ -260,7 +260,7 @@
   border-radius: 3px;
   background: #102138;
   color: var(--o-text-sub);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
@@ -320,7 +320,7 @@
   gap: 4px;
   padding: 1px 7px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.65;
   border: 1px solid transparent;
@@ -367,7 +367,7 @@
   padding: 1px 6px;
   border-radius: 3px;
   font-family: Consolas, monospace;
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
   background: rgba(56, 152, 245, 0.14);
   border: 1px solid rgba(102, 183, 255, 0.36);
@@ -399,7 +399,7 @@
   align-items: center;
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 14px;
   background: rgba(148, 163, 184, 0.08);
   border: 1px solid rgba(148, 163, 184, 0.18);
   color: var(--o-dim);
@@ -419,7 +419,7 @@
   width: 18px;
   height: 18px;
   border-radius: 2px;
-  font-size: 10.5px;
+  font-size: 14px;
   background: rgba(255, 255, 255, 0.03);
   color: #4f647d;
   border: 1px solid rgba(148, 163, 184, 0.14);
@@ -443,7 +443,7 @@
   align-items: center;
   gap: 3px;
   font-family: Consolas, monospace;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .adsb-wave-seg {
@@ -495,7 +495,7 @@
   border: 1px solid var(--o-line);
   border-radius: 4px;
   background: #081322;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--o-text-sub);
   line-height: 1.58;
 }
@@ -516,7 +516,7 @@
 }
 
 .adsb-stat-row dt {
-  font-size: 11.5px;
+  font-size: 14px;
   color: var(--o-muted);
 }
 
@@ -617,7 +617,7 @@
   border: 1px solid rgba(102, 183, 255, 0.45);
   background: rgba(56, 152, 245, 0.14);
   color: #82d3ff;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 700;
   font-family: Consolas, monospace;
   line-height: 1;
@@ -638,7 +638,7 @@
   background: rgba(7, 17, 30, 0.98);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
   color: #dce8f5;
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.55;
   text-align: left;
@@ -663,7 +663,7 @@
   padding-bottom: 4px;
   border-bottom: 1px solid var(--o-line);
   color: #82d3ff;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .adsb-help-pop ul {
@@ -694,7 +694,7 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .adsb-table :is(th, td) {
@@ -708,7 +708,7 @@
   border-top: 0;
   background: #0d1f35;
   color: var(--o-muted);
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -738,7 +738,7 @@
   display: block;
   margin-top: 2px;
   color: var(--o-dim);
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .adsb-row-actions {
@@ -757,7 +757,7 @@
   border-top: 1px solid var(--o-line);
   background: rgba(8, 19, 34, 0.55);
   color: var(--o-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .adsb-controls {
@@ -834,7 +834,7 @@
 .adsb-heading p {
   margin: 4px 0 0;
   color: var(--o-text-sub);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .adsb-kv-strip {
@@ -854,12 +854,12 @@
 }
 
 .adsb-kv-k {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--o-dim);
 }
 
 .adsb-kv-v {
-  font-size: 12.5px;
+  font-size: 14px;
   color: #e6f0fc;
 }
 
@@ -901,7 +901,7 @@
 
 .adsb-roster small {
   color: var(--o-muted);
-  font-size: 11.5px;
+  font-size: 14px;
   white-space: nowrap;
 }
 

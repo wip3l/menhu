@@ -64,12 +64,12 @@
     <div class="ip-result-row">
       <ChartPanel title="各通信网属性与用频规律汇总" note="基于 recon_comm_net 与 recon_comm_target 实有字段统计" :accent="ACCENT">
         <el-table :data="summaryRows" max-height="220" size="small">
-          <el-table-column prop="netId" label="通信网" width="96" class-name="mono" />
-          <el-table-column prop="netType" label="通信网类型" min-width="115" show-overflow-tooltip />
-          <el-table-column prop="usage" label="通信网用途" min-width="115" show-overflow-tooltip />
-          <el-table-column prop="transSystem" label="传输系统" min-width="125" show-overflow-tooltip />
-          <el-table-column prop="mainBand" label="主用频段" min-width="145" class-name="mono" show-overflow-tooltip />
-          <el-table-column prop="activeWindow" label="活跃时段" width="112" align="center" class-name="mono" />
+          <el-table-column prop="netId" label="通信网" width="118" class-name="mono" />
+          <el-table-column prop="netType" label="通信网类型" min-width="126" show-overflow-tooltip />
+          <el-table-column prop="usage" label="通信网用途" min-width="126" show-overflow-tooltip />
+          <el-table-column prop="transSystem" label="传输系统" min-width="132" show-overflow-tooltip />
+          <el-table-column prop="mainBand" label="主用频段" min-width="156" class-name="mono" show-overflow-tooltip />
+          <el-table-column prop="activeWindow" label="活跃时段" width="132" align="center" class-name="mono" />
         </el-table>
       </ChartPanel>
     </div>
@@ -78,9 +78,9 @@
     <div class="ip-result-row">
       <ChartPanel :title="`${netId} 历次出入网成员变动明细`" :accent="ACCENT">
         <el-table :data="diffRows" size="small" max-height="245">
-          <el-table-column prop="time" label="观测时间" width="148" class-name="mono" />
-          <el-table-column prop="count" label="在网成员数" width="92" align="center" class-name="mono" />
-          <el-table-column label="规模变化" width="88" align="center" class-name="mono">
+          <el-table-column prop="time" label="观测时间" width="174" class-name="mono" />
+          <el-table-column prop="count" label="在网成员数" width="116" align="center" class-name="mono" />
+          <el-table-column label="规模变化" width="104" align="center" class-name="mono">
             <template #default="{ row }">
               <span :style="{ color: row.delta > 0 ? '#5fe3a1' : row.delta < 0 ? '#ef7777' : '#8b9cb0' }">
                 {{ row.delta > 0 ? `+${row.delta}` : row.delta }}
@@ -90,7 +90,7 @@
           <el-table-column prop="common" label="持续在网成员" min-width="165" show-overflow-tooltip />
           <el-table-column prop="added" label="新入网成员" min-width="140" show-overflow-tooltip />
           <el-table-column prop="removed" label="离网成员" min-width="140" show-overflow-tooltip />
-          <el-table-column prop="similarity" label="成员重合率" width="96" align="center" class-name="mono" />
+          <el-table-column prop="similarity" label="成员重合率" width="116" align="center" class-name="mono" />
         </el-table>
       </ChartPanel>
     </div>
@@ -287,20 +287,20 @@ const changeOption = computed(() => {
   const avg = currentNet.value ? currentNet.value.avgMembers : 0
   let xLabels = compositionRows.value.map((r) => r.time.slice(5, 16))
   let vals = compositionRows.value.map((r) => r.count)
-  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1, rotate: 28 } }
+  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 1, rotate: 28 } }
 
   if (g === 'day') {
     xLabels = scaleSeriesBundle.value.day.labels
     vals = scaleSeriesBundle.value.day.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 1 } }
   } else if (g === 'week') {
     xLabels = scaleSeriesBundle.value.week.labels
     vals = scaleSeriesBundle.value.week.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   } else if (g === 'month') {
     xLabels = scaleSeriesBundle.value.month.labels
     vals = scaleSeriesBundle.value.month.values
-    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   }
 
   return {
@@ -343,11 +343,11 @@ const diffRows = computed(() => {
   flex-shrink: 0;
 }
 .cn-bar-label {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b9cb0;
 }
 .cn-metric {
-  font-size: 12px;
+  font-size: 14px;
   color: #d6e4f2;
 }
 .cn-metric em {

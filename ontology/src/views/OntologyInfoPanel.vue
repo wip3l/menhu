@@ -1,6 +1,9 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as echarts from 'echarts'
+import { ensureEChartsMinFontTheme } from '../../../src/shared/echarts-min-font.js'
+
+const ECHARTS_THEME = ensureEChartsMinFontTheme(echarts)
 import { ElMessage } from 'element-plus'
 import {
   DEFAULT_ACTION_TYPES,
@@ -222,13 +225,13 @@ function renderOverviewCharts() {
   disposeCharts()
 
   const baseAxis = {
-    axisLabel: { color: '#9bb4cc', fontSize: 11 },
+    axisLabel: { color: '#9bb4cc', fontSize: 14 },
     axisLine: { lineStyle: { color: '#243b57' } },
     splitLine: { lineStyle: { color: '#172940' } },
   }
 
   if (objChartRef.value) {
-    const c = echarts.init(objChartRef.value)
+    const c = echarts.init(objChartRef.value, ECHARTS_THEME)
     const items = ONTOLOGY_OBJECT_TYPES.filter((o) => o.category === objChartTab.value)
       .sort((a, b) => b.count - a.count)
       .slice(0, 8)
@@ -244,7 +247,7 @@ function renderOverviewCharts() {
           data: items.map((i) => i.count),
           barWidth: 14,
           itemStyle: { color: '#64b8ff', borderRadius: [0, 4, 4, 0] },
-          label: { show: true, position: 'right', color: '#cfe4f9', fontSize: 11 },
+          label: { show: true, position: 'right', color: '#cfe4f9', fontSize: 14 },
         },
       ],
     })
@@ -252,7 +255,7 @@ function renderOverviewCharts() {
   }
 
   if (relChartRef.value) {
-    const c = echarts.init(relChartRef.value)
+    const c = echarts.init(relChartRef.value, ECHARTS_THEME)
     const topRel = [...ONTOLOGY_RELATION_TYPES].sort((a, b) => b.count - a.count).slice(0, 7).reverse()
     c.setOption({
       grid: { left: 132, right: 26, top: 14, bottom: 22 },
@@ -265,7 +268,7 @@ function renderOverviewCharts() {
           data: topRel.map((r) => r.count),
           barWidth: 14,
           itemStyle: { color: '#2bd4a7', borderRadius: [0, 4, 4, 0] },
-          label: { show: true, position: 'right', color: '#cfe4f9', fontSize: 11 },
+          label: { show: true, position: 'right', color: '#cfe4f9', fontSize: 14 },
         },
       ],
     })
@@ -273,16 +276,16 @@ function renderOverviewCharts() {
   }
 
   if (tagChartRef.value) {
-    const c = echarts.init(tagChartRef.value)
+    const c = echarts.init(tagChartRef.value, ECHARTS_THEME)
     c.setOption({
       tooltip: { trigger: 'item' },
-      legend: { bottom: 0, textStyle: { color: '#9bb4cc', fontSize: 11 } },
+      legend: { bottom: 0, textStyle: { color: '#9bb4cc', fontSize: 14 } },
       series: [
         {
           type: 'pie',
           radius: ['42%', '68%'],
           center: ['50%', '44%'],
-          label: { color: '#d8e9fa', fontSize: 11 },
+          label: { color: '#d8e9fa', fontSize: 14 },
           data: [
             { name: '信号与目标', value: 1147 },
             { name: '空间与轨迹', value: 937 },
@@ -330,7 +333,7 @@ onBeforeUnmount(() => {
           <el-tag :type="ontology.status === 'materialized' ? 'success' : 'warning'" effect="dark">
             {{ ontology.statusLabel }}
           </el-tag>
-          <span style="font-size: 12px; color: var(--text-secondary)">
+          <span style="font-size: 14px; color: var(--text-secondary)">
             创建人：{{ ontology.creator }} · 创建时间：{{ ontology.createdAt }}
           </span>
         </div>
@@ -373,7 +376,7 @@ onBeforeUnmount(() => {
       <div class="info-card" style="margin-bottom: 14px">
         <div class="card-top">
           <div class="card-title">数据映射运行状态（共 {{ mappings.length }} 个映射任务）</div>
-          <span style="font-size: 12px; color: var(--text-secondary)">
+          <span style="font-size: 14px; color: var(--text-secondary)">
             调度中 {{ mappings.filter((m) => m.status === '调度中').length }} · 待调度
             {{ mappings.filter((m) => m.status !== '调度中').length }}
           </span>
@@ -385,13 +388,13 @@ onBeforeUnmount(() => {
             style="padding: 10px 12px; border-radius: 6px; background: #0c1829; border: 1px solid var(--border-light)"
           >
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px">
-              <strong style="font-size: 13px">{{ m.name }}</strong>
+              <strong style="font-size: 14px">{{ m.name }}</strong>
               <el-tag size="small" :type="m.status === '调度中' ? 'success' : 'info'">{{ m.status }}</el-tag>
             </div>
-            <div style="font-size: 11px; color: var(--text-secondary)">
+            <div style="font-size: 14px; color: var(--text-secondary)">
               源表：{{ m.sourceTables.join(', ') }}
             </div>
-            <div style="font-size: 11px; color: var(--primary); margin-top: 3px">
+            <div style="font-size: 14px; color: var(--primary); margin-top: 3px">
               → {{ m.targetTypes.join(' / ') }}
             </div>
           </div>
@@ -439,20 +442,20 @@ onBeforeUnmount(() => {
           <el-option label="文档" value="文档" />
           <el-option label="多媒体" value="多媒体" />
         </el-select>
-        <span style="font-size: 12px; color: var(--text-secondary)">当前匹配 {{ filteredObjectTypes.length }} 类</span>
+        <span style="font-size: 14px; color: var(--text-secondary)">当前匹配 {{ filteredObjectTypes.length }} 类</span>
       </div>
       <el-table :data="filteredObjectTypes" border stripe @row-click="openObjectDetail" style="cursor: pointer">
         <el-table-column prop="name" label="名称" width="150" />
         <el-table-column prop="enName" label="英文名" width="180" />
-        <el-table-column prop="category" label="类型" width="90">
+        <el-table-column prop="category" label="类型" width="108">
           <template #default="{ row }">
             <el-tag size="small" :type="row.category === '实体' ? 'primary' : row.category === '事件' ? 'warning' : 'info'">
               {{ row.category }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="group" label="业务分组" width="120" />
-        <el-table-column prop="count" label="实例规模" width="100" sortable />
+        <el-table-column prop="group" label="业务分组" width="128" />
+        <el-table-column prop="count" label="实例规模" width="124" sortable />
         <el-table-column prop="desc" label="描述" min-width="260" />
         <el-table-column label="操作" width="140" fixed="right">
           <template #default="{ row }">
@@ -464,7 +467,7 @@ onBeforeUnmount(() => {
       <el-drawer v-model="detailDrawer" :title="`对象类型详情 · ${activeObjectType?.name || ''}`" size="560px">
         <template v-if="activeObjectType">
           <div class="info-card" style="margin-bottom: 14px">
-            <div style="font-size: 13px; line-height: 1.8">
+            <div style="font-size: 14px; line-height: 1.8">
               <div><strong>英文标识：</strong><code>{{ activeObjectType.enName }}</code></div>
               <div><strong>分类 / 分组：</strong>{{ activeObjectType.category }} / {{ activeObjectType.group }}</div>
               <div><strong>已物化实例：</strong>{{ activeObjectType.count }} 条</div>
@@ -479,11 +482,11 @@ onBeforeUnmount(() => {
             关联关系三元组（{{ activeObjectRelations.length }}）
           </h4>
           <el-table :data="activeObjectRelations" size="small" border style="margin-bottom: 14px">
-            <el-table-column prop="name" label="关系名" width="100" />
+            <el-table-column prop="name" label="关系名" width="110" />
             <el-table-column label="三元组方向">
               <template #default="{ row }">{{ row.source }} → {{ row.target }}</template>
             </el-table-column>
-            <el-table-column prop="count" label="边数" width="70" />
+            <el-table-column prop="count" label="边数" width="84" />
           </el-table>
 
           <h4 style="margin: 12px 0 8px; font-size: 14px; color: var(--primary)">
@@ -492,8 +495,8 @@ onBeforeUnmount(() => {
           <el-table :data="activeObjectProps" size="small" border>
             <el-table-column prop="name" label="属性" />
             <el-table-column prop="field" label="字段名" />
-            <el-table-column prop="type" label="类型" width="95" />
-            <el-table-column label="主键" width="65">
+            <el-table-column prop="type" label="类型" width="112" />
+            <el-table-column label="主键" width="84">
               <template #default="{ row }">{{ row.primary ? '是' : '-' }}</template>
             </el-table-column>
           </el-table>
@@ -523,7 +526,7 @@ onBeforeUnmount(() => {
           </template>
         </el-table-column>
         <el-table-column prop="enName" label="英文标识" width="190" />
-        <el-table-column prop="count" label="实例边数" width="100" sortable />
+        <el-table-column prop="count" label="实例边数" width="124" sortable />
         <el-table-column prop="desc" label="语义描述" min-width="240" />
       </el-table>
     </template>
@@ -545,7 +548,7 @@ onBeforeUnmount(() => {
             <el-table-column prop="name" label="属性" width="190" />
             <el-table-column prop="field" label="字段名(英文)" width="210" />
             <el-table-column prop="type" label="数据类型" width="120" />
-            <el-table-column label="公共属性" width="100">
+            <el-table-column label="公共属性" width="112">
               <template #default="{ row }">
                 <el-tag size="small" :type="row.common ? 'primary' : 'info'">{{ row.common ? '是' : '否' }}</el-tag>
               </template>
@@ -576,7 +579,7 @@ onBeforeUnmount(() => {
         <el-table-column prop="name" label="属性名称" width="160" />
         <el-table-column prop="field" label="字段名(英文)" width="180" />
         <el-table-column prop="type" label="数据类型" width="120" />
-        <el-table-column prop="refs" label="引用数量" width="110" sortable />
+        <el-table-column prop="refs" label="引用数量" width="124" sortable />
         <el-table-column prop="desc" label="说明" min-width="260" />
       </el-table>
     </template>
@@ -593,14 +596,14 @@ onBeforeUnmount(() => {
       <el-table :data="functions" border stripe>
         <el-table-column prop="name" label="名称" width="200" />
         <el-table-column prop="method" label="方法名称" width="230" />
-        <el-table-column prop="resultType" label="结果类型" width="95" />
-        <el-table-column prop="status" label="状态" width="95">
+        <el-table-column prop="resultType" label="结果类型" width="110" />
+        <el-table-column prop="status" label="状态" width="110">
           <template #default="{ row }">
             <el-tag size="small" :type="row.status === '已发布' ? 'success' : 'warning'">{{ row.status }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="desc" label="描述" min-width="240" />
-        <el-table-column prop="createdAt" label="创建时间" width="165" />
+        <el-table-column prop="createdAt" label="创建时间" width="186" />
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" size="small" @click="toggleFnStatus(row)">
@@ -655,16 +658,16 @@ onBeforeUnmount(() => {
       <el-table :data="filteredActions" border stripe>
         <el-table-column prop="name" label="名称" width="180" />
         <el-table-column prop="enName" label="英文名" width="220" />
-        <el-table-column prop="type" label="类型" width="110">
+        <el-table-column prop="type" label="类型" width="124">
           <template #default="{ row }"><el-tag size="small" effect="plain">{{ row.type }}</el-tag></template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="90">
+        <el-table-column prop="status" label="状态" width="110">
           <template #default="{ row }">
             <el-tag size="small" :type="row.status === '已发布' ? 'success' : 'warning'">{{ row.status }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="desc" label="描述" min-width="240" />
-        <el-table-column prop="createdAt" label="创建时间" width="165" />
+        <el-table-column prop="createdAt" label="创建时间" width="186" />
       </el-table>
 
       <el-dialog v-model="actionDialog" title="新建动作类型" width="480px">
@@ -707,14 +710,14 @@ onBeforeUnmount(() => {
       </div>
       <el-table :data="filteredStateModels" border stripe>
         <el-table-column prop="name" label="名称" width="180" />
-        <el-table-column prop="type" label="类型" width="160">
+        <el-table-column prop="type" label="类型" width="172">
           <template #default="{ row }"><el-tag size="small">{{ row.type }}</el-tag></template>
         </el-table-column>
-        <el-table-column label="属性字段数" width="110">
+        <el-table-column label="属性字段数" width="124">
           <template #default="{ row }">{{ row.attributes?.length || 0 }} 项</template>
         </el-table-column>
         <el-table-column prop="desc" label="描述" min-width="280" />
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column label="操作" width="132" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" size="small" @click="openSmDialog(row)">编辑属性表</el-button>
           </template>
@@ -735,7 +738,7 @@ onBeforeUnmount(() => {
           <el-form-item label="描述"><el-input v-model="smForm.desc" type="textarea" :rows="2" /></el-form-item>
         </el-form>
         <div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px">
-          <strong style="font-size: 13px">状态属性表（{{ smForm.attributes.length }} 项）</strong>
+          <strong style="font-size: 14px">状态属性表（{{ smForm.attributes.length }} 项）</strong>
           <div style="display: flex; gap: 8px">
             <el-button size="small" @click="addSmAttrFromDatasource">从数据源添加</el-button>
             <el-button size="small" type="primary" plain @click="addSmAttrRow">+ 手动添加</el-button>
@@ -754,7 +757,7 @@ onBeforeUnmount(() => {
           <el-table-column label="单位" width="90">
             <template #default="{ row }"><el-input v-model="row.unit" size="small" /></template>
           </el-table-column>
-          <el-table-column label="操作" width="60">
+          <el-table-column label="操作" width="76">
             <template #default="{ $index }">
               <el-button link type="danger" size="small" @click="smForm.attributes.splice($index, 1)">删</el-button>
             </template>

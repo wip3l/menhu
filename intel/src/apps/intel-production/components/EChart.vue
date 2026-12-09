@@ -5,6 +5,9 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import * as echarts from 'echarts'
+import { ensureEChartsMinFontTheme } from '../../../../../src/shared/echarts-min-font.js'
+
+const ECHARTS_THEME = ensureEChartsMinFontTheme(echarts)
 
 const props = defineProps({
   option: { type: Object, default: null },
@@ -29,7 +32,7 @@ const render = () => {
 }
 
 onMounted(() => {
-  chart = echarts.init(chartRef.value)
+  chart = echarts.init(chartRef.value, ECHARTS_THEME)
   render()
   if (!readyEmitted) {
     readyEmitted = true
