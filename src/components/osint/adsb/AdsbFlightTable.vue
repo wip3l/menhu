@@ -56,7 +56,7 @@ function isMilAp(code) {
               <small class="adsb-cell-sub adsb-mono">#{{ flight.id }}</small>
             </td>
             <td>
-              <span class="adsb-mono" style="color:#dbeafe;">{{ flight.hex }}</span>
+              <a class="adsb-link adsb-mono" style="font-weight:700;" :href="archiveUrl('aircraft', flight.hex)" @click.stop>{{ flight.hex }}</a>
               <span class="adsb-mono" style="color:var(--o-muted);margin-left:5px;">{{ flight.acType }}</span>
               <small class="adsb-cell-sub">{{ flight.reg }} · {{ flight.countryName }}</small>
             </td>

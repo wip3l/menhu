@@ -748,13 +748,13 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <!-- 左上角图例浮层（仅全空域/含重点区域地图显示） -->
+      <!-- 左上角图例浮层（仅显示当前画布实际存在的图元） -->
       <div v-if="showLegend" class="map-legend">
         <span><i class="lg-line lg-civ" />民航走廊</span>
         <span><i class="lg-line lg-mil" />军特航迹</span>
-        <span><i class="lg-box lg-zone" />战术盘旋区</span>
-        <span><i class="lg-box lg-jam" />导航干扰区</span>
-        <span><i class="lg-box lg-blind" />低空盲区</span>
+        <span v-if="zones.length"><i class="lg-box lg-zone" />战术盘旋区</span>
+        <span v-if="ewZones.some(z => z.ewType === 'JAMMING')"><i class="lg-box lg-jam" />导航干扰区</span>
+        <span v-if="ewZones.some(z => z.ewType === 'BLIND_SPOT')"><i class="lg-box lg-blind" />低空盲区</span>
       </div>
 
       <div v-if="!flights.length && !airports.length && !ewZones.length" class="map-empty">

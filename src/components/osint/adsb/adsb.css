@@ -27,71 +27,17 @@
   text-decoration: none;
 }
 
-/* ---------- 顶部工作台导航条 ---------- */
+/* ---------- 顶部工具条 ---------- */
 .adsb-topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding: 8px 13px;
+  padding: 8px 12px;
   border: 1px solid var(--o-line);
   border-radius: 4px;
   background: linear-gradient(95deg, rgba(16, 41, 67, 0.92), rgba(11, 23, 39, 0.96) 65%);
-}
-
-.adsb-topbar-left {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  min-width: 0;
-}
-
-.adsb-view-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid var(--o-line-strong);
-  border-radius: 4px;
-  background: #071220;
-}
-
-.adsb-view-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 27px;
-  padding: 0 9px;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  background: transparent;
-  color: var(--o-muted);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
-  white-space: nowrap;
-}
-
-.adsb-view-tab:hover {
-  color: #f2f7ff;
-  background: rgba(102, 183, 255, 0.08);
-}
-
-.adsb-view-tab.is-active {
-  border-color: rgba(102, 183, 255, 0.48);
-  background: rgba(56, 152, 245, 0.2);
-  color: #f2f7ff;
-  font-weight: 600;
-}
-
-.adsb-topbar-right {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
 }
 
 /* ---------- 通用面板、标题与层级标识 ---------- */
@@ -286,6 +232,17 @@
 
 .adsb-workspace :is(select, input[type='search'], input[type='text']):focus {
   border-color: var(--o-accent);
+}
+
+.adsb-workspace select option,
+.adsb-workspace select optgroup {
+  background: #0b182a;
+  color: #f2f7ff;
+}
+
+.adsb-workspace select optgroup {
+  color: #82b8ee;
+  font-weight: 600;
 }
 
 .adsb-workspace input::placeholder {

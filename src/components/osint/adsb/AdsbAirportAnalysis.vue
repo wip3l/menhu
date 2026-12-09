@@ -295,7 +295,9 @@ function selectFlight(id) {
         </thead>
         <tbody>
           <tr v-for="f in fleetRows" :key="f.hex">
-            <td class="adsb-mono" style="font-weight:700;color:#f2f7ff;">{{ f.hex }}</td>
+            <td class="adsb-mono" style="font-weight:700;">
+              <a class="adsb-link" :href="archiveUrl('aircraft', f.hex)">{{ f.hex }}</a>
+            </td>
             <td class="adsb-mono">{{ f.reg }}</td>
             <td class="adsb-mono" style="color:#7ac4ff;">{{ f.type }}</td>
             <td>{{ f.op }}</td>
