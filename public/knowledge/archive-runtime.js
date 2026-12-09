@@ -15,7 +15,11 @@
     elec_object: [['track', '航段与任务区', 'route'], ['activity-pattern', '活动规律', 'trend']],
     fused_elec_object: [['track', '航段与任务区', 'route'], ['flight-airports', '起降机场', 'airport']],
     comm_object: [['track', '航段与任务区', 'route'], ['signal-features', '信号特征', 'wave']],
-    aircraft_object: [['aircraft-routes', '航线与基地', 'route'], ['aircraft-activity', '活动规律', 'timeline'], ['aircraft-shapes', '轨迹特征', 'trend'], ['aircraft-callsigns', '历史呼号', 'signal'], ['aircraft-history', '航线历史', 'route']],
+    aircraft_object: [
+      ['aircraft-track-map', '轨迹地图', 'pin'],
+      ['aircraft-callsign-routes', '呼号与航线', 'signal'],
+      ['aircraft-history-patterns', '历史飞行规律', 'timeline'],
+    ],
     radar_object: [['track', '航段与任务区', 'route'], ['work-mode', '工作模式', 'timeline'], ['frequency', '频率变化趋势', 'trend']],
     airport: [['map', '机场地图', 'pin'], ['flights', '起降活动', 'plane'], ['deployment', '部署分析', 'donut']],
     active_area: [['map', '区域地图', 'pin'], ['analysis', '区域分析', 'trend'], ['targets', '目标清单', 'target']],
@@ -79,7 +83,7 @@
   })
   let state = { entity: D.airports[0], view: 'attributes', mediaType: 'image', days: 30, month: '', statusYear: D.statusYears[0], aggregation: 'day', mapLayer: '', relationCategory: 'entity', statusDim: 'observation', professionalStatusDim: 'observation', targetStatusDim: 'points', trackFilters: {}, recordRules: {}, pages: {}, photo: 0, payloadAttributes: [] }
   const history = [], instances = new Map(), chartOptions = new Map()
-  let chartCounter = 0, observer, resizeFrame = 0, playback, profile, trackAnalysis, taskAreaView, aircraftHistory, matchedFlight
+  let chartCounter = 0, observer, resizeFrame = 0, playback, profile, trackAnalysis, taskAreaView, aircraftView, matchedFlight
   E.registerMap('knowledge-region', global.KnowledgeArchiveGeography)
   function resize() {
     if (resizeFrame) return
@@ -99,8 +103,8 @@
   document.addEventListener('fullscreenchange', resize)
   function dispose() {
     if (playback) stopPlayback()
-    if (aircraftHistory?.frame) cancelAnimationFrame(aircraftHistory.frame)
-    aircraftHistory = null
+    if (aircraftView?.frame) cancelAnimationFrame(aircraftView.frame)
+    aircraftView = null
     playback = null
     profile = null
     trackAnalysis = null
@@ -166,6 +170,7 @@
         if (entity) openEntity(entity)
         if (params.data?.missionId) showMission(params.data.missionId)
         if (params.data?.aircraftFlight) showAircraftFlight(params.data.aircraftFlight)
+        if (aircraftView && params.data?.aircraftFilter) applyAircraftChartFilter(params.data.aircraftFilter)
         if (taskAreaView && params.data?.taskAreaId) {
           if (taskAreaView.tab === 'related') selectRelatedTaskArea(params.data.taskAreaId)
           else selectTaskArea(params.data.taskAreaId)
@@ -635,6 +640,27 @@
       taskAreaView = { tab: 'discover', areas: [...pending, ...saved], selectedId: pending[0]?.id || saved[0]?.id || '', related, selectedRelatedId: related[0]?.id || '' }
       content.innerHTML = renderTargetProfessional(matchedFlight ? { tracks, current: track.id } : null)
     } else if (isAircraft()) {
+      const dataset = A.professionalDataset(state.entity)
+      aircraftView = {
+        dataset,
+        period: [...dataset.defaults],
+        call: '',
+        route: '',
+        days: new Set(),
+        origin: '',
+        destination: '',
+        manualRange: null,
+        weekdayRange: null,
+        visibleTracks: [],
+        activeWindow: null,
+        selectedFlight: null,
+        progress: 0,
+        rate: 1,
+        frame: 0,
+        lastFrame: null,
+        chart: null,
+        mapId: '',
+      }
       content.innerHTML = renderAircraftProfessional()
     } else if (state.entity.type === 'airport') {
       content.innerHTML = renderAirportProfessional(ctx)
@@ -643,6 +669,7 @@
     }
     mountCharts()
     if (profile) mountPlayback()
+    if (aircraftView) mountAircraftProfessional()
     renderNav(ctx, statusCtx)
     root.querySelector('[data-announcement]').textContent = `${state.entity.name}，${sectionLabel(state.view)}`
   }
@@ -753,186 +780,717 @@
       panel('高频驻场', rankings(based, '演示主驻机场')), panel('低频单次访客', rankings(visitors, '窗口内仅出现一次')),
     ])
   }
+  const bjOffset = 8 * 3_600_000
+  const bjLocalTime = value => Date.parse(value.length === 16 ? `${value}:00+08:00` : `${value}+08:00`)
+  const bjTimeOnly = ms => new Date(ms + bjOffset).toISOString().slice(11, 19)
+  const bjShortStamp = ms => {
+    const iso = new Date(ms + bjOffset).toISOString()
+    return `${iso.slice(5, 10).replace('-', '/')} ${iso.slice(11, 19)}`
+  }
+  const timeOfDayMs = value => {
+    const [hour, minute] = value.split(':').map(Number)
+    return (hour * 60 + minute) * 60_000
+  }
+  const dayClock = value => {
+    const clamped = Math.max(0, Math.round(value))
+    return `${new Date(clamped % 86_400_000).toISOString().slice(11, 19)}${clamped >= 86_400_000 ? '（次日）' : ''}`
+  }
+  function setSelectValue(select, value) {
+    if (!select) return
+    const target = String(value ?? '')
+    select.querySelectorAll('option').forEach(opt => {
+      if (opt.value === target) opt.setAttribute('selected', '')
+      else opt.removeAttribute('selected')
+    })
+    try { select.value = target } catch {}
+  }
+  function setSelectOptions(select, items, selectedValue = '') {
+    if (!select) return
+    select.innerHTML = items.map(([value, label]) =>
+      `<option value="${esc(value)}"${String(value) === String(selectedValue) ? ' selected' : ''}>${esc(label)}</option>`
+    ).join('')
+    setSelectValue(select, selectedValue)
+  }
+  function aircraftHistoryDashboard(dashboard) {
+    const { kpis, heatmap, airports, routes, callsigns, durations } = dashboard
+    const kpiStrip = `<dl class="aircraft-pro-pattern-kpis">${kpis.map(item => `
+      <div>
+        <dt>${esc(item.label)}</dt>
+        <dd>${esc(item.value)}</dd>
+        <small>${esc(item.detail)}</small>
+      </div>`).join('')}</dl>`
+    const drilldownBar = `<div class="aircraft-pro-drilldown" data-aircraft-drilldown hidden role="status">
+      <span data-aircraft-drilldown-text></span>
+      <div class="aircraft-pro-drilldown-actions">
+        <button type="button" class="ua-quiet aircraft-pro-primary" data-action="aircraft-jump-map">查看轨迹地图</button>
+        <button type="button" class="ua-quiet" data-action="aircraft-date-reset">清除筛选</button>
+      </div>
+    </div>`
+    const chartCard = (title, hint, body, note = '') => `<article class="aircraft-pro-chart-card">
+      <div class="aircraft-pro-chart-head"><h4>${esc(title)}</h4>${hint ? `<span class="ua-context">${esc(hint)}</span>` : ''}</div>
+      ${body}
+      ${note ? `<p class="aircraft-pro-card-note">${esc(note)}</p>` : ''}
+    </article>`
+    const row1 = `<div class="aircraft-pro-pattern-row1">
+      ${chartCard('时间规律 · 星期 × 小时起飞热力', '点击色块按星期联动 · 北京时间', chart(C.aircraftTimeHeatmap(heatmap), '星期与小时起飞活动热力图', 248))}
+      ${chartCard('机场规律 · 起飞与落地对比', '点击柱条按机场联动', chart(C.aircraftAirportCompare(airports), '各机场起飞与落地架次对比图', 248))}
+    </div>`
+    const row2 = `<div class="aircraft-pro-pattern-row2">
+      ${chartCard('航线规律 · 有向航线占比', '点击扇区按航线联动', chart(C.aircraftRouteDonut(routes), '有向航线占比环形图', 226))}
+      ${chartCard('航班规律 · ADS-B 呼号分布', '点击柱条按呼号联动', chart(C.aircraftCallsignBars(callsigns), 'ADS-B 呼号执飞频次图', 194), '商业航班号：演示样本未提供')}
+      ${chartCard('运行规律 · 飞行时长分布', '区间升序 · 青色为中位数段', chart(C.aircraftDurationHistogram(durations), '单次飞行时长分布直方图', 194), durations.bands.length ? `单次 ${durations.min}–${durations.max} 分钟，中位数 ${durations.median} 分钟` : '暂无运行样本')}
+    </div>`
+    return `${drilldownBar}${kpiStrip}${row1}${row2}`
+  }
   function renderAircraftProfessional() {
     const target = state.entity
-    const report = A.analyze(target)
-    const { rows, confirmed, routes, airports, hourly, weekly, durations, heights, shapes, callsigns } = report
-    const stats = aircraftStatCards([
-      ['累计架次', `${rows.length} 架次`, `确认航线 ${confirmed.length} · 待确认 ${rows.length - confirmed.length} · 活跃 ${report.days} 天`],
-      ['主驻基地', target.base.code, `${target.base.name} · 过夜占比 ${airports[0].overnight}%`],
-      ['高频航线', routes[0].name, `占已确认架次 ${routes[0].share}%`],
-      ['平均巡航与时长', aircraftFeet(report.averageAltitude), `均速 ${report.averageSpeed} 节 · ${A.fmtMinutes(report.averageMinutes)}`],
-    ])
-    const routeList = routes.map((route, i) => `<li><div><strong>${esc(route.name)}</strong><span>${esc(route.airport.name)}</span></div><div><span>${route.count} 架次 · ${route.share}%</span><span>平均 ${A.fmtMinutes(route.average)}</span></div><progress aria-label="已确认架次占比" max="100" value="${route.share}" style="--aircraft-accent:${C.colors[i]}"></progress></li>`).join('')
-    const airportList = airports.map(item => `<li><strong>${item.code}${item.code === target.base.code ? ' · 主驻基地' : ''}</strong><span>${esc(item.name)}</span><small>${item.count} 次起降 · 过夜 ${item.overnight}%</small></li>`).join('')
-    const routePanel = profileSection('aircraft-routes', `${stats}<div class="business-aircraft-network"><div>${chart(C.aircraftRoutes(target, report), '航空器航线网络及主驻机场，可拖动和缩放', 408, { attributionBelow: true })}</div><div><ul class="business-aircraft-routes">${routeList}</ul><ul class="business-aircraft-airports">${airportList}</ul></div></div>`, `<span class="ua-context">民航演示 · ${A.windowStart} 至 ${A.asOf}（${A.windowDays} 天）</span>`)
-    const distributions = [
-      ['日内分布（UTC）', hourly, '架次'], ['周内分布', weekly, '架次'], ['单次架次时长（小时）', durations, '架次'], ['高度层分布（英尺）', heights, '%'],
-    ].map(([title, data, unit]) => {
-      const option = C.bars(data, unit, false)
-      Object.assign(option.grid, { right: 14, top: 30, bottom: 10 })
-      option.xAxis.axisLabel.interval = data === hourly ? 2 : 0
-      option.xAxis.axisLabel.hideOverlap = true
-      option.series[0].label.formatter = ({ value }) => value ? `${value}${unit === '%' ? '%' : ''}` : ''
-      option.series[0].label.show = data !== hourly
-      if (unit === '%') option.tooltip.valueFormatter = value => `${value}%`
-      return panel(title, chart(option, title, 164))
-    })
-    const analysisPanel = profileSection('aircraft-activity', `<div class="business-aircraft-distributions">${distributions.join('')}</div>`)
-    const holding = shapes.find(shape => shape.name === '进近等待')
-    const shapeStats = aircraftStatCards([
-      ['平均航迹直线度', report.straightness], ['进近等待架次', `${holding.count} 架次`], ['平均等待时长', A.fmtMinutes(report.holding)], ['峰值爬升率', `${report.climb.toLocaleString('zh-CN')} 英尺/分钟`],
-    ])
-    const shapeShares = `<ul class="business-aircraft-shapes">${shapes.map(({ name, count }, i) => `<li><span>${name}</span><progress aria-label="${name}占比" max="${rows.length}" value="${count}" style="--aircraft-accent:${C.colors[i]}"></progress><strong>${(count / rows.length * 100).toFixed(1)}%</strong></li>`).join('')}</ul>`
-    const callsignTable = table(['呼号', '关联往返航线'], callsigns.map(item => [esc(item.codes.join(' / ')), esc(item.route)]))
-    return `<div class="ua-content-head"><h3>专业视图</h3></div><div class="business-profile">
-      ${routePanel}${analysisPanel}${profileSection('aircraft-shapes', shapeStats + shapeShares)}
-      ${profileSection('aircraft-callsigns', callsignTable)}
-      ${renderAircraftHistory()}
-    </div>`
-  }
-  const aircraftHistoryFields = ['dateFrom', 'dateTo', 'timeFrom', 'timeTo', 'weekday']
-  function aircraftHistoryFilters(values = {}) {
-    const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
-    const fields = [
-      { label: '开始日期', type: 'date' },
-      { label: '结束日期', type: 'date' },
-      { label: '每日开始时间', type: 'time' },
-      { label: '每日结束时间', type: 'time' },
-      { label: '起飞星期', placeholder: '全部', options: [1, 2, 3, 4, 5, 6, 0].map(day => [day, weekdays[day]]) },
-    ]
-    return F.render({
-      label: '起飞时间筛选', submitLabel: '搜索', resetAction: 'aircraft-history-reset', buttonClass: 'ua-quiet',
-      fields: fields.map((field, index) => {
-        const key = aircraftHistoryFields[index]
-        return { ...field, id: `aircraft-history-${key}`, value: values[key] }
-      }),
-    })
-  }
-  function renderAircraftHistory() {
-    return profileSection('aircraft-history', `
-      <form class="business-aircraft-history-filters" data-aircraft-history-form>
-        <div data-aircraft-history-fields>${aircraftHistoryFilters(state.aircraftHistoryFilters)}</div>
-        <p class="ua-context">按起飞时间（UTC）筛选已确认航线。只填一个日期时查询当天。</p>
-        <p class="business-aircraft-history-error" data-aircraft-history-error role="alert" hidden></p>
+    const { dataset } = aircraftView
+    const { defaults, airports, dashboard, flights } = dataset
+    const airportOptions = [['', '全部机场'], ...airports.map(item => [item.code, `${item.code} · ${item.name}`])]
+    const optionHtml = airportOptions.map(([value, label], index) =>
+      `<option value="${esc(value)}"${index === 0 ? ' selected' : ''}>${esc(label)}</option>`
+    ).join('')
+    const dayChecks = [
+      `<label class="aircraft-pro-day-pill is-checked"><input type="checkbox" data-aircraft-clear-days checked><span>全部</span></label>`,
+      ...A.weekdays.map((name, index) => `<label class="aircraft-pro-day-pill"><input type="checkbox" data-aircraft-day="${index}"><span>${name}</span></label>`),
+    ].join('')
+    const defaultStartDt = `${defaults[0]}T00:00`
+    const defaultEndDt = `${defaults[1]}T23:59`
+    const mapOverlay = `<div class="aircraft-pro-map-hud">
+        <span class="aircraft-pro-mode-badge" data-aircraft-mode-badge>时间段总览</span>
+        <span class="aircraft-pro-hud-text" data-aircraft-map-status role="status"></span>
+      </div>
+      <div class="aircraft-pro-map-legend" data-aircraft-map-legend aria-label="航线图例"></div>`
+    const mapPanel = profileSection('aircraft-track-map', `
+      <form class="aircraft-pro-toolbar" data-aircraft-window-form>
+        <div class="aircraft-pro-toolbar-row is-primary">
+          <label class="aircraft-pro-field aircraft-pro-dt-field"><span>开始时间（北京时间）</span><input type="datetime-local" data-aircraft-window-start value="${esc(defaultStartDt)}"></label>
+          <label class="aircraft-pro-field aircraft-pro-dt-field"><span>结束时间（北京时间）</span><input type="datetime-local" data-aircraft-window-end value="${esc(defaultEndDt)}"></label>
+          <label class="aircraft-pro-field"><span>ADS-B 呼号</span><select data-aircraft-map-call></select></label>
+          <label class="aircraft-pro-field"><span>航线</span><select data-aircraft-map-route></select></label>
+          <label class="aircraft-pro-field"><span>起飞机场</span><select data-aircraft-origin>${optionHtml}</select></label>
+          <label class="aircraft-pro-field"><span>落地机场</span><select data-aircraft-destination>${optionHtml}</select></label>
+          <div class="aircraft-pro-toolbar-btns">
+            <button type="submit" class="ua-quiet aircraft-pro-primary">查询回放</button>
+            <button type="button" class="ua-quiet" data-action="aircraft-date-reset">重置</button>
+          </div>
+        </div>
+        <div class="aircraft-pro-toolbar-row is-secondary">
+          <div class="aircraft-pro-days-inline">
+            <span class="aircraft-pro-inline-label">起飞星期</span>
+            <div class="aircraft-pro-day-pills" data-aircraft-window-days role="group" aria-label="起飞星期">${dayChecks}</div>
+          </div>
+          <div class="aircraft-pro-daily-fields" data-aircraft-daily-fields hidden>
+            <span class="aircraft-pro-inline-label">每日时段</span>
+            <input type="time" data-aircraft-daily-start aria-label="每日开始时间（北京时间）">
+            <span class="ua-context">–</span>
+            <input type="time" data-aircraft-daily-end aria-label="每日结束时间（北京时间）">
+          </div>
+          <p class="ua-context aircraft-pro-scope" data-aircraft-scope role="status"></p>
+        </div>
       </form>
-      <div data-aircraft-history-results>${renderAircraftHistoryResults()}</div>`)
-  }
-  function renderAircraftHistoryResults() {
-    const rows = A.routeHistory(state.entity, state.aircraftHistoryFilters || {})
-    const pairs = new Set(rows.map(flight => A.shortRoute(flight.from, flight.to))).size
-    aircraftHistory = { rows, flight: null, frame: 0, progress: 0, lastFrame: null }
-    const overviewLabel = rows.length ? `地图显示全部 ${rows.length} 次匹配飞行的航迹。` : '当前条件下没有可展示的航迹。'
-    const map = rows.length
-      ? chart(C.aircraftHistory(rows, A.flightTrack), '匹配飞行航迹地图，可拖动和缩放', 310, { attributionBelow: true })
-      : '<div class="ua-empty business-aircraft-history-no-map">无匹配航迹</div>'
-    const list = panel('匹配的飞行', `<div data-aircraft-history-table>${aircraftHistoryTable()}</div>`,
-      `<span class="business-aircraft-history-count" role="status">${rows.length} 次飞行 / ${pairs} 个机场对</span>`)
-    const controls = `<div class="business-aircraft-history-controls">
-        <button type="button" class="ua-quiet" data-action="aircraft-history-overview" disabled>返回总览</button>
-        <button type="button" class="ua-quiet" data-action="aircraft-history-play" disabled>${spriteIcon('play')}播放</button>
-        <time data-aircraft-history-time class="ua-context">—</time>
-        <input type="range" min="0" max="1000" value="0" data-aircraft-history-seek aria-label="航线回放进度" disabled>
+      <p class="aircraft-pro-error" data-aircraft-window-error role="alert"></p>
+      <div class="aircraft-pro-map-workbench">
+        <div class="aircraft-pro-map-col">
+          <div class="aircraft-pro-map-stage" data-aircraft-map-stage>${chart(C.aircraftTrackMap(dataset), '航空器历史轨迹与回放地图，可拖动和缩放', 432, { attributionBelow: true, overlay: mapOverlay })}</div>
+          <div class="aircraft-pro-playback">
+            <button type="button" class="ua-quiet aircraft-pro-play-btn" data-action="aircraft-map-play" disabled>${spriteIcon('play')}<span>播放</span></button>
+            <output class="aircraft-pro-clock" data-aircraft-map-clock>拖动或播放时间轴查看航迹动态</output>
+            <input type="range" min="0" max="1000" value="0" data-aircraft-map-seek aria-label="回放时间轴" disabled>
+            <div class="aircraft-pro-rates" role="group" aria-label="回放倍速">${[1, 2, 4].map(rate => `<button type="button" class="ua-quiet" data-action="aircraft-map-rate" data-value="${rate}" aria-pressed="${rate === 1}">${rate}×</button>`).join('')}</div>
+          </div>
+          <p class="ua-context aircraft-pro-map-note">GIS 示意地图 · 时间段轨迹预先显示，移动箭头表示该时刻的飞行位置和方向 · 点击右侧记录或图例可联动筛选 · 北京时间 UTC+8</p>
+        </div>
+        <section class="aircraft-pro-records-col" aria-label="单次飞行记录">
+          <div class="aircraft-pro-records-head">
+            <h4>单次飞行记录</h4>
+            <span class="aircraft-pro-records-badge" data-aircraft-records-total></span>
+          </div>
+          <div data-aircraft-records></div>
+        </section>
+      </div>`,
+    `<div class="business-panel-actions"><button type="button" class="ua-quiet" data-action="aircraft-map-overview" disabled>返回筛选总览</button>${fullscreen()}</div>`)
+    const callsignPanel = profileSection('aircraft-callsign-routes', `
+      <div class="aircraft-pro-callsign-layout">
+        <aside class="aircraft-pro-callsign-aside" aria-label="ADS-B 呼号筛选">
+          <div class="aircraft-pro-aside-head">
+            <h4>ADS-B 呼号</h4>
+            <span class="ua-context" data-aircraft-call-count></span>
+          </div>
+          <div class="aircraft-pro-call-list" data-aircraft-calls role="group" aria-label="ADS-B 呼号"></div>
+        </aside>
+        <div class="aircraft-pro-pattern-main">
+          <div class="aircraft-pro-subhead">
+            <h4 data-aircraft-pattern-heading>航线与时间规律</h4>
+            <div class="aircraft-pro-pattern-meta" data-aircraft-pattern-meta></div>
+          </div>
+          <div class="aircraft-pro-route-pills" data-aircraft-routes role="group" aria-label="航线筛选"></div>
+          <div class="aircraft-pro-week" data-aircraft-week role="group" aria-label="按起飞星期筛选"></div>
+          <p class="ua-context aircraft-pro-hint">每格为历史样本数与占比，点击星期筛选明细，再点一次取消。</p>
+          <div data-aircraft-patterns></div>
+        </div>
+      </div>`,
+    '<span class="ua-context" data-aircraft-period-badge></span>')
+    const historyPanel = profileSection('aircraft-history-patterns', aircraftHistoryDashboard(dashboard),
+      `<span class="ua-context" data-aircraft-history-scope>档案历史总览 · ${flights.length} 次飞行 · ${defaults[0]} 至 ${defaults[1]} · 北京时间</span>`)
+    return `<div class="ua-content-head aircraft-pro-head">
+        <div class="aircraft-pro-head-left">
+          <h3>专业视图</h3>
+          <div class="aircraft-pro-summary-chips" data-aircraft-stats aria-label="统计期汇总"></div>
+        </div>
+        <span class="ua-context">民航演示 · 注册号 ${esc(target.registration)} · ICAO ${esc(target.address)} · 北京时间 UTC+8</span>
+      </div>
+      <div class="business-profile aircraft-pro-root">
+        ${mapPanel}${callsignPanel}${historyPanel}
       </div>`
-    return `<div class="business-aircraft-history">
-      ${list}${panel('航线总览', `<p class="ua-context" data-aircraft-history-description>${overviewLabel}</p>${map}${controls}`, '', 'business-aircraft-history-map')}
-    </div>`
   }
-  function aircraftHistoryTable() {
-    const { rows, flight: selected } = aircraftHistory
-    if (!rows.length) return '<div class="ua-empty">无匹配的飞行</div>'
-    const size = 8
-    const { page, controls } = pagination('aircraft-history', rows.length, size)
-    const records = rows.slice((page - 1) * size, page * size).map(flight => [
-      esc(A.shortRoute(flight.from, flight.to)), D.stamp(flight.start).slice(0, 16), D.stamp(flight.end).slice(0, 16),
-      `<button type="button" class="ua-quiet" data-action="aircraft-history-select" data-value="${esc(flight.id)}" aria-pressed="${selected?.id === flight.id}" aria-label="${esc(flight.callsign)} ${D.stamp(flight.start).slice(0, 16)} 回放">${spriteIcon('play')}回放</button>`,
-    ])
-    return `<div class="business-aircraft-flight-table">${table(['起始 → 落地', '起飞（UTC）', '落地（UTC）', '操作'], records)}</div>${controls}`
+  function mountAircraftProfessional() {
+    const mapElement = content.querySelector('[data-aircraft-map-stage] [data-chart]')
+    if (!mapElement || !aircraftView) return
+    aircraftView.mapId = mapElement.id
+    aircraftView.chart = instances.get(mapElement.id)
+    syncAircraftView()
   }
-  function filterAircraftHistory(form, filters) {
-    const error = form.querySelector('[data-aircraft-history-error]')
-    const reversed = filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo
-    error.hidden = !reversed
-    error.textContent = reversed ? '开始日期应早于或等于结束日期。' : ''
-    if (reversed) return
-    stopAircraftReplay()
-    state.aircraftHistoryFilters = filters
-    state.pages = { ...state.pages, 'aircraft-history': 1 }
-    replaceCharts(content.querySelector('[data-aircraft-history-results]'), renderAircraftHistoryResults)
+  function aircraftRouteColor(route) {
+    const index = aircraftView.dataset.routeKeys.indexOf(route)
+    return C.colors[(index >= 0 ? index : 0) % C.colors.length]
   }
-  function setAircraftReplay(id) {
-    stopAircraftReplay()
-    const aircraft = aircraftHistory
-    const map = content.querySelector('.business-aircraft-history-map [data-chart]')
-    const option = chartOptions.get(map.id)
-    const paths = option.series[0].data
-    const selected = paths.find(path => path.id === id)
-    aircraft.flight = aircraft.rows.find(flight => flight.id === id)
-    aircraft.coords = selected?.coords
-    aircraft.chart = instances.get(map.id)
-    aircraft.progress = 0
-    aircraft.seek = content.querySelector('[data-aircraft-history-seek]')
-    aircraft.time = content.querySelector('[data-aircraft-history-time]')
-    aircraft.playButton = content.querySelector('[data-action="aircraft-history-play"]')
-    const description = content.querySelector('[data-aircraft-history-description]')
-    description.textContent = aircraft.flight
-      ? `${A.shortRoute(aircraft.flight.from, aircraft.flight.to)} · ${aircraft.flight.callsign}`
-      : `地图显示全部 ${aircraft.rows.length} 次匹配飞行的航迹。`
-    content.querySelector('[data-action="aircraft-history-overview"]').disabled = !aircraft.flight
-    aircraft.playButton.disabled = !aircraft.flight
-    aircraft.seek.disabled = !aircraft.flight
-    content.querySelectorAll('[data-action="aircraft-history-select"]').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.value === id))
-    })
-    aircraft.chart.setOption({ series: [{ id: 'aircraft-history-routes', data: selected ? [selected] : paths }] })
-    if (selected) seekAircraftReplay(0)
-    else {
-      aircraft.seek.value = '0'
-      aircraft.seek.removeAttribute('aria-valuetext')
-      aircraft.time.textContent = '—'
-      aircraft.time.removeAttribute('datetime')
-      aircraft.chart.setOption({ series: [{ id: 'aircraft-history-trail', data: [] }, { id: 'aircraft-history-position', data: [] }] })
-    }
+  function aircraftProgressPoint(coords, ratio) {
+    const clamped = Math.max(0, Math.min(1, ratio))
+    const step = clamped * (coords.length - 1)
+    const i = Math.min(Math.floor(step), coords.length - 2)
+    const frac = step - i
+    const point = [
+      coords[i][0] + (coords[i + 1][0] - coords[i][0]) * frac,
+      coords[i][1] + (coords[i + 1][1] - coords[i][1]) * frac,
+    ]
+    return { i, point, from: coords[i], to: coords[i + 1] }
   }
-  function seekAircraftReplay(progress) {
-    const { coords, flight, seek, time, chart: map } = aircraftHistory
-    aircraftHistory.progress = progress
-    const segment = progress * (coords.length - 1)
-    const index = Math.min(Math.floor(segment), coords.length - 2)
-    const position = coords[index].map((value, axis) => value + (coords[index + 1][axis] - value) * (segment - index))
-    const stamp = flight.start + progress * (flight.end - flight.start)
-    const clock = `${D.stamp(stamp)} UTC`
-    seek.value = String(Math.round(progress * 1000))
-    seek.setAttribute('aria-valuetext', clock)
-    time.textContent = clock
-    time.setAttribute('datetime', new Date(stamp).toISOString())
-    map.setOption({ series: [
-      { id: 'aircraft-history-trail', data: progress ? [{ coords: [...coords.slice(0, index + 1), position] }] : [] },
-      { id: 'aircraft-history-position', data: [position] },
-    ] })
+  function aircraftClipCoords(coords, r1, r2) {
+    const head = aircraftProgressPoint(coords, r1)
+    const tail = aircraftProgressPoint(coords, r2)
+    return [head.point, ...coords.slice(head.i + 1, tail.i + 1), tail.point]
+  }
+  function aircraftWeekdayClip(flight, range) {
+    if (!range) return [flight.dayStart, flight.dayEnd]
+    return [Math.max(flight.dayStart, range[0] - flight.midnight), Math.min(flight.dayEnd, range[1] - flight.midnight)]
+  }
+  function aircraftMatches(flight) {
+    const { days, origin, destination } = aircraftView
+    return (!days.size || days.has(flight.day)) && (!origin || flight.from.code === origin) && (!destination || flight.to.code === destination)
+  }
+  function aircraftSelectedDaysLabel() {
+    return aircraftView.days.size ? A.weekdays.filter((_, index) => aircraftView.days.has(index)).join('、') : '全部星期'
   }
   function setAircraftPlayLabel(playing) {
-    const label = playing ? '暂停' : '播放'
-    aircraftHistory.playButton.innerHTML = `${spriteIcon(playing ? 'pause' : 'play')}${label}`
+    const button = content.querySelector('[data-action="aircraft-map-play"]')
+    if (button) button.innerHTML = `${spriteIcon(playing ? 'pause' : 'play')}<span>${playing ? '暂停' : '播放'}</span>`
   }
-  function stopAircraftReplay() {
-    if (!aircraftHistory?.frame) return
-    cancelAnimationFrame(aircraftHistory.frame)
-    aircraftHistory.frame = 0
-    aircraftHistory.lastFrame = null
+  function stopAircraftPlayback() {
+    if (!aircraftView?.frame) return
+    cancelAnimationFrame(aircraftView.frame)
+    aircraftView.frame = 0
+    aircraftView.lastFrame = null
     setAircraftPlayLabel(false)
   }
-  function playAircraftReplay(now) {
-    const replay = aircraftHistory
-    if (replay.lastFrame !== null) {
-      seekAircraftReplay(Math.min(1, replay.progress + (now - replay.lastFrame) / 16000))
-      if (replay.progress === 1) {
-        stopAircraftReplay()
+  function updateAircraftChartSeries(updates) {
+    const option = chartOptions.get(aircraftView.mapId)
+    if (option) {
+      for (const patch of updates) {
+        const series = option.series.find(item => item.id === patch.id)
+        if (series) series.data = patch.data
+      }
+    }
+    aircraftView.chart?.setOption({ series: updates })
+  }
+  function aircraftDayTimelineMarkup(rows) {
+    const spans = []
+    for (const flight of rows) {
+      const s = Math.max(0, Math.round(flight.dayStart / 60_000))
+      const e = Math.max(s + 18, Math.round(flight.dayEnd / 60_000))
+      if (e <= 1440) spans.push([s, e])
+      else {
+        spans.push([s, 1440])
+        spans.push([0, Math.min(1440, e - 1440)])
+      }
+    }
+    spans.sort((a, b) => a[0] - b[0])
+    const merged = []
+    for (const [s, e] of spans) {
+      const prev = merged.at(-1)
+      if (prev && s <= prev[1] + 8) prev[1] = Math.max(prev[1], e)
+      else merged.push([s, e])
+    }
+    const bars = merged.map(([s, e]) => {
+      const left = (s / 1440 * 100).toFixed(2)
+      const width = Math.max(2, (e - s) / 1440 * 100).toFixed(2)
+      return `<i style="left:${left}%;width:${width}%"></i>`
+    }).join('')
+    return `<div class="aircraft-pro-timeline24" aria-hidden="true">${bars}</div>`
+  }
+  function aircraftSlotChips(rows, key, tone) {
+    const raw = A.timeRange(rows, key)
+    if (!raw) return '—'
+    return `<div class="aircraft-pro-slots">${raw.split(' / ').map(slot => `<span class="aircraft-pro-slot is-${tone}">${esc(slot)}</span>`).join('')}</div>`
+  }
+  function renderAircraftMapLegend(tracks) {
+    const legendEl = content.querySelector('[data-aircraft-map-legend]')
+    if (!legendEl) return
+    const routeCounts = new Map()
+    for (const flight of tracks) routeCounts.set(flight.route, (routeCounts.get(flight.route) || 0) + 1)
+    const entries = [...routeCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    if (!entries.length) {
+      legendEl.innerHTML = ''
+      legendEl.hidden = true
+      return
+    }
+    legendEl.hidden = false
+    legendEl.innerHTML = entries.map(([name, count]) => {
+      const color = aircraftRouteColor(name)
+      const active = aircraftView.route === name
+      return `<button type="button" class="aircraft-pro-legend-item" data-action="aircraft-legend-route" data-value="${esc(name)}" aria-pressed="${active}" title="点击按该航线筛选"><i style="background:${color}" aria-hidden="true"></i><span>${esc(name)}</span><small>${count}</small></button>`
+    }).join('')
+  }
+  function drawAircraftMap(routesChanged = false) {
+    if (!aircraftView?.chart) return
+    const seek = content.querySelector('[data-aircraft-map-seek]')
+    const clock = content.querySelector('[data-aircraft-map-clock]')
+    const status = content.querySelector('[data-aircraft-map-status]')
+    const modeBadge = content.querySelector('[data-aircraft-mode-badge]')
+    const ratio = aircraftView.progress
+    if (seek) {
+      seek.value = String(Math.round(ratio * 1000))
+      seek.style.setProperty('--playback-progress', `${(ratio * 100).toFixed(1)}%`)
+    }
+    if (aircraftView.activeWindow) {
+      const { start, end, tracks, weekdayMode } = aircraftView.activeWindow
+      const span = Math.max(1, end - start)
+      const cursor = start + span * ratio
+      const updates = []
+      if (routesChanged) {
+        const routeItems = tracks.map(flight => {
+          const a = weekdayMode ? flight.dayStart : flight.start
+          const b = weekdayMode ? flight.dayEnd : flight.end
+          const [clipStart, clipEnd] = weekdayMode ? aircraftWeekdayClip(flight, aircraftView.manualRange) : [a, b]
+          const r1 = (Math.max(start, clipStart) - a) / Math.max(1, b - a)
+          const r2 = (Math.min(end, clipEnd) - a) / Math.max(1, b - a)
+          const color = aircraftRouteColor(flight.route)
+          return {
+            name: `${flight.call} · ${flight.route}`,
+            coords: aircraftClipCoords(flight.coords, r1, r2),
+            lineStyle: { color, width: 2, opacity: .68 },
+            detail: `${flight.id} · ${flight.date} ${flight.takeoff}–${flight.landing}（北京时间）`,
+          }
+        })
+        updates.push({ id: 'aircraft-map-routes', data: routeItems })
+        updates.push({ id: 'aircraft-map-trail', data: [] })
+        renderAircraftMapLegend(tracks)
+      }
+      const arrows = []
+      for (const flight of tracks) {
+        const a = weekdayMode ? flight.dayStart : flight.start
+        const b = weekdayMode ? flight.dayEnd : flight.end
+        const [clipStart, clipEnd] = weekdayMode ? aircraftWeekdayClip(flight, aircraftView.manualRange) : [a, b]
+        if (cursor >= clipStart && cursor < clipEnd) {
+          const { point, from, to } = aircraftProgressPoint(flight.coords, (cursor - a) / Math.max(1, b - a))
+          arrows.push({
+            name: `${flight.call} · ${flight.route}`,
+            value: point,
+            symbolRotate: C.aircraftTrackHeading(from, to),
+            itemStyle: { color: aircraftRouteColor(flight.route), borderColor: '#081525', borderWidth: 1.5 },
+            detail: `${flight.id} · ${flight.date} ${flight.takeoff}–${flight.landing}（北京时间）`,
+          })
+        }
+      }
+      updates.push({ id: 'aircraft-map-arrows', data: arrows })
+      updateAircraftChartSeries(updates)
+      const clockText = tracks.length ? (weekdayMode ? dayClock(cursor) : bjShortStamp(cursor)) : '暂无可回放轨迹'
+      if (clock) clock.textContent = clockText
+      if (seek) seek.setAttribute('aria-valuetext', clockText)
+      if (modeBadge) {
+        modeBadge.textContent = weekdayMode ? '星期叠加回放' : '时间段总览'
+        modeBadge.dataset.mode = weekdayMode ? 'weekday' : 'window'
+      }
+      if (status) {
+        status.textContent = `${weekdayMode ? `${aircraftSelectedDaysLabel()} · ${dayClock(start)}–${dayClock(end)}` : '日期时间回放'} · ${tracks.length} 条匹配航迹 · 飞行中 ${arrows.length} 架次${tracks.length ? '' : ' · 暂无匹配飞行'}`
+      }
+      return
+    }
+    const flight = aircraftView.selectedFlight
+    if (!flight) {
+      updateAircraftChartSeries([
+        { id: 'aircraft-map-routes', data: [] },
+        { id: 'aircraft-map-trail', data: [] },
+        { id: 'aircraft-map-arrows', data: [] },
+      ])
+      renderAircraftMapLegend([])
+      if (clock) clock.textContent = '选择一次飞行以回放'
+      return
+    }
+    const { i, point, from, to } = aircraftProgressPoint(flight.coords, ratio)
+    const stamp = flight.start + (flight.end - flight.start) * ratio
+    const clockText = bjTimeOnly(stamp)
+    const updates = []
+    if (routesChanged) {
+      updates.push({
+        id: 'aircraft-map-routes',
+        data: [{
+          name: `${flight.call} · ${flight.route}`,
+          coords: flight.coords,
+          lineStyle: { color: '#7892ab', width: 2, opacity: .75 },
+          detail: `${flight.id} · ${flight.date} ${flight.takeoff}–${flight.landing}（北京时间）`,
+        }],
+      })
+      renderAircraftMapLegend([flight])
+    }
+    updates.push({
+      id: 'aircraft-map-trail',
+      data: ratio > 0 ? [{ coords: [...flight.coords.slice(0, i + 1), point] }] : [],
+    })
+    updates.push({
+      id: 'aircraft-map-arrows',
+      data: [{
+        name: `${flight.call} · ${flight.route}`,
+        value: point,
+        symbolRotate: C.aircraftTrackHeading(from, to),
+        itemStyle: { color: '#9df7ec', borderColor: '#081525', borderWidth: 1.5 },
+        detail: `${flight.id} · ${clockText}（北京时间）`,
+      }],
+    })
+    updateAircraftChartSeries(updates)
+    if (clock) clock.textContent = clockText
+    if (seek) seek.setAttribute('aria-valuetext', clockText)
+    if (modeBadge) {
+      modeBadge.textContent = '单次飞行回放'
+      modeBadge.dataset.mode = 'single'
+    }
+    if (status) {
+      const endText = flight.endDate !== flight.date ? `${flight.endDate.slice(5)} ${flight.landing}` : flight.landing
+      status.textContent = `${flight.id} · ${flight.call} · ${flight.route} · ${flight.date} ${flight.takeoff}–${endText}`
+    }
+  }
+  function renderAircraftRecords(shown) {
+    const total = content.querySelector('[data-aircraft-records-total]')
+    const container = content.querySelector('[data-aircraft-records]')
+    const pick = content.querySelector('[data-aircraft-flight-pick]')
+    const selectedId = aircraftView.selectedFlight?.id || ''
+    if (total) total.textContent = `${aircraftSelectedDaysLabel()} · ${shown.length} 条`
+    if (container) {
+      if (!shown.length) {
+        container.innerHTML = '<div class="ua-empty">没有匹配的飞行记录。</div>'
+      } else {
+        const bodyRows = shown.map(flight => {
+          const active = selectedId === flight.id
+          const color = aircraftRouteColor(flight.route)
+          return `<tr data-flight="${esc(flight.id)}" data-aircraft-row-replay="${esc(flight.id)}"${active ? ' class="is-current-flight"' : ''}>
+            <td class="aircraft-pro-mono">${esc(flight.id)}</td>
+            <td><span class="aircraft-pro-call-tag">${esc(flight.call)}</span></td>
+            <td><span class="aircraft-pro-route-cell"><i style="background:${color}" aria-hidden="true"></i>${esc(flight.route)}</span></td>
+            <td class="aircraft-pro-mono">${esc(`${flight.date} ${flight.takeoff}`)}</td>
+            <td class="aircraft-pro-mono">${esc(`${flight.endDate} ${flight.landing}`)}</td>
+            <td><button type="button" class="ua-quiet aircraft-pro-replay-btn" data-action="aircraft-record-replay" data-value="${esc(flight.id)}" aria-pressed="${active}" aria-label="${esc(`${flight.id} 在地图回放`)}">${spriteIcon('play')}<span>${active ? '回放中' : '回放'}</span></button></td>
+          </tr>`
+        }).join('')
+        container.innerHTML = `<div class="ua-table-wrap business-aircraft-flight-table"><table><thead><tr><th scope="col">记录编号</th><th scope="col">ADS-B 呼号</th><th scope="col">起始 → 落地</th><th scope="col">起飞时间</th><th scope="col">落地时间</th><th scope="col">操作</th></tr></thead><tbody>${bodyRows}</tbody></table></div>`
+      }
+    }
+    if (pick) {
+      setSelectOptions(pick, [
+        ['', shown.length ? '全部匹配航迹 · 总览' : '暂无可回放的飞行'],
+        ...shown.map(flight => [flight.id, `${flight.date} ${flight.takeoff} · ${flight.call} · ${flight.route} · ${flight.id}`]),
+      ], selectedId)
+      pick.disabled = !shown.length
+    }
+  }
+  function highlightAircraftRecordRow(selectedId) {
+    content.querySelectorAll('[data-aircraft-records] tbody tr').forEach(row => {
+      const active = Boolean(selectedId && row.dataset.flight === selectedId)
+      row.classList.toggle('is-current-flight', active)
+      const btnEl = row.querySelector('[data-action="aircraft-record-replay"]')
+      if (btnEl) {
+        btnEl.setAttribute('aria-pressed', String(active))
+        const label = btnEl.querySelector('span')
+        if (label) label.textContent = active ? '回放中' : '回放'
+      }
+    })
+  }
+  function applyEmptyAircraftMap(message) {
+    stopAircraftPlayback()
+    aircraftView.selectedFlight = null
+    aircraftView.activeWindow = { start: 0, end: 0, tracks: [], weekdayMode: aircraftView.days.size > 0 }
+    aircraftView.progress = 0
+    const overviewBtn = content.querySelector('[data-action="aircraft-map-overview"]')
+    const playBtn = content.querySelector('[data-action="aircraft-map-play"]')
+    const seek = content.querySelector('[data-aircraft-map-seek]')
+    if (overviewBtn) overviewBtn.disabled = true
+    if (playBtn) playBtn.disabled = true
+    if (seek) seek.disabled = true
+    drawAircraftMap(true)
+    const status = content.querySelector('[data-aircraft-map-status]')
+    if (status) status.textContent = message
+  }
+  function applyAircraftWindow(start, end, position = 0, source = aircraftView.visibleTracks, weekdayMode = false) {
+    stopAircraftPlayback()
+    aircraftView.selectedFlight = null
+    const tracks = weekdayMode
+      ? source.filter(flight => {
+        const [a, b] = aircraftWeekdayClip(flight, aircraftView.manualRange)
+        return Math.max(a, start) < Math.min(b, end)
+      })
+      : source.filter(flight => flight.start < end && flight.end > start)
+    aircraftView.activeWindow = { start, end, weekdayMode, tracks }
+    aircraftView.progress = position / 1000
+    renderAircraftRecords(tracks)
+    highlightAircraftRecordRow('')
+    const overviewBtn = content.querySelector('[data-action="aircraft-map-overview"]')
+    const playBtn = content.querySelector('[data-action="aircraft-map-play"]')
+    const seek = content.querySelector('[data-aircraft-map-seek]')
+    if (overviewBtn) overviewBtn.disabled = true
+    if (playBtn) playBtn.disabled = !tracks.length
+    if (seek) seek.disabled = !tracks.length
+    drawAircraftMap(true)
+  }
+  function chooseAircraftFlight(id) {
+    stopAircraftPlayback()
+    if (!id) {
+      syncAircraftReplay()
+      return
+    }
+    const pool = aircraftView.activeWindow?.tracks || aircraftView.visibleTracks
+    const flight = pool.find(item => item.id === id) || aircraftView.visibleTracks.find(item => item.id === id)
+    if (!flight) {
+      syncAircraftReplay()
+      return
+    }
+    aircraftView.activeWindow = null
+    aircraftView.selectedFlight = flight
+    aircraftView.progress = 0
+    const pick = content.querySelector('[data-aircraft-flight-pick]')
+    setSelectValue(pick, flight.id)
+    highlightAircraftRecordRow(flight.id)
+    const overviewBtn = content.querySelector('[data-action="aircraft-map-overview"]')
+    const playBtn = content.querySelector('[data-action="aircraft-map-play"]')
+    const seek = content.querySelector('[data-aircraft-map-seek]')
+    if (overviewBtn) overviewBtn.disabled = false
+    if (playBtn) playBtn.disabled = false
+    if (seek) seek.disabled = false
+    drawAircraftMap(true)
+  }
+  function syncAircraftReplay() {
+    const { visibleTracks, days, manualRange, weekdayRange } = aircraftView
+    const weekdayMode = days.size > 0
+    const dailyFields = content.querySelector('[data-aircraft-daily-fields]')
+    const errorEl = content.querySelector('[data-aircraft-window-error]')
+    if (dailyFields) dailyFields.hidden = !weekdayMode
+    if (errorEl) errorEl.textContent = ''
+    if (!visibleTracks.length) {
+      renderAircraftRecords([])
+      applyEmptyAircraftMap('当前日期与筛选条件下没有匹配的飞行轨迹。')
+      return
+    }
+    if (weekdayMode) {
+      const clips = visibleTracks.map(flight => aircraftWeekdayClip(flight, manualRange)).filter(([a, b]) => a < b)
+      if (!clips.length) {
+        renderAircraftRecords([])
+        applyEmptyAircraftMap('当前日期时间范围内没有匹配的飞行轨迹。')
+        return
+      }
+      const [start, end] = weekdayRange || [Math.min(...clips.map(clip => clip[0])), Math.max(...clips.map(clip => clip[1]))]
+      applyAircraftWindow(start, end, 0, visibleTracks, true)
+      return
+    }
+    const [start, end] = manualRange || [Math.min(...visibleTracks.map(flight => flight.start)), Math.max(...visibleTracks.map(flight => flight.end))]
+    applyAircraftWindow(start, end, 0, visibleTracks, false)
+  }
+  function syncAircraftView() {
+    if (!aircraftView) return
+    const { dataset, period, days } = aircraftView
+    const all = dataset.flights.filter(flight => flight.date >= period[0] && flight.date <= period[1])
+    const calls = [...new Set(all.map(flight => flight.call))].sort()
+    if (aircraftView.call && !calls.includes(aircraftView.call)) aircraftView.call = ''
+    setSelectOptions(content.querySelector('[data-aircraft-map-call]'), [['', '全部呼号'], ...calls.map(name => [name, name])], aircraftView.call)
+    const callRows = all.filter(flight => !aircraftView.call || flight.call === aircraftView.call)
+    const routes = [...new Set(callRows.map(flight => flight.route))].sort()
+    if (aircraftView.route && !routes.includes(aircraftView.route)) aircraftView.route = ''
+    setSelectOptions(content.querySelector('[data-aircraft-map-route]'), [['', '全部航线'], ...routes.map(name => [name, name])], aircraftView.route)
+    const routeRows = callRows.filter(flight => !aircraftView.route || flight.route === aircraftView.route)
+    const buckets = A.weekdays.map((_, index) => routeRows.filter(flight => flight.day === index))
+    const allRoutesCount = new Set(all.map(flight => flight.route)).size
+    const statsEl = content.querySelector('[data-aircraft-stats]')
+    if (statsEl) {
+      statsEl.innerHTML = [
+        ['已观测呼号', calls.length],
+        ['有向机场对', allRoutesCount],
+        ['飞行记录', all.length],
+      ].map(([label, value]) => `<span class="aircraft-pro-chip"><span>${esc(label)}</span><strong>${value}</strong></span>`).join('')
+    }
+    const scopeEl = content.querySelector('[data-aircraft-scope]')
+    if (scopeEl) {
+      scopeEl.classList.remove('is-error')
+      scopeEl.textContent = `${period[0]} 至 ${period[1]}${days.size ? ' · 星期按一天叠加' : ''} · 样本 ${dataset.defaults[0]}～${dataset.defaults[1]}`
+    }
+    const badgeEl = content.querySelector('[data-aircraft-period-badge]')
+    if (badgeEl) badgeEl.textContent = `${period[0]} 至 ${period[1]}`
+    const callCountEl = content.querySelector('[data-aircraft-call-count]')
+    if (callCountEl) callCountEl.textContent = `${calls.length} 个`
+    const callsEl = content.querySelector('[data-aircraft-calls]')
+    if (callsEl) {
+      if (!calls.length) {
+        callsEl.innerHTML = '<p class="ua-context">当前日期没有飞行记录。</p>'
+      } else {
+        const callStats = calls.map(name => {
+          const rows = all.filter(flight => flight.call === name)
+          const callRoutes = [...new Set(rows.map(flight => flight.route))].sort()
+          return { name, count: rows.length, routes: callRoutes, color: aircraftRouteColor(callRoutes[0] || '') }
+        })
+        const maxCall = Math.max(1, ...callStats.map(item => item.count))
+        callsEl.innerHTML = [
+          `<button type="button" class="ua-quiet aircraft-pro-call-card is-all" data-action="aircraft-call" data-value="" aria-pressed="${!aircraftView.call}">
+            <span class="aircraft-pro-call-top"><strong>全部呼号</strong><small>${all.length} 次</small></span>
+            <span class="aircraft-pro-call-sub">覆盖 ${calls.length} 个观测呼号 · ${allRoutesCount} 条航线</span>
+          </button>`,
+          ...callStats.map(({ name, count, routes: callRoutes, color }) => {
+            const pct = all.length ? (count * 100 / all.length).toFixed(1) : '0.0'
+            const barWidth = (count / maxCall * 100).toFixed(1)
+            return `<button type="button" class="ua-quiet aircraft-pro-call-card" data-action="aircraft-call" data-value="${esc(name)}" aria-pressed="${aircraftView.call === name}">
+              <span class="aircraft-pro-call-top"><strong>${esc(name)}</strong><small>${count} 次 · ${pct}%</small></span>
+              <span class="aircraft-pro-call-route"><i style="background:${color}" aria-hidden="true"></i><span>${esc(callRoutes.join(' / '))}</span></span>
+              <span class="aircraft-pro-micro-bar" aria-hidden="true"><i style="width:${barWidth}%;background:${color}"></i></span>
+            </button>`
+          }),
+        ].join('')
+      }
+    }
+    const headingEl = content.querySelector('[data-aircraft-pattern-heading]')
+    if (headingEl) headingEl.textContent = `${aircraftView.call ? `${aircraftView.call} · ` : ''}航线与时间规律`
+    const metaEl = content.querySelector('[data-aircraft-pattern-meta]')
+    if (metaEl) {
+      const hasSubFilter = Boolean(aircraftView.call || aircraftView.route || days.size)
+      metaEl.innerHTML = `<span class="ua-context">当前 ${routeRows.length} 条样本</span>${hasSubFilter ? '<button type="button" class="ua-link" data-action="aircraft-clear-pattern">清除筛选</button>' : ''}`
+    }
+    const routesEl = content.querySelector('[data-aircraft-routes]')
+    if (routesEl) {
+      routesEl.innerHTML = [
+        `<button type="button" class="ua-quiet aircraft-pro-route-pill" data-action="aircraft-route" data-value="" aria-pressed="${!aircraftView.route}"><span>全部航线</span><small>${callRows.length}</small></button>`,
+        ...routes.map(name => {
+          const count = callRows.filter(flight => flight.route === name).length
+          const color = aircraftRouteColor(name)
+          return `<button type="button" class="ua-quiet aircraft-pro-route-pill" data-action="aircraft-route" data-value="${esc(name)}" aria-pressed="${aircraftView.route === name}"><i style="background:${color}" aria-hidden="true"></i><span>${esc(name)}</span><small>${count} 次</small></button>`
+        }),
+      ].join('')
+    }
+    const maxDay = Math.max(1, ...buckets.map(rows => rows.length))
+    const weekEl = content.querySelector('[data-aircraft-week]')
+    if (weekEl) {
+      weekEl.innerHTML = A.weekdays.map((name, index) => {
+        const count = buckets[index].length
+        const pressed = days.has(index)
+        const sharePct = routeRows.length ? Math.round(count * 100 / routeRows.length) : 0
+        const barPct = count ? Math.max(8, Math.round(count * 100 / maxDay)) : 0
+        const isPeak = count > 0 && count === maxDay
+        return `<button type="button" class="ua-quiet aircraft-pro-week-btn${isPeak ? ' is-peak' : ''}" data-action="aircraft-day" data-value="${index}" aria-pressed="${pressed}"${!count && !pressed ? ' disabled' : ''}>
+          <span class="aircraft-pro-week-top"><span>${name}</span><small>${sharePct}%</small></span>
+          <strong>${count}</strong>
+          <span class="aircraft-pro-week-bar" aria-hidden="true"><i style="width:${barPct}%"></i></span>
+        </button>`
+      }).join('')
+    }
+    const patternsEl = content.querySelector('[data-aircraft-patterns]')
+    if (patternsEl) {
+      const patternRows = buckets.map((rows, index) => {
+        if (!rows.length) return null
+        const active = days.has(index)
+        return `<tr${active ? ' class="is-day-active"' : ''}>
+          <td><button type="button" class="aircraft-pro-day-tag" data-action="aircraft-day" data-value="${index}" aria-pressed="${active}">${A.weekdays[index]}</button></td>
+          <td class="aircraft-pro-mono"><strong>${rows.length}</strong></td>
+          <td>${aircraftDayTimelineMarkup(rows)}</td>
+          <td>${aircraftSlotChips(rows, 'takeoff', 'takeoff')}</td>
+          <td>${aircraftSlotChips(rows, 'landing', 'landing')}</td>
+        </tr>`
+      }).filter(Boolean)
+      patternsEl.innerHTML = patternRows.length
+        ? `<div class="ua-table-wrap aircraft-pro-pattern-table"><table><thead><tr>
+            <th scope="col">起飞星期</th>
+            <th scope="col">样本</th>
+            <th scope="col"><div class="aircraft-pro-timeline-head"><span>24h 活动带（北京时间）</span><small><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></small></div></th>
+            <th scope="col">观测到的起飞时段</th>
+            <th scope="col">观测到的落地时段</th>
+          </tr></thead><tbody>${patternRows.join('')}</tbody></table></div>`
+        : '<div class="ua-empty">没有可统计的样本。</div>'
+    }
+    const clearDays = content.querySelector('[data-aircraft-clear-days]')
+    if (clearDays) {
+      clearDays.checked = !days.size
+      clearDays.closest('label')?.classList.toggle('is-checked', !days.size)
+    }
+    content.querySelectorAll('[data-aircraft-day]').forEach(input => {
+      const checked = days.has(Number(input.dataset.aircraftDay))
+      input.checked = checked
+      input.closest('label')?.classList.toggle('is-checked', checked)
+    })
+    aircraftView.visibleTracks = routeRows.filter(aircraftMatches)
+    syncAircraftReplay()
+    updateAircraftDrilldownBanner()
+  }
+  function stepAircraftPlayback(now) {
+    const view = aircraftView
+    if (!view) return
+    if (view.lastFrame !== null) {
+      const durationMs = 5000 / (view.rate || 1)
+      view.progress = Math.min(1, view.progress + (now - view.lastFrame) / durationMs)
+      drawAircraftMap(false)
+      if (view.progress >= 1) {
+        stopAircraftPlayback()
         return
       }
     }
-    replay.lastFrame = now
-    replay.frame = requestAnimationFrame(playAircraftReplay)
+    view.lastFrame = now
+    view.frame = requestAnimationFrame(stepAircraftPlayback)
+  }
+  function updateAircraftDrilldownBanner() {
+    const bar = content.querySelector('[data-aircraft-drilldown]')
+    const textEl = content.querySelector('[data-aircraft-drilldown-text]')
+    if (!bar || !textEl) return
+    if (!aircraftView?.drilldownLabel) {
+      bar.hidden = true
+      textEl.textContent = ''
+      return
+    }
+    const count = aircraftView.activeWindow?.tracks.length ?? aircraftView.visibleTracks.length
+    bar.hidden = false
+    textEl.textContent = `已联动上方筛选：${aircraftView.drilldownLabel}（当前匹配 ${count} 条飞行记录）`
+  }
+  function applyAircraftChartFilter(filter) {
+    if (!aircraftView || !filter) return
+    const { kind, value, label } = filter
+    if (kind === 'call') {
+      aircraftView.call = value
+      aircraftView.route = ''
+    } else if (kind === 'route') {
+      aircraftView.call = ''
+      aircraftView.route = value
+    } else if (kind === 'origin') {
+      aircraftView.origin = value
+      aircraftView.destination = ''
+      setSelectValue(content.querySelector('[data-aircraft-origin]'), value)
+      setSelectValue(content.querySelector('[data-aircraft-destination]'), '')
+    } else if (kind === 'destination') {
+      aircraftView.destination = value
+      aircraftView.origin = ''
+      setSelectValue(content.querySelector('[data-aircraft-destination]'), value)
+      setSelectValue(content.querySelector('[data-aircraft-origin]'), '')
+    } else if (kind === 'day') {
+      aircraftView.days.clear()
+      aircraftView.days.add(Number(value))
+      aircraftView.weekdayRange = null
+    }
+    aircraftView.drilldownLabel = label || ''
+    syncAircraftView()
+  }
+  function setActiveSidebarView(viewId) {
+    state.view = viewId
+    nav.querySelector('[aria-current="location"]')?.removeAttribute('aria-current')
+    nav.querySelector(`a[data-view="${viewId}"]`)?.setAttribute('aria-current', 'location')
   }
   function profilePlaybackMarkup() {
     return `<div class="business-profile-playback">
@@ -1220,7 +1778,7 @@
   }
   function openEntity(selected, push = true) {
     if (push) history.push({ ...state })
-    state = { ...state, entity: selected, view: 'attributes', mediaType: 'image', mapLayer: '', pages: {}, photo: 0, relationCategory: 'entity', targetStatusDim: 'points', trackFilters: {}, recordRules: {}, aircraftHistoryFilters: {}, fusedTrackId: '', payloadAttributes: [] }
+    state = { ...state, entity: selected, view: 'attributes', mediaType: 'image', mapLayer: '', pages: {}, photo: 0, relationCategory: 'entity', targetStatusDim: 'points', trackFilters: {}, recordRules: {}, fusedTrackId: '', payloadAttributes: [] }
     render(); global.scrollTo({ top: 0 })
   }
   root.addEventListener('click', event => {
@@ -1240,7 +1798,14 @@
       return
     }
     const target = event.target.closest('button')
-    if (!target) return
+    if (!target) {
+      const flightRow = aircraftView && event.target.closest('tr[data-aircraft-row-replay]')
+      if (flightRow) {
+        chooseAircraftFlight(flightRow.dataset.aircraftRowReplay)
+        setActiveSidebarView('aircraft-track-map')
+      }
+      return
+    }
     if (target.dataset.openId) { const selected = D.entity(target.dataset.openId) || A.entity(target.dataset.openId); if (selected) openEntity(selected) }
     else if (target.hasAttribute('data-back')) {
       const previous = history.pop()
@@ -1255,24 +1820,99 @@
     else if (target.dataset.action) {
       const { action, value } = target.dataset
       const section = target.closest('[data-section-body]')?.dataset.sectionBody
-      if (action === 'aircraft-history-reset') {
-        const form = target.closest('[data-aircraft-history-form]')
-        form.querySelector('[data-aircraft-history-fields]').innerHTML = aircraftHistoryFilters()
-        filterAircraftHistory(form, {})
-        form.querySelector('[data-action="aircraft-history-reset"]').focus()
+      if (action === 'aircraft-date-reset' && aircraftView) {
+        const { defaults } = aircraftView.dataset
+        aircraftView.period = [...defaults]
+        aircraftView.call = ''
+        aircraftView.route = ''
+        aircraftView.days.clear()
+        aircraftView.origin = ''
+        aircraftView.destination = ''
+        aircraftView.manualRange = null
+        aircraftView.weekdayRange = null
+        aircraftView.drilldownLabel = ''
+        const startInput = content.querySelector('[data-aircraft-window-start]')
+        const endInput = content.querySelector('[data-aircraft-window-end]')
+        if (startInput) startInput.value = `${defaults[0]}T00:00`
+        if (endInput) endInput.value = `${defaults[1]}T23:59`
+        for (const selector of ['[data-aircraft-daily-start]', '[data-aircraft-daily-end]']) {
+          const field = content.querySelector(selector)
+          if (field) field.value = ''
+        }
+        for (const selector of ['[data-aircraft-origin]', '[data-aircraft-destination]']) {
+          setSelectValue(content.querySelector(selector), '')
+        }
+        syncAircraftView()
         return
       }
-      if (action === 'aircraft-history-select' || action === 'aircraft-history-overview') {
-        setAircraftReplay(value)
-        if (action === 'aircraft-history-overview') content.querySelector('[data-action="aircraft-history-select"]')?.focus({ preventScroll: true })
+      if (action === 'aircraft-jump-map' && aircraftView) {
+        setActiveSidebarView('aircraft-track-map')
+        scrollToHeading(document.getElementById(sectionId('aircraft-track-map')), true)
         return
       }
-      if (action === 'aircraft-history-play') {
-        if (aircraftHistory.frame) stopAircraftReplay()
-        else if (aircraftHistory.flight) {
-          if (aircraftHistory.progress === 1) seekAircraftReplay(0)
+      if (action === 'aircraft-clear-pattern' && aircraftView) {
+        aircraftView.call = ''
+        aircraftView.route = ''
+        aircraftView.days.clear()
+        aircraftView.weekdayRange = null
+        aircraftView.drilldownLabel = ''
+        syncAircraftView()
+        return
+      }
+      if (action === 'aircraft-legend-route' && aircraftView) {
+        aircraftView.route = aircraftView.route === value ? '' : value
+        syncAircraftView()
+        return
+      }
+      if (action === 'aircraft-map-rate' && aircraftView) {
+        const rate = Number(value)
+        if (!Number.isFinite(rate) || rate <= 0) return
+        aircraftView.rate = rate
+        target.parentElement.querySelectorAll('[data-action="aircraft-map-rate"]').forEach(btnEl => {
+          btnEl.setAttribute('aria-pressed', String(Number(btnEl.dataset.value) === rate))
+        })
+        return
+      }
+      if (action === 'aircraft-call' && aircraftView) {
+        aircraftView.call = value
+        aircraftView.route = ''
+        syncAircraftView()
+        return
+      }
+      if (action === 'aircraft-route' && aircraftView) {
+        aircraftView.route = value
+        syncAircraftView()
+        return
+      }
+      if (action === 'aircraft-day' && aircraftView) {
+        const dayIndex = Number(value)
+        if (aircraftView.days.has(dayIndex)) aircraftView.days.delete(dayIndex)
+        else aircraftView.days.add(dayIndex)
+        if (!aircraftView.days.size) aircraftView.weekdayRange = null
+        syncAircraftView()
+        return
+      }
+      if (action === 'aircraft-map-overview' && aircraftView) {
+        syncAircraftReplay()
+        return
+      }
+      if (action === 'aircraft-record-replay' && aircraftView) {
+        chooseAircraftFlight(value)
+        setActiveSidebarView('aircraft-track-map')
+        const mapStage = content.querySelector('[data-aircraft-map-stage]')
+        const behavior = !global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto'
+        mapStage?.scrollIntoView({ block: 'nearest', behavior })
+        return
+      }
+      if (action === 'aircraft-map-play' && aircraftView) {
+        if (aircraftView.frame) stopAircraftPlayback()
+        else if (aircraftView.selectedFlight || aircraftView.activeWindow?.tracks.length) {
+          if (aircraftView.progress >= 1) {
+            aircraftView.progress = 0
+            drawAircraftMap(false)
+          }
           setAircraftPlayLabel(true)
-          aircraftHistory.frame = requestAnimationFrame(playAircraftReplay)
+          aircraftView.frame = requestAnimationFrame(stepAircraftPlayback)
         }
         return
       }
@@ -1330,10 +1970,6 @@
       if (action === 'page') {
         const key = target.closest('[data-pagination]').dataset.pagination
         state.pages = { ...state.pages, [key]: Number(value) }
-        if (key === 'aircraft-history') {
-          content.querySelector('[data-aircraft-history-table]').innerHTML = aircraftHistoryTable()
-          return
-        }
       } else {
         const actions = { 'map-layer': 'mapLayer', 'rel-category': 'relationCategory', 'status-dim': section === 'professional' ? 'professionalStatusDim' : 'statusDim', 'target-status': 'targetStatusDim', aggregation: 'aggregation' }
         if (!actions[action]) return
@@ -1348,9 +1984,10 @@
     else if (target.hasAttribute('data-viewer-prev') || target.hasAttribute('data-viewer-next')) { state.photo += target.hasAttribute('data-viewer-prev') ? -1 : 1; renderMedia() }
   })
   root.addEventListener('input', event => {
-    if (aircraftHistory?.flight && event.target === aircraftHistory.seek) {
-      stopAircraftReplay()
-      seekAircraftReplay(Number(event.target.value) / 1000)
+    if (aircraftView && event.target.hasAttribute('data-aircraft-map-seek')) {
+      stopAircraftPlayback()
+      aircraftView.progress = Number(event.target.value) / 1000
+      drawAircraftMap(false)
       return
     }
     if (event.target === playback?.progress) {
@@ -1360,11 +1997,37 @@
     }
   })
   root.addEventListener('submit', event => {
-    const historyForm = event.target.closest('[data-aircraft-history-form]')
-    if (historyForm) {
+    const windowForm = event.target.closest('[data-aircraft-window-form]')
+    if (windowForm && aircraftView) {
       event.preventDefault()
-      const filters = Object.fromEntries(aircraftHistoryFields.map(key => [key, historyForm.querySelector(`#aircraft-history-${key}`).value]))
-      filterAircraftHistory(historyForm, filters)
+      const errorEl = content.querySelector('[data-aircraft-window-error]')
+      const { defaults, dataSpan } = aircraftView.dataset
+      const first = windowForm.querySelector('[data-aircraft-window-start]').value
+      const last = windowForm.querySelector('[data-aircraft-window-end]').value
+      const start = first ? bjLocalTime(first) : -Infinity
+      const endRaw = last ? bjLocalTime(last) : Infinity
+      const end = last && last.endsWith('23:59') ? endRaw + 59_999 : endRaw
+      if (start >= end) {
+        if (errorEl) errorEl.textContent = '结束时间须晚于开始时间。'
+        return
+      }
+      const dailyStart = windowForm.querySelector('[data-aircraft-daily-start]').value
+      const dailyEnd = windowForm.querySelector('[data-aircraft-daily-end]').value
+      if (aircraftView.days.size && (dailyStart || dailyEnd) && (!dailyStart || !dailyEnd || dailyEnd <= dailyStart)) {
+        if (errorEl) errorEl.textContent = '请填写每日起止时间，且结束时间须晚于开始时间。'
+        return
+      }
+      if (errorEl) errorEl.textContent = ''
+      aircraftView.period = [first ? first.slice(0, 10) : defaults[0], last ? last.slice(0, 10) : defaults[1]]
+      const isDefaultSpan = (!first || first === `${defaults[0]}T00:00`) && (!last || last === `${defaults[1]}T23:59`)
+      const [dataStart, dataEnd] = dataSpan
+      aircraftView.manualRange = isDefaultSpan
+        ? null
+        : [first ? start : Math.min(dataStart, end - 60_000), last ? end : Math.max(dataEnd, start + 60_000)]
+      if (aircraftView.days.size) {
+        aircraftView.weekdayRange = dailyStart && dailyEnd ? [timeOfDayMs(dailyStart), timeOfDayMs(dailyEnd)] : null
+      }
+      syncAircraftView()
       return
     }
     const form = event.target.closest('[data-task-form]')
@@ -1395,6 +2058,47 @@
   })
   root.addEventListener('change', event => {
     const { target } = event
+    if (aircraftView) {
+      if (target.hasAttribute('data-aircraft-flight-pick')) {
+        chooseAircraftFlight(target.value)
+        return
+      }
+      if (target.hasAttribute('data-aircraft-map-call')) {
+        aircraftView.call = target.value
+        aircraftView.route = ''
+        syncAircraftView()
+        return
+      }
+      if (target.hasAttribute('data-aircraft-map-route')) {
+        aircraftView.route = target.value
+        syncAircraftView()
+        return
+      }
+      if (target.hasAttribute('data-aircraft-origin')) {
+        aircraftView.origin = target.value
+        syncAircraftView()
+        return
+      }
+      if (target.hasAttribute('data-aircraft-destination')) {
+        aircraftView.destination = target.value
+        syncAircraftView()
+        return
+      }
+      if (target.hasAttribute('data-aircraft-clear-days')) {
+        aircraftView.days.clear()
+        aircraftView.weekdayRange = null
+        syncAircraftView()
+        return
+      }
+      if (target.hasAttribute('data-aircraft-day')) {
+        const dayIndex = Number(target.dataset.aircraftDay)
+        if (aircraftView.days.has(dayIndex)) aircraftView.days.delete(dayIndex)
+        else aircraftView.days.add(dayIndex)
+        if (!aircraftView.days.size) aircraftView.weekdayRange = null
+        syncAircraftView()
+        return
+      }
+    }
     if (target.hasAttribute('data-fused-track')) {
       state.fusedTrackId = target.value
       renderContent()
@@ -1446,7 +2150,7 @@
       icon: payload.ontology.icon,
     }
     history.length = 0
-    state = { ...state, entity: selected, view: 'attributes', mediaType: 'image', pages: {}, photo: 0, days: 30, month: '', statusYear: D.statusYears[0], mapLayer: '', relationCategory: 'entity', targetStatusDim: 'points', trackFilters: {}, recordRules: {}, aircraftHistoryFilters: {}, fusedTrackId: '', payloadAttributes: payload.attributes || [] }
+    state = { ...state, entity: selected, view: 'attributes', mediaType: 'image', pages: {}, photo: 0, days: 30, month: '', statusYear: D.statusYears[0], mapLayer: '', relationCategory: 'entity', targetStatusDim: 'points', trackFilters: {}, recordRules: {}, fusedTrackId: '', payloadAttributes: payload.attributes || [] }
     render()
   } })
   if (global.parent === global) render()

@@ -9,14 +9,14 @@
   const marseille = airport('LFML', '马赛普罗旺斯机场', 5.2214, 43.4367)
   const rome = airport('LIRF', '罗马菲乌米奇诺机场', 12.2389, 41.8003)
   const fleets = [
-    { operator: '地中海示例航空', country: '阿尔及利亚', manufacturer: '空中客车', model: 'A330-200', code: 'A332', category: '大型宽体客机', base: algiers, destinations: [paris, marseille, rome], times: [135, 92, 125], speed: 468, altitude: 37000 },
-    { operator: '蓝岸示例航空', country: '法国', manufacturer: '空中客车', model: 'A320-200', code: 'A320', category: '窄体客机', base: marseille, destinations: [algiers, rome, paris], times: [92, 84, 96], speed: 438, altitude: 35000 },
-    { operator: '环海示例航空', country: '意大利', manufacturer: '空中客车', model: 'A320neo', code: 'A20N', category: '窄体客机', base: rome, destinations: [marseille, paris, algiers], times: [84, 122, 125], speed: 446, altitude: 36000 },
+    { operator: '地中海示例航空', owner: '地中海航空租赁（演示）', country: '阿尔及利亚', manufacturer: '空中客车', model: 'A330-200', code: 'A332', category: '大型宽体客机', engines: '2 台涡扇', wingspan: '60.3 米', mtow: '242 吨', seats: 277, base: algiers, destinations: [paris, marseille, rome], times: [135, 92, 125], speed: 468, altitude: 37000 },
+    { operator: '蓝岸示例航空', owner: '蓝岸航空租赁（演示）', country: '法国', manufacturer: '空中客车', model: 'A320-200', code: 'A320', category: '窄体客机', engines: '2 台涡扇', wingspan: '35.8 米', mtow: '78 吨', seats: 180, base: marseille, destinations: [algiers, rome, paris], times: [92, 84, 96], speed: 438, altitude: 35000 },
+    { operator: '环海示例航空', owner: '环海航空租赁（演示）', country: '意大利', manufacturer: '空中客车', model: 'A320neo', code: 'A20N', category: '窄体客机', engines: '2 台涡扇', wingspan: '35.8 米', mtow: '79 吨', seats: 186, base: rome, destinations: [marseille, paris, algiers], times: [84, 122, 125], speed: 446, altitude: 36000 },
   ]
   const targets = Array.from({ length: 15 }, (_, index) => {
     const serial = String(index + 1).padStart(3, '0')
     const fleet = fleets[index % fleets.length]
-    return { ...fleet, index, id: `aircraft_object-0${serial}`, type: 'aircraft_object', name: `${fleet.operator} ${fleet.model} · ${serial}`, address: (0xf00001 + index).toString(16).toUpperCase(), registration: `演示-${serial}`, source: `演示数据集 ${index % 3 === 1 ? 'B' : 'A'}` }
+    return { ...fleet, index, id: `aircraft_object-0${serial}`, type: 'aircraft_object', name: `${fleet.operator} ${fleet.model} · ${serial}`, address: (0xf00001 + index).toString(16).toUpperCase(), registration: `演示-${serial}`, msn: `DEMO-${serial}`, source: `演示数据集 ${index % 3 === 1 ? 'B' : 'A'}` }
   })
   const flightId = (target, year, index) => `AC-${target.registration.slice(-3)}-${year}-${String(index + 1).padStart(3, '0')}`
   const shapeNames = ['标准直飞', '进近等待', '航线绕行', '轨迹不完整']
@@ -178,5 +178,214 @@
     }))
     return buildCalendar(rows, year)
   }
-  global.KnowledgeAircraft = { asOf, windowStart, windowDays, targets, entity: id => targets.find(target => target.id === id), analyze, airportReport, airportCalendar, flights, routeHistory, flightTrack, shortRoute, fmtMinutes, shapeNames }
+  const bjOffset = 8 * 3_600_000
+  const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+  const bjIso = ms => new Date(ms + bjOffset).toISOString()
+  function timeRange(rows, key) {
+    const hours = new Map()
+    rows.map(row => row[key]).sort().forEach(time => {
+      const hour = time.slice(0, 2)
+      if (!hours.has(hour)) hours.set(hour, [])
+      hours.get(hour).push(time)
+    })
+    return [...hours.values()].map(group => group[0] === group.at(-1) ? group[0] : `${group[0]}–${group.at(-1)}`).join(' / ')
+  }
+  function countEntries(rows, read) {
+    const result = new Map()
+    for (const item of rows) {
+      const label = read(item)
+      result.set(label, (result.get(label) || 0) + 1)
+    }
+    return [...result.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  }
+  function historyPatterns(rows) {
+    const activeDates = [...new Set(rows.map(row => row.date))].sort()
+    const dateCount = activeDates.length
+    const gaps = activeDates.slice(1).map((date, i) => Math.round((Date.parse(date) - Date.parse(activeDates[i])) / day))
+    const cadence = gaps.length
+      ? `；相邻有记录日期间隔 ${Math.min(...gaps)}–${Math.max(...gaps)} 天`
+      : '；日期样本不足，暂无间隔统计'
+    const durations = rows.map(row => row.duration).sort((a, b) => a - b)
+    const median = durations.length
+      ? (durations[Math.floor((durations.length - 1) / 2)] + durations[Math.floor(durations.length / 2)]) / 2
+      : 0
+    const durationSummary = durations.length
+      ? `单次飞行时长 ${durations[0]}–${durations.at(-1)} 分钟，中位数 ${median} 分钟；${dateCount} 个有记录的日期，平均每个有记录日期 ${(rows.length / dateCount).toFixed(1)} 次${cadence}`
+      : '暂无可统计的运行样本。'
+    return [
+      {
+        title: '航线规律',
+        items: countEntries(rows, row => row.route).map(([label, count]) => ({ label, count, tone: 'primary' })),
+        note: '',
+      },
+      {
+        title: '机场规律',
+        items: [
+          ...countEntries(rows, row => row.from.code).map(([code, count]) => ({ label: `起飞 ${code}`, count, tone: 'primary' })),
+          ...countEntries(rows, row => row.to.code).map(([code, count]) => ({ label: `落地 ${code}`, count, tone: 'secondary' })),
+        ],
+        note: '',
+      },
+      {
+        title: '时间规律',
+        items: weekdays.map((name, index) => ({ label: name, count: rows.filter(row => row.day === index).length, tone: 'primary' })),
+        note: rows.length ? `历史起飞时段 · ${timeRange(rows, 'takeoff')}` : '',
+      },
+      {
+        title: '航班规律',
+        items: countEntries(rows, row => row.call).map(([label, count]) => ({ label, count, tone: 'primary' })),
+        note: '商业航班号：演示样本未提供',
+      },
+      {
+        title: '运行规律',
+        items: countEntries(rows, row => {
+          const band = Math.floor(row.duration / 30) * 30
+          return `${band}–${band + 29} 分钟`
+        }).map(([label, count]) => ({ label, count, tone: 'primary' })),
+        note: durationSummary,
+      },
+    ]
+  }
+  function historyDashboard(rows, target, defaults) {
+    const activeDates = [...new Set(rows.map(row => row.date))].sort()
+    const dateCount = activeDates.length
+    const gaps = activeDates.slice(1).map((date, i) => Math.round((Date.parse(date) - Date.parse(activeDates[i])) / day))
+    const durations = rows.map(row => row.duration).sort((a, b) => a - b)
+    const median = durations.length
+      ? Math.round((durations[Math.floor((durations.length - 1) / 2)] + durations[Math.floor(durations.length / 2)]) / 2)
+      : 0
+    const corridorMap = new Map()
+    for (const row of rows) {
+      const codes = [row.from.code, row.to.code].sort()
+      const key = `${codes[0]} ↔ ${codes[1]}`
+      corridorMap.set(key, (corridorMap.get(key) || 0) + 1)
+    }
+    const topCorridorEntry = [...corridorMap.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]
+    const topCorridor = topCorridorEntry
+      ? { name: topCorridorEntry[0], count: topCorridorEntry[1], share: rows.length ? (topCorridorEntry[1] * 100 / rows.length).toFixed(1) : '0.0' }
+      : { name: '暂无', count: 0, share: '0.0' }
+
+    const cellMap = new Map()
+    for (const row of rows) {
+      const hour = Number(row.takeoff.slice(0, 2))
+      const key = `${row.day}:${hour}`
+      if (!cellMap.has(key)) cellMap.set(key, [])
+      cellMap.get(key).push(row.takeoff)
+    }
+    const hours = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0'))
+    const cells = []
+    let maxCell = 0
+    for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
+      for (let hour = 0; hour < 24; hour++) {
+        const times = (cellMap.get(`${dayIndex}:${hour}`) || []).sort()
+        const count = times.length
+        if (count > maxCell) maxCell = count
+        cells.push({
+          day: dayIndex,
+          hour,
+          count,
+          range: count ? (times[0] === times.at(-1) ? times[0] : `${times[0]}–${times.at(-1)}`) : '',
+        })
+      }
+    }
+
+    const airportList = [target.base, ...target.destinations].map(item => {
+      const departures = rows.filter(row => row.from.code === item.code).length
+      const arrivals = rows.filter(row => row.to.code === item.code).length
+      return { code: item.code, name: item.name, isBase: item.code === target.base.code, departures, arrivals, total: departures + arrivals }
+    }).sort((a, b) => b.total - a.total || Number(b.isBase) - Number(a.isBase))
+
+    const routes = countEntries(rows, row => row.route).map(([name, value]) => ({
+      name, value, share: rows.length ? +(value * 100 / rows.length).toFixed(1) : 0,
+    }))
+
+    const callsigns = countEntries(rows, row => row.call).map(([name, value]) => ({
+      name,
+      value,
+      routes: [...new Set(rows.filter(row => row.call === name).map(row => row.route))].sort(),
+    }))
+
+    const bandMap = new Map()
+    for (const row of rows) {
+      const band = Math.floor(row.duration / 30) * 30
+      bandMap.set(band, (bandMap.get(band) || 0) + 1)
+    }
+    const medianBand = Math.floor(median / 30) * 30
+    const durationBands = [...bandMap.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([band, value]) => ({
+        band,
+        name: `${band}–${band + 29}`,
+        label: `${band}–${band + 29} 分钟`,
+        value,
+        isMedian: band === medianBand,
+      }))
+
+    return {
+      kpis: [
+        { label: '历史总架次', value: `${rows.length} 次`, detail: `${defaults[0]} 至 ${defaults[1]}` },
+        { label: '主力往返航线', value: topCorridor.name, detail: `${topCorridor.count} 次 · 占 ${topCorridor.share}%` },
+        { label: '单次飞行时长', value: durations.length ? `中位 ${median} 分钟` : '—', detail: durations.length ? `范围 ${durations[0]}–${durations.at(-1)} 分钟` : '暂无样本' },
+        {
+          label: '出勤节律',
+          value: `${dateCount} 个活跃日`,
+          detail: dateCount
+            ? `日均 ${(rows.length / dateCount).toFixed(1)} 次${gaps.length ? ` · 间隔 ${Math.min(...gaps)}–${Math.max(...gaps)} 天` : ''}`
+            : '暂无记录',
+        },
+      ],
+      heatmap: { days: weekdays, hours, cells, max: Math.max(1, maxCell), takeoffRanges: rows.length ? timeRange(rows, 'takeoff') : '' },
+      airports: airportList,
+      routes,
+      callsigns,
+      durations: { bands: durationBands, min: durations[0] || 0, max: durations.at(-1) || 0, median },
+    }
+  }
+  const cachedDatasets = new Map()
+  function professionalDataset(target) {
+    if (cachedDatasets.has(target.id)) return cachedDatasets.get(target.id)
+    const normalized = flights(target).map(row => {
+      const startIso = bjIso(row.start), endIso = bjIso(row.end)
+      const date = startIso.slice(0, 10), endDate = endIso.slice(0, 10)
+      const takeoff = startIso.slice(11, 16), landing = endIso.slice(11, 16)
+      const dayIndex = (new Date(row.start + bjOffset).getUTCDay() + 6) % 7
+      const midnight = Date.parse(`${date}T00:00:00+08:00`)
+      return {
+        id: row.id,
+        call: row.callsign,
+        from: row.from,
+        to: row.to,
+        route: shortRoute(row.from, row.to),
+        start: row.start,
+        end: row.end,
+        duration: row.duration,
+        date,
+        endDate,
+        takeoff,
+        landing,
+        day: dayIndex,
+        midnight,
+        dayStart: row.start - midnight,
+        dayEnd: row.end - midnight,
+        coords: flightTrack(row),
+      }
+    }).sort((a, b) => b.start - a.start)
+    const dates = normalized.map(row => row.date).sort()
+    const defaults = dates.length ? [dates[0], dates.at(-1)] : [windowStart, asOf]
+    const dataSpan = normalized.length
+      ? [Math.min(...normalized.map(row => row.start)), Math.max(...normalized.map(row => row.end))]
+      : [clock(2026), clock(2026) + day]
+    const dataset = {
+      flights: normalized,
+      airports: [target.base, ...target.destinations],
+      routeKeys: [...new Set(normalized.map(row => row.route))].sort(),
+      defaults,
+      dataSpan,
+      patterns: historyPatterns(normalized),
+      dashboard: historyDashboard(normalized, target, defaults),
+    }
+    cachedDatasets.set(target.id, dataset)
+    return dataset
+  }
+  global.KnowledgeAircraft = { asOf, windowStart, windowDays, weekdays, targets, entity: id => targets.find(target => target.id === id), analyze, airportReport, airportCalendar, flights, routeHistory, flightTrack, shortRoute, fmtMinutes, shapeNames, timeRange, professionalDataset }
 })(globalThis)

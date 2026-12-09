@@ -354,6 +354,333 @@
       ],
     }
   }
+  const arrowSymbol = 'path://M0,-10 L7,8 L0,3 L-7,8 Z'
+  function aircraftTrackHeading(from, to) {
+    const p1 = projectMercator(from), p2 = projectMercator(to)
+    return -Math.atan2(p2[0] - p1[0], -(p2[1] - p1[1])) * 180 / Math.PI
+  }
+  function aircraftTrackMap(dataset, initial = {}) {
+    const option = base()
+    const coords = [
+      ...dataset.airports.map(airport => airport.coordinates),
+      ...dataset.flights.flatMap(flight => flight.coords),
+    ]
+    const longitude = coords.map(([lon]) => lon), latitude = coords.map(([, lat]) => lat)
+    const west = Math.min(...longitude), east = Math.max(...longitude)
+    const south = Math.min(...latitude), north = Math.max(...latitude)
+    const dx = Math.max(1.25, (east - west) * .18), dy = Math.max(1, (north - south) * .16)
+    const baseCode = dataset.airports[0]?.code
+    return {
+      ...option, animation: false, legend: { show: false },
+      tooltip: {
+        ...option.tooltip, trigger: 'item', confine: true,
+        formatter: params => params.data?.detail ? `${params.name}\n${params.data.detail}` : params.name || params.seriesName,
+      },
+      geo: {
+        map: 'knowledge-region', projection, roam: true,
+        boundingCoords: [[west - dx, north + dy], [east + dx, south - dy]],
+        left: 10, right: 10, top: 14, bottom: 14, aspectScale: 1,
+        itemStyle: { areaColor: 'transparent', borderColor: '#8ea5c17a' },
+        emphasis: { disabled: true }, select: { disabled: true },
+      },
+      series: [
+        {
+          id: 'aircraft-map-routes', name: '匹配航迹', type: 'lines', coordinateSystem: 'geo', polyline: true, z: 2,
+          lineStyle: { width: 2, opacity: .68 }, data: initial.routes || [],
+        },
+        {
+          id: 'aircraft-map-trail', name: '已回放航迹', type: 'lines', coordinateSystem: 'geo', polyline: true, z: 4, silent: true,
+          lineStyle: { color: '#7af4df', width: 3.5, opacity: 1 }, data: initial.trail || [],
+        },
+        {
+          id: 'aircraft-map-arrows', name: '当前位置与航向', type: 'scatter', coordinateSystem: 'geo', z: 6,
+          symbol: arrowSymbol, symbolSize: 16, data: initial.arrows || [],
+        },
+        {
+          id: 'aircraft-map-airports', name: '关联机场', type: 'scatter', coordinateSystem: 'geo', z: 5,
+          data: dataset.airports.map(airport => ({
+            name: `${airport.code} · ${airport.name}`, code: airport.code, value: airport.coordinates,
+            detail: airport.code === baseCode ? '运营基地' : '通航机场',
+            symbolSize: airport.code === baseCode ? 11 : 8,
+            itemStyle: { color: airport.code === baseCode ? colors[1] : '#91cfff', borderColor: '#ebf7ff', borderWidth: 1.5 },
+          })),
+          label: { show: true, position: 'bottom', formatter: ({ data }) => data.code, color: text, fontSize: 12, textBorderColor: '#081525', textBorderWidth: 3 },
+        },
+      ],
+    }
+  }
+  function aircraftTimeHeatmap(heatmap) {
+    if (!heatmap?.cells?.length) return empty()
+    const option = base()
+    const maxVal = Math.max(2, heatmap.max)
+    return {
+      ...option,
+      animation: false,
+      grid: { left: 42, right: 14, top: 10, bottom: 52 },
+      legend: { show: false },
+      tooltip: {
+        ...option.tooltip,
+        trigger: 'item',
+        confine: true,
+        formatter: ({ data }) => {
+          const [hour, dayIndex, count] = data.value
+          const hourStr = `${String(hour).padStart(2, '0')}:00–${String(hour).padStart(2, '0')}:59`
+          const dayName = heatmap.days[dayIndex]
+          if (!count) return `${dayName} · ${hourStr}\n无起飞记录`
+          return `${dayName} · ${hourStr}\n起飞 ${count} 次${data.range ? `\n起飞时刻：${data.range}` : ''}\n点击筛选${dayName}`
+        },
+      },
+      xAxis: {
+        type: 'category',
+        data: heatmap.hours,
+        axisLabel: { color: muted, fontSize: 11, interval: 1 },
+        axisLine: { lineStyle: { color: line } },
+        axisTick: { show: false },
+        splitArea: { show: false },
+      },
+      yAxis: {
+        type: 'category',
+        data: heatmap.days,
+        inverse: true,
+        axisLabel: { color: text, fontSize: 12 },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitArea: { show: false },
+      },
+      visualMap: {
+        type: 'continuous',
+        min: 1,
+        max: maxVal,
+        orient: 'horizontal',
+        left: 'center',
+        bottom: 2,
+        itemWidth: 10,
+        itemHeight: 110,
+        calculable: false,
+        text: ['高频', '低频'],
+        textStyle: { color: muted, fontSize: 11 },
+        inRange: { color: ['#1b4f7d', '#2f82cd', '#5ab4ff', '#4be5ca'] },
+        outOfRange: { color: '#0d1a2b' },
+      },
+      series: [{
+        name: '起飞频次',
+        type: 'heatmap',
+        data: heatmap.cells.map(cell => ({
+          value: [cell.hour, cell.day, cell.count],
+          range: cell.range,
+          aircraftFilter: cell.count ? { kind: 'day', value: cell.day, label: `起飞星期 · ${heatmap.days[cell.day]}` } : null,
+        })),
+        label: {
+          show: true,
+          formatter: ({ value }) => value[2] > 0 ? String(value[2]) : '',
+          color: '#f2f9ff',
+          textBorderColor: '#071525',
+          textBorderWidth: 2,
+          fontSize: 11,
+          fontWeight: 600,
+        },
+        itemStyle: { borderColor: '#091422', borderWidth: 2, borderRadius: 2 },
+        emphasis: { itemStyle: { borderColor: '#e2ecf5', borderWidth: 1.5 } },
+      }],
+    }
+  }
+  function aircraftAirportCompare(airports) {
+    if (!airports?.length) return empty()
+    const option = base()
+    return {
+      ...option,
+      color: [colors[0], colors[1]],
+      grid: { left: 16, right: 16, top: 38, bottom: 16, containLabel: true },
+      legend: { top: 4, right: 8, textStyle: { color: muted, fontSize: 12 }, itemWidth: 12, itemHeight: 8 },
+      tooltip: {
+        ...option.tooltip,
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        confine: true,
+        formatter: items => {
+          const airport = airports[items[0].dataIndex]
+          return [
+            `${airport.code}${airport.isBase ? '（运营基地）' : ''} · ${airport.name}`,
+            ...items.map(item => `${item.marker}${item.seriesName}：${item.value} 次`),
+            `合计：${airport.total} 次`,
+          ].join('\n')
+        },
+      },
+      xAxis: {
+        type: 'category',
+        data: airports.map(item => item.isBase ? `${item.code}\n基地` : item.code),
+        axisLabel: { color: text, fontSize: 11, lineHeight: 15 },
+        axisLine: { lineStyle: { color: line } },
+        axisTick: { show: false },
+      },
+      yAxis: { ...axis('架次'), minInterval: 1 },
+      series: [
+        {
+          name: '起飞',
+          type: 'bar',
+          barMaxWidth: 18,
+          barGap: '22%',
+          itemStyle: { borderRadius: [3, 3, 0, 0] },
+          label: { show: true, position: 'top', color: text, fontSize: 11 },
+          data: airports.map(item => ({
+            value: item.departures,
+            aircraftFilter: { kind: 'origin', value: item.code, label: `起飞机场 · ${item.code}` },
+          })),
+        },
+        {
+          name: '落地',
+          type: 'bar',
+          barMaxWidth: 18,
+          itemStyle: { borderRadius: [3, 3, 0, 0] },
+          label: { show: true, position: 'top', color: text, fontSize: 11 },
+          data: airports.map(item => ({
+            value: item.arrivals,
+            aircraftFilter: { kind: 'destination', value: item.code, label: `落地机场 · ${item.code}` },
+          })),
+        },
+      ],
+    }
+  }
+  function aircraftRouteDonut(routes) {
+    if (!routes?.length) return empty()
+    const total = routes.reduce((sum, item) => sum + item.value, 0)
+    const option = base()
+    const byName = new Map(routes.map(item => [item.name, item]))
+    return {
+      ...option,
+      tooltip: {
+        ...option.tooltip,
+        trigger: 'item',
+        confine: true,
+        formatter: ({ name, value, percent }) => `${name}\n${value} 次（${percent}%）\n点击筛选该航线`,
+      },
+      legend: {
+        type: 'scroll',
+        orient: 'vertical',
+        right: 4,
+        top: 'middle',
+        width: '48%',
+        itemWidth: 10,
+        itemHeight: 8,
+        itemGap: 8,
+        textStyle: { color: text, fontSize: 11 },
+        formatter: name => {
+          const item = byName.get(name)
+          return item ? `${name}  ${item.value}次` : name
+        },
+      },
+      title: {
+        text: String(total),
+        subtext: '总架次',
+        left: '27.5%',
+        top: '38%',
+        textAlign: 'center',
+        itemGap: 4,
+        textStyle: { color: text, fontSize: 18, fontWeight: 600, fontFamily: 'Microsoft YaHei, sans-serif' },
+        subtextStyle: { color: muted, fontSize: 11, fontFamily: 'Microsoft YaHei, sans-serif' },
+      },
+      series: [{
+        name: '航线占比',
+        type: 'pie',
+        center: ['28%', '50%'],
+        radius: ['50%', '74%'],
+        avoidLabelOverlap: true,
+        label: { show: false },
+        itemStyle: { borderColor: '#0b1726', borderWidth: 2 },
+        emphasis: { scaleSize: 5 },
+        data: routes.map(item => ({
+          name: item.name,
+          value: item.value,
+          aircraftFilter: { kind: 'route', value: item.name, label: `航线 · ${item.name}` },
+        })),
+      }],
+    }
+  }
+  function aircraftCallsignBars(callsigns) {
+    if (!callsigns?.length) return empty()
+    const option = base()
+    return {
+      ...option,
+      grid: { left: 10, right: 44, top: 12, bottom: 10, containLabel: true },
+      legend: { show: false },
+      tooltip: {
+        ...option.tooltip,
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        confine: true,
+        formatter: items => {
+          const item = callsigns[items[0].dataIndex]
+          return `${item.name}\n执飞 ${item.value} 次\n关联航线：${item.routes.join(' / ')}\n点击筛选该呼号`
+        },
+      },
+      xAxis: { ...axis(''), show: false },
+      yAxis: {
+        type: 'category',
+        inverse: true,
+        data: callsigns.map(item => item.name),
+        axisLabel: { color: text, fontSize: 12 },
+        axisLine: { show: false },
+        axisTick: { show: false },
+      },
+      series: [{
+        name: 'ADS-B 呼号',
+        type: 'bar',
+        barMaxWidth: 14,
+        showBackground: true,
+        backgroundStyle: { color: '#16283c', borderRadius: 3 },
+        itemStyle: { color: colors[0], borderRadius: 3 },
+        label: { show: true, position: 'right', color: muted, fontSize: 12, formatter: '{c} 次' },
+        data: callsigns.map(item => ({
+          value: item.value,
+          aircraftFilter: { kind: 'call', value: item.name, label: `ADS-B 呼号 · ${item.name}` },
+        })),
+      }],
+    }
+  }
+  function aircraftDurationHistogram(durations) {
+    const bands = durations?.bands || []
+    if (!bands.length) return empty()
+    const option = base()
+    return {
+      ...option,
+      grid: { left: 14, right: 42, top: 34, bottom: 18, containLabel: true },
+      legend: { show: false },
+      tooltip: {
+        ...option.tooltip,
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        confine: true,
+        formatter: items => {
+          const item = bands[items[0].dataIndex]
+          return `${item.label}${item.isMedian ? '（中位数所在区间）' : ''}\n${item.value} 次`
+        },
+      },
+      xAxis: {
+        type: 'category',
+        data: bands.map(item => item.name),
+        name: '分钟',
+        nameGap: 6,
+        nameTextStyle: { color: muted, fontSize: 11 },
+        axisLabel: { color: text, fontSize: 11, interval: 0 },
+        axisLine: { lineStyle: { color: line } },
+        axisTick: { show: false },
+      },
+      yAxis: { ...axis('架次'), minInterval: 1 },
+      series: [{
+        name: '时长分布',
+        type: 'bar',
+        barMaxWidth: 28,
+        label: { show: true, position: 'top', color: text, fontSize: 11, formatter: '{c} 次' },
+        data: bands.map(item => ({
+          value: item.value,
+          itemStyle: {
+            color: item.isMedian ? colors[1] : colors[0],
+            borderRadius: [3, 3, 0, 0],
+          },
+        })),
+      }],
+    }
+  }
   function profileFlightLayers(flight, filter = '') {
     const visible = flight.legs.filter(leg => !filter || leg.id === filter)
     const airports = [...new Set([flight.departure, flight.arrival].filter(Boolean))]
@@ -421,5 +748,5 @@
       ],
     }
   }
-  global.KnowledgeArchiveCharts = { base, empty, trend, donut, bars, dual, status, graph, geo, profileTimeline, profileShare, profileFrequency, profileMotion, profileMap, profileTrackLayers, profileFlightLayers, profileTrackTimeline, profileTaskAreas, communicationSignal, aircraftRoutes, aircraftHistory, colors }
+  global.KnowledgeArchiveCharts = { base, empty, trend, donut, bars, dual, status, graph, geo, profileTimeline, profileShare, profileFrequency, profileMotion, profileMap, profileTrackLayers, profileFlightLayers, profileTrackTimeline, profileTaskAreas, communicationSignal, aircraftRoutes, aircraftHistory, aircraftTrackMap, aircraftTrackHeading, aircraftTimeHeatmap, aircraftAirportCompare, aircraftRouteDonut, aircraftCallsignBars, aircraftDurationHistogram, colors }
 })(globalThis)

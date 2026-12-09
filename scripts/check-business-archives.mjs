@@ -955,55 +955,122 @@ assert.equal(window.document.querySelectorAll('[data-section-body="documents"] .
 assert.equal(window.document.querySelector('[data-section-body="status"]').textContent, '无')
 assert.equal(window.document.querySelector('[data-status-year]'), null)
 const aircraftAnchor = id => window.document.querySelector(`.ua-nav [data-view="aircraft-${id}"]`).click()
-for (const id of ['routes', 'activity', 'shapes', 'callsigns', 'history']) {
+const expectedAircraftTabs = [
+  ['track-map', '轨迹地图'],
+  ['callsign-routes', '呼号与航线'],
+  ['history-patterns', '历史飞行规律'],
+]
+assert.deepEqual(
+  [...window.document.querySelectorAll('.ua-nav-professional a')].map(anchor => [anchor.dataset.view, anchor.textContent]),
+  expectedAircraftTabs.map(([id, label]) => [`aircraft-${id}`, label]),
+)
+for (const [id] of expectedAircraftTabs) {
   aircraftAnchor(id)
   assert.equal(scrolledHeading.id, `archive-aircraft-${id}`)
   assert.equal(scrollBehavior, 'smooth')
 }
 assertArchiveHeadings()
+const aircraftPro = window.document.querySelector('.aircraft-pro-root')
+assert.ok(aircraftPro)
+assert.doesNotMatch(aircraftPro.textContent, /航线与基地|轨迹特征|平均航迹直线度|峰值爬升率|过夜占比|飞机信息|技术信息|归属信息/)
+assert.equal(aircraftPro.querySelector('#archive-aircraft-info'), null)
+const dataset = A.professionalDataset(aircraft)
+const trackMapSection = aircraftPro.querySelector('#archive-aircraft-track-map').closest('section')
+assert.ok(trackMapSection.querySelector('[data-aircraft-map-stage]'))
+assert.ok(trackMapSection.querySelector('[data-aircraft-records]'))
+assert.deepEqual([...aircraftPro.querySelectorAll('.aircraft-pro-pattern-kpis dt')].map(n => n.textContent), ['历史总架次', '主力往返航线', '单次飞行时长', '出勤节律'])
+assert.deepEqual([...aircraftPro.querySelectorAll('.aircraft-pro-chart-head h4')].map(h => h.textContent), [
+  '时间规律 · 星期 × 小时起飞热力',
+  '机场规律 · 起飞与落地对比',
+  '航线规律 · 有向航线占比',
+  '航班规律 · ADS-B 呼号分布',
+  '运行规律 · 飞行时长分布',
+])
+const durationBands = Array.from(dataset.dashboard.durations.bands, band => band.band)
+assert.deepEqual(durationBands, [...durationBands].sort((a, b) => a - b))
 const aircraftChartNodes = [...window.document.querySelectorAll('.business-profile [data-chart]')]
 assert.equal(aircraftChartNodes.length, 6)
+const aircraftMapEl = aircraftPro.querySelector('[data-aircraft-map-stage] [data-chart]')
+assert.equal(app.chartOptions.get(aircraftMapEl.id).series[0].data.length, dataset.flights.length)
 for (const node of aircraftChartNodes) ssr(app.chartOptions.get(node.id))
-const aircraftHistory = window.document.querySelector('[data-aircraft-history-results]')
-const selectFlight = () => aircraftHistory.querySelector('[data-action="aircraft-history-select"]')
-const firstFlight = selectFlight().dataset.value
-const replayRows = A.routeHistory(aircraft, {})
-const aircraftMap = () => aircraftHistory.querySelector('.business-aircraft-history-map [data-chart]')
-assert.equal(app.chartOptions.get(aircraftMap().id).series[0].data.length, replayRows.length)
-aircraftHistory.querySelector('[data-pagination] button:last-child').click()
-assert.notEqual(selectFlight().dataset.value, firstFlight)
-const selectedFlight = replayRows.find(row => row.id === selectFlight().dataset.value)
-selectFlight().click()
-const aircraftMapInstance = [...mounted].find(instance => instance.element === aircraftMap())
-const initialAircraftPosition = aircraftMapInstance.option.series[1].data[0]
-const aircraftSeek = aircraftHistory.querySelector('[data-aircraft-history-seek]')
+const routeDonutEl = aircraftPro.querySelector('#archive-aircraft-history-patterns').closest('section').querySelectorAll('[data-chart]')[2]
+const routeDonutInstance = [...mounted].find(instance => instance.element === routeDonutEl)
+const topRouteData = app.chartOptions.get(routeDonutEl.id).series[0].data[0]
+routeDonutInstance.emit('click', { data: topRouteData })
+assert.equal(aircraftPro.querySelector('[data-aircraft-drilldown]').hidden, false)
+assert.match(aircraftPro.querySelector('[data-aircraft-drilldown-text]').textContent, new RegExp(topRouteData.name))
+assert.equal(aircraftPro.querySelectorAll('[data-aircraft-records] tbody tr').length, topRouteData.value)
+aircraftPro.querySelector('[data-action="aircraft-date-reset"]').click()
+assert.equal(aircraftPro.querySelector('[data-aircraft-drilldown]').hidden, true)
+assert.equal(aircraftPro.querySelectorAll('[data-aircraft-records] tbody tr').length, dataset.flights.length)
+assert.ok(aircraftPro.querySelectorAll('[data-aircraft-map-legend] [data-action="aircraft-legend-route"]').length > 0)
+assert.equal(aircraftPro.querySelector('[data-aircraft-mode-badge]').textContent, '时间段总览')
+assert.ok(aircraftPro.querySelectorAll('.aircraft-pro-timeline24 i').length > 0)
+assert.ok(aircraftPro.querySelectorAll('.aircraft-pro-slot.is-takeoff').length > 0)
+assert.ok(aircraftPro.querySelectorAll('.aircraft-pro-slot.is-landing').length > 0)
+const rate4Btn = aircraftPro.querySelector('[data-action="aircraft-map-rate"][data-value="4"]')
+rate4Btn.click()
+assert.equal(rate4Btn.getAttribute('aria-pressed'), 'true')
+const callButtons = [...aircraftPro.querySelectorAll('[data-action="aircraft-call"]')]
+assert.ok(callButtons.length > 1)
+const targetCall = callButtons[1].dataset.value
+callButtons[1].click()
+const callCount = dataset.flights.filter(flight => flight.call === targetCall).length
+assert.equal(aircraftPro.querySelector('[data-aircraft-map-call]').value, targetCall)
+assert.equal(aircraftPro.querySelectorAll('[data-aircraft-records] tbody tr').length, callCount)
+assert.match(aircraftPro.querySelector('[data-aircraft-pattern-heading]').textContent, new RegExp(targetCall))
+const firstWeekdayBtn = [...aircraftPro.querySelectorAll('[data-action="aircraft-day"]')].find(button => !button.disabled)
+const weekdayIndex = Number(firstWeekdayBtn.dataset.value)
+firstWeekdayBtn.click()
+assert.equal(aircraftPro.querySelector(`[data-action="aircraft-day"][data-value="${weekdayIndex}"]`).getAttribute('aria-pressed'), 'true')
+assert.equal(aircraftPro.querySelector(`[data-aircraft-day="${weekdayIndex}"]`).checked, true)
+assert.equal(aircraftPro.querySelector('[data-aircraft-daily-fields]').hidden, false)
+const weekdayExpected = dataset.flights.filter(flight => flight.call === targetCall && flight.day === weekdayIndex)
+assert.equal(aircraftPro.querySelectorAll('[data-aircraft-records] tbody tr').length, weekdayExpected.length)
+const aircraftSeek = aircraftPro.querySelector('[data-aircraft-map-seek]')
 aircraftSeek.value = '500'
 aircraftSeek.dispatchEvent(new window.Event('input', { bubbles: true }))
-assert.notDeepEqual(aircraftMapInstance.option.series[1].data[0], initialAircraftPosition)
-assert.ok(aircraftMapInstance.option.series[0].data[0].coords.length > 2)
-assert.equal(aircraftHistory.querySelector('[data-aircraft-history-time]').textContent, `${D.stamp((selectedFlight.start + selectedFlight.end) / 2)} UTC`)
-aircraftHistory.querySelector('[data-action="aircraft-history-play"]').click()
+ssr(app.chartOptions.get(aircraftMapEl.id))
+const firstRecordReplay = aircraftPro.querySelector('[data-action="aircraft-record-replay"]')
+const replayedId = firstRecordReplay.dataset.value
+const replayedFlight = dataset.flights.find(flight => flight.id === replayedId)
+firstRecordReplay.click()
+assert.equal(window.document.querySelector('.ua-nav a[aria-current="location"]').dataset.view, 'aircraft-track-map')
+assert.ok(aircraftPro.querySelector(`[data-flight="${replayedId}"]`).classList.contains('is-current-flight'))
+assert.equal(aircraftPro.querySelector('[data-action="aircraft-map-overview"]').disabled, false)
+const aircraftMapInstance = [...mounted].find(instance => instance.element === aircraftMapEl)
+const startArrowPos = aircraftMapInstance.option.series.find(series => series.id === 'aircraft-map-arrows').data[0].value
+aircraftSeek.value = '500'
+aircraftSeek.dispatchEvent(new window.Event('input', { bubbles: true }))
+const midArrow = aircraftMapInstance.option.series.find(series => series.id === 'aircraft-map-arrows').data[0]
+assert.notDeepEqual(midArrow.value, startArrowPos)
+assert.ok(Number.isFinite(midArrow.symbolRotate))
+assert.equal(aircraftPro.querySelector('[data-aircraft-map-clock]').textContent, new Date((replayedFlight.start + replayedFlight.end) / 2 + 8 * 3_600_000).toISOString().slice(11, 19))
+ssr(app.chartOptions.get(aircraftMapEl.id))
+aircraftPro.querySelector('[data-action="aircraft-map-play"]').click()
 playFrame(0)
-playFrame(9000)
+playFrame(6000)
 assert.equal(aircraftSeek.value, '1000')
-aircraftHistory.querySelector('[data-action="aircraft-history-overview"]').click()
+aircraftPro.querySelector('[data-action="aircraft-map-overview"]').click()
+assert.equal(aircraftPro.querySelector('[data-action="aircraft-map-overview"]').disabled, true)
+assert.equal(aircraftPro.querySelector('[data-aircraft-date-form]'), null)
+assert.equal(aircraftPro.querySelector('[data-aircraft-flight-pick]'), null)
+const windowForm = aircraftPro.querySelector('[data-aircraft-window-form]')
+const startDtInput = windowForm.querySelector('[data-aircraft-window-start]')
+const endDtInput = windowForm.querySelector('[data-aircraft-window-end]')
+const submitWindow = () => windowForm.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))
+startDtInput.value = '2026-12-30T00:00'
+endDtInput.value = '2026-12-01T23:59'
+submitWindow()
+assert.match(aircraftPro.querySelector('[data-aircraft-window-error]').textContent, /结束时间须晚于开始时间/)
+startDtInput.value = '2000-01-01T00:00'
+endDtInput.value = '2000-01-02T23:59'
+submitWindow()
+assert.match(aircraftPro.querySelector('[data-aircraft-records]').textContent, /没有匹配的飞行记录/)
 assert.equal(aircraftSeek.disabled, true)
-const historyForm = window.document.querySelector('[data-aircraft-history-form]')
-const dateFrom = historyForm.querySelector('#aircraft-history-dateFrom')
-const timeFrom = historyForm.querySelector('#aircraft-history-timeFrom')
-const searchHistory = () => historyForm.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))
-dateFrom.value = selectedFlight.date
-timeFrom.value = D.stamp(selectedFlight.start).slice(11, 16)
-searchHistory()
-const matching = replayRows.filter(row => row.date === dateFrom.value && D.stamp(row.start).slice(11, 16) >= timeFrom.value)
-assert.equal(aircraftHistory.querySelectorAll('tbody tr').length, matching.length)
-assert.equal(app.chartOptions.get(aircraftMap().id).series[0].data.length, matching.length)
-dateFrom.value = '2000-01-01'
-searchHistory()
-assert.match(aircraftHistory.textContent, /无匹配的飞行/)
-assert.equal(aircraftMap(), null)
-historyForm.querySelector('[data-action="aircraft-history-reset"]').click()
-assert.equal(selectFlight().dataset.value, firstFlight)
+aircraftPro.querySelector('[data-action="aircraft-date-reset"]').click()
+assert.equal(aircraftPro.querySelectorAll('[data-aircraft-records] tbody tr').length, dataset.flights.length)
+assert.equal(aircraftPro.querySelector('[data-aircraft-daily-fields]').hidden, true)
 for (const [id, name, icon, expected] of [
   ['radar', '雷达设备', 'radar', 'radar'],
   ['comm', '通信设备', 'signal', 'signal'],
