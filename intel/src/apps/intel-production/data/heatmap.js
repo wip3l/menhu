@@ -279,6 +279,26 @@ function buildAllHeatSamples() {
 
 const ALL_HEAT_SAMPLES = buildAllHeatSamples()
 
+// 兼容不同任务类型通用筛选字段到轨迹样本的映射别名（起降基地别名、载荷模式别名等）
+const BASE_NAME_ALIASES = {
+  '本格里尔空军基地': ['本格里尔空军基地'],
+  '巴萨延空军基地(梅克内斯)': ['巴萨延空军基地(梅克内斯)', '梅克内斯-巴萨廷基地'],
+  '西迪苏利曼空军基地': ['西迪苏利曼空军基地', '西迪苏利曼基地'],
+  '乌季达空军基地': ['乌季达空军基地', '乌季达前进机场'],
+  '盖尼特拉空军基地': ['盖尼特拉空军基地', '拉巴特-萨莱空军基地'],
+  '马拉喀什/梅纳拉空军基地': ['马拉喀什/梅纳拉空军基地', '马拉喀什基地'],
+  '卡萨布兰卡/穆罕默德五世空军基地': ['卡萨布兰卡/穆罕默德五世空军基地', '卡萨布兰卡基地'],
+  '拉约恩空军基地': ['拉约恩空军基地', '阿加迪尔前进基地'],
+}
+
+const HEATMAP_RULE_FIELDS = [
+  ...HEATMAP_SEARCH_FIELDS,
+  { key: 'targetType', label: '目标类型', type: 'enum', read: (r) => r.type },
+  { key: 'mode', label: '雷达工作模式', type: 'enum', read: (r) => r.radarMode },
+  { key: 'corridor', label: '活动空域', type: 'text', read: (r) => r.cluster },
+  { key: 'airportName', label: '空军基地', type: 'enum', read: (r) => BASE_NAME_ALIASES[r.base] || [r.base] },
+]
+
 /**
  * 通用多条件 + 关键词 + 时间范围查询 GIS 轨迹热力点
  * @param {{ keyword?: string, rules?: object | null, targetTypes?: string[], timeRange?: [string, string] | null }} filter
@@ -288,7 +308,7 @@ export function queryTrajectoryHeatmap({ keyword = '', rules = null, targetTypes
   const start = Array.isArray(timeRange) && timeRange[0] ? timeRange[0] : ''
   const end = Array.isArray(timeRange) && timeRange[1] ? timeRange[1] : ''
   const matchKeyword = compileKeywordMatcher(keyword, HEATMAP_SEARCH_FIELDS)
-  const matchRules = compileRuleMatcher(rules, HEATMAP_SEARCH_FIELDS)
+  const matchRules = compileRuleMatcher(rules, HEATMAP_RULE_FIELDS)
 
   const matched = ALL_HEAT_SAMPLES.filter((s) => {
     if (start && s.date < start) return false

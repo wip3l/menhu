@@ -1,20 +1,52 @@
-// 情报综合与分析系统 · 统一分析任务与监测区域状态仓库
-// 统一管理 6 类分析任务（区域活动 / 时间规律 / 主要航线 / 起降分析 / 载荷规律 / 通信组网），
-// 所有任务共享结构化参数模型，列表与结果视图直接消费同一份任务参数。
+// 情报综合与分析系统 · 统一分析任务状态仓库
+// 监测区域已并入分析任务参数（task.params.areas），不再单独维护全局区域库；
+// 内置常用空域（PRESET_AREAS）仅作为任务配置页快速载入模板使用。
 import { reactive } from 'vue'
 import {
   AREAS,
-  COMM_NETS,
-  MODELS,
-  ROUTES,
   TARGET_TYPES,
   RADAR_MODES,
   COMM_SIGNAL_TYPES,
   ROUTE_CATEGORIES,
 } from '../data/world.js'
+import {
+  AIRPORT_BASE_LIST,
+  ALL_TARGET_MODELS,
+  COMM_SIGNAL_CATEGORY_LIST,
+  FREQ_BAND_LIST,
+  buildRulesFromLegacyParams,
+  extractDerivedFilterFields,
+  formatUniversalObjectFilters,
+} from '../data/taskFilterSchema.js'
 
 const TASK_STORAGE_KEY = 'ew_intel_unified_tasks_v2'
-const AREA_STORAGE_KEY = 'ew_intel_managed_areas_v1'
+const LEGACY_AREA_STORAGE_KEY = 'ew_intel_managed_areas_v1'
+
+export function cloneArea(area) {
+  if (!area) return null
+  return {
+    id: area.id,
+    name: area.name || '',
+    kind: area.kind || 'task',
+    taskKind: area.kind === 'task' ? (area.taskKind || '巡逻') : undefined,
+    color: area.color || (area.kind === 'task' ? '#ef7777' : '#17c7bb'),
+    coords: Array.isArray(area.coords) ? area.coords.map((c) => [Number(c[0]), Number(c[1])]) : [],
+    center: Array.isArray(area.center) && area.center.length === 2
+      ? [Number(area.center[0]), Number(area.center[1])]
+      : calcAreaCentroid(area.coords),
+    note: area.note || '',
+  }
+}
+
+function calcAreaCentroid(coords) {
+  if (!Array.isArray(coords) || !coords.length) return [-5.0, 32.0]
+  const lon = coords.reduce((s, c) => s + Number(c[0] || 0), 0) / coords.length
+  const lat = coords.reduce((s, c) => s + Number(c[1] || 0), 0) / coords.length
+  return [+lon.toFixed(3), +lat.toFixed(3)]
+}
+
+// 内置常用战术空域模板（只读参考，供任务内按需快速载入后独立编辑）
+export const PRESET_AREAS = AREAS.map((a) => cloneArea(a))
 
 // 6 类分析任务元数据
 export const TASK_TYPES = [
@@ -62,7 +94,7 @@ export const TASK_TYPES = [
     key: 'em',
     label: '载荷规律分析',
     shortLabel: '载荷规律',
-    desc: '雷达开关机区域热力、工作模式及通信调制/频率/带宽规律',
+    desc: '雷达开关机分布、扫描/射频特征及定频通信调制/带宽规律',
     icon: 'icon-radio',
     color: '#ef7777',
     tagType: 'danger',
@@ -72,7 +104,7 @@ export const TASK_TYPES = [
     key: 'commnet',
     label: '通信组网分析',
     shortLabel: '通信组网',
-    desc: '物理/逻辑组网拓扑、频段活跃度、组网规模与出入网规律',
+    desc: '物理组网拓扑、频段活跃度、组网规模与出入网规律',
     icon: 'icon-connection',
     color: '#aa87f5',
     tagType: 'warning',
@@ -82,33 +114,10 @@ export const TASK_TYPES = [
 
 export const TASK_TYPE_MAP = Object.fromEntries(TASK_TYPES.map((t) => [t.key, t]))
 
-export const AIRPORT_BASES = [
-  { name: '本格里尔空军基地', icao: 'GMFM', lon: -7.91, lat: 32.13, sector: '040°~115° 东北向进离场', dailySorties: 24, fleet: 'F-16V Block 70/72、F-16CJ Blk 52', status: '高频演训' },
-  { name: '拉巴特-萨莱空军基地', icao: 'GMME', lon: -6.75, lat: 34.05, sector: '270°~035° 西北近海扇区', dailySorties: 19, fleet: '湾流 G550 预警机、20F-ECM 电子干扰机', status: '高频演训' },
-  { name: '梅克内斯-巴萨廷基地', icao: 'GMFM2', lon: -5.52, lat: 33.88, sector: '060°~140° 东向边境通道', dailySorties: 16, fleet: 'F-5E 虎II、C-130H 运输机', status: '常态运行' },
-  { name: '西迪苏利曼基地', icao: 'GMSL', lon: -6.05, lat: 34.23, sector: '030°~110° 东北向', dailySorties: 12, fleet: '幻影 F1CH 战斗机', status: '常态运行' },
-  { name: '乌季达前进机场', icao: 'GMFO', lon: -1.92, lat: 34.78, sector: '120°~210° 东南部边境扇区', dailySorties: 14, fleet: '苍鹭 TP 侦察无人机、前沿轮驻战机', status: '高频演训' },
-  { name: '盖尼特拉空军基地', icao: 'GMMY', lon: -6.60, lat: 34.30, sector: '290°~020° 滨海巡逻扇区', dailySorties: 11, fleet: '侦察无人机、海上巡逻机', status: '常态运行' },
-  { name: '马拉喀什基地', icao: 'GMMX', lon: -8.04, lat: 31.61, sector: '080°~150° 东向转场', dailySorties: 9, fleet: '教练机、后勤支援运输机', status: '常态运行' },
-  { name: '卡萨布兰卡基地', icao: 'GMMN', lon: -7.59, lat: 33.37, sector: '240°~330° 大西洋扇区', dailySorties: 8, fleet: '战略运输与加油支援', status: '常态运行' },
-  { name: '阿加迪尔前进基地', icao: 'GMAD', lon: -9.41, lat: 30.32, sector: '130°~220° 南向扇区', dailySorties: 7, fleet: '轻型巡逻机、直升机', status: '常态运行' },
-]
-
-export const FREQ_BANDS = [
-  'VHF 118-137MHz',
-  'UHF 225-400MHz',
-  'L波段 Link16',
-  'Ku/Ka 卫通',
-]
-
-export const COMPARE_MODES = [
-  { value: 'none', label: '不设对比' },
-  { value: 'prev_period', label: '上一周期对比' },
-  { value: 'q2_q3', label: '二季度 vs 三季度' },
-  { value: 'work_rest', label: '工作日 vs 周末' },
-]
-
-export const ALL_MODELS = [...new Set(Object.values(MODELS).flat())]
+export const AIRPORT_BASES = AIRPORT_BASE_LIST
+export const FREQ_BANDS = FREQ_BAND_LIST
+export const COMM_SIGNAL_CATEGORIES = COMM_SIGNAL_CATEGORY_LIST
+export const ALL_MODELS = ALL_TARGET_MODELS
 
 export const STATUS_TAG_MAP = {
   已完成: 'success',
@@ -121,32 +130,30 @@ export const STATUS_TAG_MAP = {
 export function defaultParamsForType(type) {
   const base = {
     timeRange: ['2026-04-01', '2026-09-30'],
+    // 统一通用对象筛选参数（关键词 + 嵌套「且/或」条件树）
+    objectKeyword: '',
+    objectRules: null,
+    // 衍生结构化字段（由通用筛选条件自动同步，供结果视图消费）
     targetTypes: [],
     targetModels: [],
-    country: '',
     areaIds: [],
-    compareMode: 'prev_period',
-    // 主要航线参数
+    areas: [],
+    // 主要航线专项参数
     routeCategories: [...ROUTE_CATEGORIES],
     minSorties: 15,
-    // 起降分析参数
+    // 起降分析专项参数
     airportNames: [],
     radiusKm: 100,
-    // 载荷规律参数
+    // 载荷规律专项参数
     payloadTypes: ['radar', 'comm'],
-    radarModes: [],
-    radarType: '',
     commSignals: [],
     fixHop: '',
-    routeId: '',
-    // 通信组网参数
+    // 通信组网衍生字段
     netIds: [],
     commTargetIds: [],
     freqBands: [],
   }
-  if (type === 'area') {
-    base.areaIds = ['TA-A1']
-  } else if (type === 'airport') {
+  if (type === 'airport') {
     base.timeRange = ['2026-09-01', '2026-11-30']
     base.radiusKm = 100
   } else if (type === 'commnet') {
@@ -178,8 +185,6 @@ function createSeedTasks() {
         timeRange: ['2026-04-01', '2026-09-30'],
         areaIds: ['TA-A1'],
         targetTypes: ['战斗机', '侦察机', '无人机'],
-        country: '摩洛哥',
-        compareMode: 'q2_q3',
       },
     },
     {
@@ -197,8 +202,6 @@ function createSeedTasks() {
         areaIds: ['TA-B1'],
         targetTypes: ['战斗机', '预警机'],
         targetModels: ['F-16V Block 70/72', '湾流 G550 预警机'],
-        country: '摩洛哥',
-        compareMode: 'prev_period',
       },
     },
     {
@@ -215,9 +218,7 @@ function createSeedTasks() {
         timeRange: ['2026-04-01', '2026-09-30'],
         targetTypes: ['战斗机'],
         targetModels: ['F-16V Block 70/72'],
-        country: '摩洛哥',
         areaIds: [],
-        compareMode: 'prev_period',
       },
     },
     {
@@ -235,7 +236,6 @@ function createSeedTasks() {
         targetTypes: ['无人机'],
         targetModels: ['苍鹭 TP 无人机', 'RQ-1 捕食者 XP'],
         areaIds: ['TA-B2'],
-        compareMode: 'work_rest',
       },
     },
     {
@@ -325,7 +325,6 @@ function createSeedTasks() {
         targetModels: ['F-16V Block 70/72', '20F-ECM 电子干扰机'],
         areaIds: ['TA-A1', 'TA-B1'],
         payloadTypes: ['radar', 'comm'],
-        radarModes: ['搜索', '跟踪', '边扫描边跟踪'],
         commSignals: ['Link16', 'TACAN'],
         fixHop: '跳频',
       },
@@ -333,7 +332,7 @@ function createSeedTasks() {
     {
       id: 'T-EM-02',
       type: 'em',
-      name: 'RT-01 航线阶段雷达模式转换特征挖掘',
+      name: '任务区A1 机载雷达开关机与扫描特征分析',
       status: '已完成',
       hasResult: true,
       creator: '分析师A',
@@ -344,9 +343,7 @@ function createSeedTasks() {
         timeRange: ['2026-05-01', '2026-09-30'],
         targetTypes: ['战斗机'],
         areaIds: ['TA-A1'],
-        routeId: 'RT-01',
         payloadTypes: ['radar'],
-        radarModes: ['搜索', '跟踪'],
       },
     },
     {
@@ -380,23 +377,88 @@ function createSeedTasks() {
         timeRange: ['2026-06-01', '2026-09-30'],
         areaIds: ['NA-S1'],
         targetTypes: ['侦察机', '反潜机'],
-        compareMode: 'none',
       },
     },
   ]
 }
 
-function loadAreas() {
+function loadLegacyAreaPool() {
+  const map = new Map()
+  for (const a of PRESET_AREAS) map.set(a.id, a)
   try {
-    const raw = localStorage.getItem(AREA_STORAGE_KEY)
+    const raw = localStorage.getItem(LEGACY_AREA_STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length) return parsed
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (item?.id && Array.isArray(item.coords) && item.coords.length >= 3) {
+            map.set(item.id, cloneArea(item))
+          }
+        }
+      }
     }
   } catch {
     /* ignore */
   }
-  return AREAS.map((a) => ({ ...a, coords: a.coords.map((c) => [...c]), center: [...a.center] }))
+  return map
+}
+
+const legacyAreaPool = loadLegacyAreaPool()
+
+function normalizeTaskParams(rawParams, type) {
+  const p = { ...defaultParamsForType(type), ...(rawParams || {}) }
+  delete p.country
+  delete p.compareMode
+  delete p.radarModes
+  delete p.radarType
+  delete p.routeId
+  if (Array.isArray(p.commSignals)) {
+    p.commSignals = p.commSignals.filter((s) => s !== '卫星通信')
+  }
+  if (Array.isArray(rawParams?.areas)) {
+    p.areas = rawParams.areas
+      .filter((a) => a && Array.isArray(a.coords) && a.coords.length >= 3)
+      .map((a) => cloneArea(a))
+  } else if (Array.isArray(p.areaIds) && p.areaIds.length) {
+    p.areas = p.areaIds
+      .map((id) => legacyAreaPool.get(id))
+      .filter(Boolean)
+      .map((a) => cloneArea(a))
+  } else {
+    p.areas = []
+  }
+  p.areaIds = p.areas.map((a) => a.id)
+
+  // 兼容旧版固定下拉参数 -> 迁移为通用条件筛选规则树；新任务及清空后的任务保持用户设置
+  const hasUniversalFlag = Boolean(rawParams?._universalFilterReady)
+  const hasUniversalData = Boolean(rawParams?.objectRules) || Boolean(String(rawParams?.objectKeyword || '').trim())
+  if (!hasUniversalFlag && !hasUniversalData) {
+    p.objectKeyword = ''
+    p.objectRules = buildRulesFromLegacyParams(type, p)
+  } else {
+    p.objectKeyword = String(p.objectKeyword || '')
+    p.objectRules = p.objectRules || null
+  }
+  const derived = extractDerivedFilterFields(type, p.objectKeyword, p.objectRules)
+  p.targetTypes = derived.targetTypes
+  p.targetModels = derived.targetModels
+  p.airportNames = derived.airportNames
+  p.commSignals = derived.commSignals
+  p.fixHop = derived.fixHop
+  p.netIds = derived.netIds
+  p.freqBands = derived.freqBands
+  p.commTargetIds = derived.commTargetIds
+  p._universalFilterReady = true
+  return p
+}
+
+function sanitizeTaskParams(task) {
+  if (!task || !task.params) return task
+  const p = normalizeTaskParams(task.params, task.type)
+  const name = task.id === 'T-EM-02' && task.name.includes('RT-01')
+    ? '任务区A1 机载雷达开关机与扫描特征分析'
+    : task.name
+  return { ...task, name, params: p }
 }
 
 function loadTasks() {
@@ -404,17 +466,16 @@ function loadTasks() {
     const raw = localStorage.getItem(TASK_STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length) return parsed
+      if (Array.isArray(parsed) && parsed.length) return parsed.map(sanitizeTaskParams)
     }
   } catch {
     /* ignore */
   }
-  return createSeedTasks()
+  return createSeedTasks().map(sanitizeTaskParams)
 }
 
 export const taskStore = reactive({
   tasks: loadTasks(),
-  areas: loadAreas(),
 })
 
 function persistTasks() {
@@ -425,16 +486,18 @@ function persistTasks() {
   }
 }
 
-function persistAreas() {
-  try {
-    localStorage.setItem(AREA_STORAGE_KEY, JSON.stringify(taskStore.areas))
-  } catch {
-    /* ignore */
-  }
+export function getAreaById(id) {
+  return legacyAreaPool.get(id) || PRESET_AREAS.find((a) => a.id === id) || null
 }
 
-export function getAreaById(id) {
-  return taskStore.areas.find((a) => a.id === id) || AREAS.find((a) => a.id === id) || null
+// 获取指定任务配置的分析区域列表（优先读取任务自有 areas，兼容旧 areaIds）
+export function getTaskAreas(task) {
+  const custom = task?.params?.areas
+  if (Array.isArray(custom)) {
+    return custom.filter((a) => a && Array.isArray(a.coords) && a.coords.length >= 3)
+  }
+  const ids = task?.params?.areaIds || []
+  return ids.map((id) => getAreaById(id)).filter(Boolean)
 }
 
 // 格式化任务参数，用于列表列显示与结果页参数条
@@ -447,125 +510,47 @@ export function formatTimeRange(params) {
 }
 
 export function formatObjectFilters(task) {
-  const p = task?.params || {}
-  const chips = []
-
-  if (task?.type === 'commnet') {
-    if (p.netIds?.length) {
-      chips.push({ label: '通信网', value: p.netIds.length <= 2 ? p.netIds.join('、') : `${p.netIds.slice(0, 2).join('、')} 等${p.netIds.length}网`, tone: 'purple' })
-    } else {
-      chips.push({ label: '通信网', value: `全部 (${COMM_NETS.length}网)`, tone: 'purple' })
-    }
-    if (p.commTargetIds?.length) {
-      chips.push({ label: '成员', value: `${p.commTargetIds.length}个指定目标`, tone: 'blue' })
-    }
-    return chips
-  }
-
-  if (task?.type === 'airport') {
-    if (p.airportNames?.length) {
-      chips.push({ label: '基地', value: p.airportNames.length <= 2 ? p.airportNames.join('、') : `${p.airportNames[0]} 等${p.airportNames.length}座`, tone: 'blue' })
-    } else {
-      chips.push({ label: '基地', value: `全部 (${AIRPORT_BASES.length}座)`, tone: 'blue' })
-    }
-    if (p.targetTypes?.length) {
-      chips.push({ label: '机型', value: p.targetTypes.length <= 2 ? p.targetTypes.join('/') : `${p.targetTypes.slice(0, 2).join('/')}等${p.targetTypes.length}类`, tone: 'teal' })
-    } else {
-      chips.push({ label: '机型', value: '全部机型', tone: 'teal' })
-    }
-    return chips
-  }
-
-  if (p.targetTypes?.length) {
-    chips.push({
-      label: '类型',
-      value: p.targetTypes.length <= 2 ? p.targetTypes.join('/') : `${p.targetTypes.slice(0, 2).join('/')} 等${p.targetTypes.length}类`,
-      tone: 'blue',
-    })
-  } else {
-    chips.push({ label: '类型', value: '全类型目标', tone: 'blue' })
-  }
-
-  if (p.targetModels?.length) {
-    chips.push({
-      label: '型号',
-      value: p.targetModels.length === 1 ? p.targetModels[0] : `${p.targetModels[0]} 等${p.targetModels.length}型`,
-      tone: 'teal',
-    })
-  }
-  if (p.country) {
-    chips.push({ label: '国家', value: p.country, tone: 'amber' })
-  }
-  return chips
+  return formatUniversalObjectFilters(task)
 }
 
 export function formatRegionInfo(task) {
   const p = task?.params || {}
+  const areas = getTaskAreas(task)
   if (task?.type === 'airport') {
     const count = p.airportNames?.length || AIRPORT_BASES.length
+    const baseText = p.airportNames?.length === 1 ? p.airportNames[0] : `${count}座基地 · 半径 ${p.radiusKm || 100} km`
+    if (areas.length) {
+      return {
+        text: `${baseText} + ${areas.length === 1 ? areas[0].name : `${areas.length}个自定义区`}`,
+        kind: '机场辐射圈 + 区域',
+      }
+    }
     return {
-      text: p.airportNames?.length === 1 ? p.airportNames[0] : `${count}座基地 · 半径 ${p.radiusKm || 100} km`,
+      text: baseText,
       kind: '机场辐射圈',
     }
   }
-  if (p.routeId) {
-    const rt = ROUTES.find((r) => r.id === p.routeId)
-    if (rt) return { text: `${rt.id} ${rt.name}`, kind: '航线范围' }
-  }
-  if (p.areaIds?.length) {
-    const areas = p.areaIds.map((id) => getAreaById(id)).filter(Boolean)
-    if (areas.length === 1) {
-      return {
-        text: areas[0].name,
-        kind: areas[0].kind === 'task' ? '任务区域' : '普通区域',
-      }
-    }
-    if (areas.length > 1) {
-      return {
-        text: `${areas[0].name} 等${areas.length}区`,
-        kind: '多区域',
-      }
+  if (areas.length === 1) {
+    return {
+      text: areas[0].name,
+      kind: areas[0].kind === 'task' ? '任务区域' : '普通区域',
     }
   }
-  return { text: '全战区（不限）', kind: '' }
-}
-
-export function formatExtraParams(task) {
-  const p = task?.params || {}
-  const chips = []
-  if (task?.type === 'area' || task?.type === 'time') {
-    const cmp = COMPARE_MODES.find((c) => c.value === p.compareMode)
-    if (cmp && cmp.value !== 'none') {
-      chips.push({ label: '对比', value: cmp.label, tone: 'amber' })
-    }
-  } else if (task?.type === 'route') {
-    const cats = p.routeCategories?.length ? p.routeCategories : ROUTE_CATEGORIES
-    chips.push({ label: '归口', value: cats.length === 3 ? '入/任务/出航线' : cats.join('/'), tone: 'purple' })
-    if (p.minSorties) chips.push({ label: '阈值', value: `≥${p.minSorties}航次`, tone: 'blue' })
-  } else if (task?.type === 'airport') {
-    chips.push({ label: '辐射半径', value: `${p.radiusKm || 100} km`, tone: 'teal' })
-  } else if (task?.type === 'em') {
-    const types = p.payloadTypes?.length ? p.payloadTypes : ['radar', 'comm']
-    const labels = types.map((k) => (k === 'radar' ? '雷达' : '通信'))
-    chips.push({ label: '载荷', value: labels.join('+'), tone: 'rose' })
-    if (p.radarModes?.length) chips.push({ label: '模式', value: p.radarModes.slice(0, 2).join('/'), tone: 'amber' })
-    if (p.commSignals?.length) chips.push({ label: '信号', value: p.commSignals.slice(0, 2).join('/'), tone: 'blue' })
-    if (p.fixHop) chips.push({ label: '体制', value: p.fixHop, tone: 'teal' })
-  } else if (task?.type === 'commnet') {
-    if (p.freqBands?.length) {
-      chips.push({ label: '频段', value: p.freqBands.length <= 2 ? p.freqBands.join('/') : `${p.freqBands.length}个频段`, tone: 'teal' })
-    } else {
-      chips.push({ label: '频段', value: '全频段', tone: 'teal' })
+  if (areas.length > 1) {
+    return {
+      text: `${areas[0].name} 等${areas.length}区`,
+      kind: '多区域',
     }
   }
-  return chips
+  return { text: task?.type === 'area' ? '待划定区域' : '全战区（不限）', kind: '' }
 }
 
 // 任务增删改与执行
-export function createTask({ type, name, params, runNow = true }) {
+export function createTask({ type, name, params, runNow = false }) {
   const meta = TASK_TYPE_MAP[type] || TASK_TYPES[0]
   const seq = String(taskStore.tasks.filter((t) => t.type === type).length + 1).padStart(2, '0')
   const now = nowText()
+  const normalizedParams = normalizeTaskParams(params ? JSON.parse(JSON.stringify(params)) : defaultParamsForType(type), type)
   const task = {
     id: `T-${meta.prefix}-${seq}-${Date.now().toString(36).slice(-2).toUpperCase()}`,
     type,
@@ -575,19 +560,21 @@ export function createTask({ type, name, params, runNow = true }) {
     creator: '当前分析员',
     createdAt: now,
     lastRunAt: runNow ? now : '—',
-    params: JSON.parse(JSON.stringify(params)),
+    params: normalizedParams,
   }
   taskStore.tasks.unshift(task)
   persistTasks()
   return task
 }
 
-export function updateTask(id, { type, name, params, runNow = true }) {
+export function updateTask(id, { type, name, params, runNow = false }) {
   const target = taskStore.tasks.find((t) => t.id === id)
   if (!target) return null
-  target.type = type
-  target.name = name.trim()
-  target.params = JSON.parse(JSON.stringify(params))
+  if (type) target.type = type
+  if (typeof name === 'string' && name.trim()) target.name = name.trim()
+  if (params) {
+    target.params = normalizeTaskParams(JSON.parse(JSON.stringify(params)), target.type)
+  }
   if (runNow) {
     target.status = '已完成'
     target.hasResult = true
@@ -621,34 +608,6 @@ export function deleteTask(id) {
     taskStore.tasks.splice(idx, 1)
     persistTasks()
   }
-}
-
-// 区域管理操作
-export function saveArea(area) {
-  const idx = taskStore.areas.findIndex((a) => a.id === area.id)
-  if (idx > -1) {
-    taskStore.areas[idx] = { ...taskStore.areas[idx], ...area }
-  } else {
-    taskStore.areas.push(area)
-  }
-  persistAreas()
-}
-
-export function removeArea(id) {
-  const idx = taskStore.areas.findIndex((a) => a.id === id)
-  if (idx > -1) {
-    taskStore.areas.splice(idx, 1)
-    persistAreas()
-  }
-}
-
-export function resetDefaultAreas() {
-  taskStore.areas.splice(
-    0,
-    taskStore.areas.length,
-    ...AREAS.map((a) => ({ ...a, coords: a.coords.map((c) => [...c]), center: [...a.center] }))
-  )
-  persistAreas()
 }
 
 export { TARGET_TYPES, RADAR_MODES, COMM_SIGNAL_TYPES, ROUTE_CATEGORIES }

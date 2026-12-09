@@ -9,59 +9,74 @@
       </div>
     </div>
 
-    <!-- GIS 辐射圈态势 + 潮汐统计 -->
-    <div class="ip-charts cols-2" style="grid-template-columns: 1.45fr 1fr">
-      <div class="ip-gis-wrap" style="min-height: 320px">
+    <!-- 第一行：GIS 辐射圈态势 + 机场起降频次统计 -->
+    <div class="ip-charts cols-2 ip-result-row ap-row--gis">
+      <div class="ip-gis-wrap ap-gis-box">
         <AMapGis :areas="airportCircles" :points="airportPoints" :tracks="sortieTracks" height="100%" />
         <span class="ip-gis-tag">辐射半径 {{ radiusKm }} km · 点击下方架次定位航迹</span>
       </div>
       <ChartPanel :title="`机场日均起降频次统计（半径 ${radiusKm} km）`" :note="`覆盖 ${scopedAirports.length} 座空军基地`" is-chart :accent="ACCENT">
-        <EChart :option="chartOption" :height="290" />
+        <EChart :option="chartOption" :height="310" />
       </ChartPanel>
     </div>
 
-    <!-- 起降明细与进近空域 -->
-    <el-tabs v-model="tab" class="ip-result-tabs" style="flex: 0 0 auto">
-      <el-tab-pane :label="`典型起降架次 (${scopedSorties.length})`" name="sorties">
-        <ChartPanel title="起降架次明细" note="点击「定位航迹」在上方 GIS 地图高亮对应起降路径" :accent="ACCENT">
-          <el-table :data="scopedSorties" size="small" max-height="240">
-            <el-table-column prop="name" label="目标编队 / 机型" min-width="175" />
-            <el-table-column prop="takeoffAirport" label="起飞机场" min-width="150" />
-            <el-table-column prop="landingAirport" label="降落机场" min-width="150" />
-            <el-table-column prop="takeoffTime" label="起飞时间" width="142" class-name="mono" />
-            <el-table-column prop="landingTime" label="降落时间" width="142" class-name="mono" />
-            <el-table-column label="操作" width="94" fixed="right" align="center">
-              <template #default="{ row }">
-                <el-button link type="primary" size="small" @click="focusSortie(row)">
-                  {{ highlightedSortieId === row.id ? '取消高亮' : '定位航迹' }}
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </ChartPanel>
-      </el-tab-pane>
+    <!-- 第二行：基地起降潮汐分布（按时/按天/按周/按月） + 进近空域评估 -->
+    <div class="ip-charts cols-2 ip-result-row">
+      <ChartPanel title="基地起降潮汐分布" :note="tideNote" is-chart :accent="ACCENT">
+        <template #extra>
+          <div class="ip-gran-switch" role="group" aria-label="起降潮汐时间粒度">
+            <button
+              v-for="opt in TIDE_GRANULARITIES"
+              :key="opt.value"
+              type="button"
+              :class="{ 'is-active': tideGranularity === opt.value }"
+              @click="tideGranularity = opt.value"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </template>
+        <EChart :option="tideOption" :height="265" />
+      </ChartPanel>
 
-      <el-tab-pane :label="`进近空域评估 (${scopedAirports.length})`" name="approach">
-        <ChartPanel title="各空军基地进近扇区与演训状态" :accent="ACCENT">
-          <el-table :data="scopedAirports" size="small" max-height="240">
-            <el-table-column prop="name" label="基地名称" min-width="165" />
-            <el-table-column prop="icao" label="ICAO" width="84" class-name="mono" />
-            <el-table-column prop="sector" label="主进近空域扇区" min-width="175" />
-            <el-table-column label="日均架次" width="92" align="center" class-name="mono">
-              <template #default="{ row }">{{ Math.round(row.dailySorties * (radiusKm / 100)) }}</template>
-            </el-table-column>
-            <el-table-column prop="fleet" label="常驻主力机型" min-width="200" show-overflow-tooltip />
-            <el-table-column label="空域状态" width="102" align="center">
-              <template #default="{ row }">
-                <el-tag size="small" effect="plain" :type="row.status === '高频演训' ? 'danger' : 'success'">
-                  {{ row.status }}
-                </el-tag>
-              </template>
-            </el-table-column>
-          </el-table>
-        </ChartPanel>
-      </el-tab-pane>
-    </el-tabs>
+      <ChartPanel :title="`各空军基地进近空域评估 (${scopedAirports.length})`" note="进近扇区、日均架次与演训运行状态" :accent="ACCENT">
+        <el-table :data="scopedAirports" size="small" height="265">
+          <el-table-column prop="name" label="基地名称" min-width="138" show-overflow-tooltip />
+          <el-table-column prop="icao" label="ICAO" width="70" class-name="mono" />
+          <el-table-column prop="sector" label="主进近空域扇区" min-width="148" show-overflow-tooltip />
+          <el-table-column label="日均架次" width="76" align="center" class-name="mono">
+            <template #default="{ row }">{{ Math.round(row.dailySorties * (radiusKm / 100)) }}</template>
+          </el-table-column>
+          <el-table-column label="空域状态" width="88" align="center">
+            <template #default="{ row }">
+              <el-tag size="small" effect="plain" :type="row.status === '高频演训' ? 'danger' : 'success'">
+                {{ row.status }}
+              </el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+      </ChartPanel>
+    </div>
+
+    <!-- 第三行：典型起降架次明细（全宽表格） -->
+    <div class="ip-result-row">
+      <ChartPanel :title="`典型起降架次明细 (${scopedSorties.length})`" note="点击「定位航迹」在上方 GIS 地图高亮对应起降路径" :accent="ACCENT">
+        <el-table :data="scopedSorties" size="small" max-height="250">
+          <el-table-column prop="name" label="目标编队 / 机型" min-width="175" />
+          <el-table-column prop="takeoffAirport" label="起飞机场" min-width="150" />
+          <el-table-column prop="landingAirport" label="降落机场" min-width="150" />
+          <el-table-column prop="takeoffTime" label="起飞时间" width="142" class-name="mono" />
+          <el-table-column prop="landingTime" label="降落时间" width="142" class-name="mono" />
+          <el-table-column label="操作" width="94" fixed="right" align="center">
+            <template #default="{ row }">
+              <el-button link type="primary" size="small" @click="focusSortie(row)">
+                {{ highlightedSortieId === row.id ? '取消高亮' : '定位航迹' }}
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </ChartPanel>
+    </div>
   </div>
 </template>
 
@@ -71,19 +86,27 @@ import { ElMessage } from 'element-plus'
 import AMapGis from '../AMapGis.vue'
 import EChart from '../EChart.vue'
 import ChartPanel from '../ChartPanel.vue'
-import { AIRPORT_BASES } from '../../store/tasks.js'
-import { TOOLTIP } from '../../utils/chart.js'
+import { HOURS, mulberry32 } from '../../data/world.js'
+import { AIRPORT_BASES, getTaskAreas } from '../../store/tasks.js'
+import { TOOLTIP, GRID, legend, catAxis, valAxis, barSeries } from '../../utils/chart.js'
 
 const ACCENT = '#38bdf8'
+const TIDE_GRANULARITIES = [
+  { value: 'hour', label: '按时' },
+  { value: 'day', label: '按天' },
+  { value: 'week', label: '按周' },
+  { value: 'month', label: '按月' },
+]
+
 const props = defineProps({
   task: { type: Object, required: true },
 })
 
-const tab = ref('sorties')
 const highlightedSortieId = ref('')
+const tideGranularity = ref('hour')
 watch(() => props.task?.id, () => {
-  tab.value = 'sorties'
   highlightedSortieId.value = ''
+  tideGranularity.value = 'hour'
 })
 
 const SORTIE_ROWS = [
@@ -139,14 +162,15 @@ function buildCirclePolygon(lon, lat, rKm) {
   return pts
 }
 
-const airportCircles = computed(() =>
-  scopedAirports.value.map((ap) => ({
+const airportCircles = computed(() => [
+  ...scopedAirports.value.map((ap) => ({
     name: `${ap.name} (${radiusKm.value}km)`,
     kind: ap.status === '高频演训' ? 'task' : 'normal',
     color: ap.status === '高频演训' ? '#ef7777' : '#38bdf8',
     coords: buildCirclePolygon(ap.lon, ap.lat, radiusKm.value),
-  }))
-)
+  })),
+  ...getTaskAreas(props.task),
+])
 
 const airportPoints = computed(() =>
   scopedAirports.value.map((ap) => ({
@@ -192,6 +216,76 @@ const chartOption = computed(() => ({
   ],
 }))
 
+// 基地起降潮汐多粒度序列（按时 / 按天 / 按周 / 按月）
+const tideBundle = computed(() => {
+  const rand = mulberry32(20261130)
+  const pad = (n) => String(n).padStart(2, '0')
+  const baseScale = Math.max(0.35, (scopedAirports.value.length / AIRPORT_BASES.length) * (radiusKm.value / 100))
+
+  const hourDep = HOURS.map((h) => {
+    const hr = Number(h)
+    const p1 = Math.exp(-((hr - 8) ** 2) / 5) * 32
+    const p2 = Math.exp(-((hr - 14) ** 2) / 7) * 20
+    return Math.max(1, Math.round((p1 + p2 + rand() * 4) * baseScale))
+  })
+  const hourArr = HOURS.map((h) => {
+    const hr = Number(h)
+    const p1 = Math.exp(-((hr - 10.5) ** 2) / 6) * 22
+    const p2 = Math.exp(-((hr - 16) ** 2) / 6.5) * 30
+    return Math.max(1, Math.round((p1 + p2 + rand() * 4) * baseScale))
+  })
+
+  const dayLabels = Array.from({ length: 30 }, (_, i) => `11-${pad(i + 1)}`)
+  const dayDep = dayLabels.map((_, i) => {
+    const wk = (i + 1) % 7 === 5 || (i + 1) % 7 === 6 ? 0.65 : 1.05
+    return Math.max(4, Math.round((46 + rand() * 26) * wk * baseScale))
+  })
+  const dayArr = dayDep.map((v) => Math.max(3, Math.round(v * (0.9 + rand() * 0.16))))
+
+  const weekLabels = Array.from({ length: 12 }, (_, i) => `第${i + 1}周`)
+  const weekDep = weekLabels.map((_, i) => Math.max(24, Math.round((290 + rand() * 88) * (1 + Math.sin(i * 0.5) * 0.16) * baseScale)))
+  const weekArr = weekDep.map((v) => Math.max(22, Math.round(v * (0.92 + rand() * 0.1))))
+
+  const monthLabels = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']
+  const monthDep = [980, 1120, 1060, 1190, 1260, 1340].map((v) => Math.max(80, Math.round(v * baseScale)))
+  const monthArr = monthDep.map((v) => Math.max(75, Math.round(v * (0.94 + rand() * 0.08))))
+
+  return {
+    hour: { labels: HOURS, dep: hourDep, arr: hourArr },
+    day: { labels: dayLabels, dep: dayDep, arr: dayArr },
+    week: { labels: weekLabels, dep: weekDep, arr: weekArr },
+    month: { labels: monthLabels, dep: monthDep, arr: monthArr },
+  }
+})
+
+const tideNote = computed(() => {
+  if (tideGranularity.value === 'day') return '按自然日统计近 30 日基地起飞与降落架次'
+  if (tideGranularity.value === 'week') return '按自然周统计每周基地起飞与降落架次'
+  if (tideGranularity.value === 'month') return '按月统计各月基地起飞与降落架次'
+  return '按 00–23 时统计基地起飞与降落潮汐分布'
+})
+
+const tideOption = computed(() => {
+  const g = tideGranularity.value
+  const src = tideBundle.value[g] || tideBundle.value.hour
+  const axisOpt = g === 'hour'
+    ? { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }
+    : g === 'day'
+      ? { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
+      : { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+  return {
+    tooltip: { ...TOOLTIP },
+    legend: legend(),
+    grid: { ...GRID, left: 48 },
+    xAxis: catAxis(src.labels, axisOpt),
+    yAxis: valAxis('架次'),
+    series: [
+      barSeries('起飞架次', src.dep, '#38bdf8'),
+      barSeries('降落架次', src.arr, '#17c7bb'),
+    ],
+  }
+})
+
 function focusSortie(row) {
   if (highlightedSortieId.value === row.id) {
     highlightedSortieId.value = ''
@@ -201,3 +295,12 @@ function focusSortie(row) {
   ElMessage.success(`已在地图高亮「${row.name}」起降航迹`)
 }
 </script>
+
+<style scoped>
+.ap-row--gis {
+  grid-template-columns: 1.45fr 1fr;
+}
+.ap-gis-box {
+  min-height: 350px;
+}
+</style>

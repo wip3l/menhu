@@ -9,82 +9,85 @@
       </div>
     </div>
 
-    <el-tabs v-model="tab" class="ip-result-tabs">
-      <!-- 1. 主要航线聚类与空间分布 -->
-      <el-tab-pane label="主要航线生成与空间分布" name="routes">
-        <div class="rt-cat-bar">
-          <button
-            type="button"
-            class="rt-cat-btn"
-            :class="{ 'is-active': !categoryFilter }"
-            @click="categoryFilter = ''"
-          >
-            全部航线 <b>{{ taskScopedRoutes.length }}</b>
-          </button>
-          <button
-            v-for="s in categoryStats"
-            :key="s.key"
-            type="button"
-            class="rt-cat-btn"
-            :class="{ 'is-active': categoryFilter === s.key }"
-            @click="categoryFilter = categoryFilter === s.key ? '' : s.key"
-          >
-            <i class="rt-dot" :style="{ background: CATEGORY_COLOR[s.key] }"></i>
-            {{ s.key }} <b>{{ s.count }}</b>
-          </button>
-        </div>
+    <!-- 航线归口快速筛选条 -->
+    <div class="rt-cat-bar">
+      <button
+        type="button"
+        class="rt-cat-btn"
+        :class="{ 'is-active': !categoryFilter }"
+        @click="categoryFilter = ''"
+      >
+        全部航线 <b>{{ taskScopedRoutes.length }}</b>
+      </button>
+      <button
+        v-for="s in categoryStats"
+        :key="s.key"
+        type="button"
+        class="rt-cat-btn"
+        :class="{ 'is-active': categoryFilter === s.key }"
+        @click="categoryFilter = categoryFilter === s.key ? '' : s.key"
+      >
+        <i class="rt-dot" :style="{ background: CATEGORY_COLOR[s.key] }"></i>
+        {{ s.key }} <b>{{ s.count }}</b>
+      </button>
+    </div>
 
-        <div class="ip-charts cols-2" style="grid-template-columns: 1.6fr 1fr">
-          <div class="ip-gis-wrap" style="min-height: 400px">
-            <AMapGis :areas="taskAreas" :tracks="routeTracks" :points="airportPoints" height="100%" />
-            <span class="ip-gis-tag">点击右侧航线可高亮查看空间走向</span>
-          </div>
-          <ChartPanel title="聚类航线清单" note="按入航线 / 任务航线 / 出航线归口" :accent="ACCENT">
-            <el-table
-              :data="visibleRoutes"
-              height="310"
-              size="small"
-              highlight-current-row
-              @row-click="(r) => (highlightedId = highlightedId === r.id ? '' : r.id)"
+    <!-- 第一行：GIS 空间分布 + 聚类航线清单 -->
+    <div class="ip-charts cols-2 ip-result-row rt-row--gis">
+      <div class="ip-gis-wrap rt-gis-box">
+        <AMapGis :areas="taskAreas" :tracks="routeTracks" :points="airportPoints" height="100%" />
+        <span class="ip-gis-tag">点击右侧航线可高亮查看空间走向</span>
+      </div>
+      <ChartPanel title="聚类航线清单" note="按入航线 / 任务航线 / 出航线归口，点击行高亮对应航线" :accent="ACCENT">
+        <el-table
+          :data="visibleRoutes"
+          height="320"
+          size="small"
+          highlight-current-row
+          @row-click="(r) => (highlightedId = highlightedId === r.id ? '' : r.id)"
+        >
+          <el-table-column prop="id" label="编号" width="68" class-name="mono" />
+          <el-table-column prop="name" label="航线名称" min-width="145" show-overflow-tooltip />
+          <el-table-column label="归口" width="82" align="center">
+            <template #default="{ row }">
+              <el-tag size="small" effect="plain" :type="CATEGORY_TAG[row.category]">{{ row.category }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="useCount" label="使用频次" width="80" align="center" class-name="mono" />
+        </el-table>
+      </ChartPanel>
+    </div>
+
+    <!-- 第二行：航线启用频次分布（按时/按天/按周/按月） + 典型航线使用频次对比 -->
+    <div class="ip-charts cols-2 ip-result-row">
+      <ChartPanel title="航线启用频次分布" :note="usageGranNote" is-chart :accent="ACCENT">
+        <template #extra>
+          <div class="ip-gran-switch" role="group" aria-label="航线启用时间粒度">
+            <button
+              v-for="opt in USAGE_GRANULARITIES"
+              :key="opt.value"
+              type="button"
+              :class="{ 'is-active': usageGranularity === opt.value }"
+              @click="usageGranularity = opt.value"
             >
-              <el-table-column prop="id" label="编号" width="68" class-name="mono" />
-              <el-table-column prop="name" label="航线名称" min-width="145" show-overflow-tooltip />
-              <el-table-column label="归口" width="82" align="center">
-                <template #default="{ row }">
-                  <el-tag size="small" effect="plain" :type="CATEGORY_TAG[row.category]">{{ row.category }}</el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column prop="useCount" label="使用频次" width="80" align="center" class-name="mono" />
-            </el-table>
-            <p class="ip-conclusion" style="margin-top: 10px">
-              共提取符合条件的典型航线 {{ taskScopedRoutes.length }} 条（入航线 {{ categoryCount['入航线'] || 0 }}、任务航线 {{ categoryCount['任务航线'] || 0 }}、出航线 {{ categoryCount['出航线'] || 0 }}），入航线与出航线形成稳定的基地—任务区往返走廊。
-            </p>
-          </ChartPanel>
-        </div>
-      </el-tab-pane>
+              {{ opt.label }}
+            </button>
+          </div>
+        </template>
+        <EChart :option="usageHourOption" :height="265" />
+      </ChartPanel>
 
-      <!-- 2. 航线使用规律 -->
-      <el-tab-pane label="航线使用规律" name="usage">
-        <div class="ip-charts cols-2">
-          <ChartPanel title="典型航线使用频次对比" is-chart :accent="ACCENT">
-            <EChart :option="usageOption" :height="265" />
-          </ChartPanel>
-          <ChartPanel title="航线启用时段分布（00–23时）" is-chart :accent="ACCENT">
-            <EChart :option="usageHourOption" :height="265" />
-          </ChartPanel>
-          <ChartPanel title="各航线主力机型构成" is-chart :accent="ACCENT">
-            <EChart :option="usageTypeOption" :height="255" />
-          </ChartPanel>
-          <ChartPanel title="航线使用规律研判摘要" :accent="ACCENT">
-            <p class="ip-conclusion">
-              1. 主力通道 RT-01（卡萨布兰卡—A1）与 RT-03（乌季达—B1）使用频次居首，承担超过 52% 的任务进出流量；
-              2. 高峰出动窗口集中在 08:00–11:00 与 14:00–16:00，与时间规律分析结果高度一致；
-              3. 战斗机与电子战飞机主要依托入/出航线高空快穿，无人机则多在任务区内形成长航时往返扫描航路。
-            </p>
-          </ChartPanel>
-        </div>
-      </el-tab-pane>
-    </el-tabs>
+      <ChartPanel title="典型航线使用频次对比" note="按航线编号对比累计启用航次" is-chart :accent="ACCENT">
+        <EChart :option="usageOption" :height="265" />
+      </ChartPanel>
+    </div>
+
+    <!-- 第三行：各航线主力机型构成（全宽展示避免航线名称挤压） -->
+    <div class="ip-result-row">
+      <ChartPanel title="各航线主力机型构成" note="展示典型航线上的多目标类型堆叠航次分布" is-chart :accent="ACCENT">
+        <EChart :option="usageTypeOption" :height="245" />
+      </ChartPanel>
+    </div>
   </div>
 </template>
 
@@ -101,27 +104,35 @@ import {
   ROUTES,
   ROUTE_CATEGORIES,
   TASK_AREAS,
+  mulberry32,
   routeCategory,
 } from '../../data/world.js'
+import { getTaskAreas } from '../../store/tasks.js'
 import { PALETTE, TOOLTIP, GRID, legend, catAxis, valAxis, barSeries } from '../../utils/chart.js'
 
 const ACCENT = '#7e5cf3'
 const CATEGORY_TAG = { 入航线: 'primary', 任务航线: 'success', 出航线: 'warning' }
 const CATEGORY_COLOR = { 入航线: '#64b8ff', 任务航线: '#17c7bb', 出航线: '#e6b01d' }
+const USAGE_GRANULARITIES = [
+  { value: 'hour', label: '按时' },
+  { value: 'day', label: '按天' },
+  { value: 'week', label: '按周' },
+  { value: 'month', label: '按月' },
+]
 
 const props = defineProps({
   task: { type: Object, required: true },
 })
 
 const data = routePatternsData()
-const tab = ref('routes')
 const categoryFilter = ref('')
 const highlightedId = ref('')
+const usageGranularity = ref('hour')
 
 watch(() => props.task?.id, () => {
-  tab.value = 'routes'
   categoryFilter.value = ''
   highlightedId.value = ''
+  usageGranularity.value = 'hour'
 })
 
 const taskScopedRoutes = computed(() => {
@@ -134,7 +145,6 @@ const taskScopedRoutes = computed(() => {
     if (minSorties > 0 && r.useCount < minSorties) return false
     if (areaIds.length && r.from && r.to) {
       const hitArea = areaIds.includes(r.from) || areaIds.includes(r.to) || areaIds.includes(r.areaId)
-      // 若任务限定了区域，优先展示命中的航线；若未命中则保留全部避免空表
       if (!hitArea && areaIds.some((id) => ALL_ROUTE_CATEGORIES.some((x) => x.from === id || x.to === id || x.areaId === id))) {
         return false
       }
@@ -166,7 +176,10 @@ const kpis = computed(() => [
   { label: '累计统计航程', value: data.overview.totalDist, note: `聚类最小航次阈值 ≥ ${props.task?.params?.minSorties || 15}`, color: '#e6b01d' },
 ])
 
-const taskAreas = TASK_AREAS
+const taskAreas = computed(() => {
+  const list = getTaskAreas(props.task)
+  return list.length ? list : TASK_AREAS
+})
 const airportPoints = AIRPORTS.slice(0, 8).map((a) => ({ name: a.name.replace(/空军基地.*$/, ''), lon: a.lon, lat: a.lat, kind: 'airport' }))
 
 const routeTracks = computed(() =>
@@ -185,20 +198,66 @@ const routeTracks = computed(() =>
   })
 )
 
+const usageSeriesBundle = computed(() => {
+  const rand = mulberry32(20260922)
+  const pad = (n) => String(n).padStart(2, '0')
+  const scale = Math.max(0.4, Math.min(1.1, visibleRoutes.value.length / Math.max(1, ALL_ROUTE_CATEGORIES.length)))
+  const dayLabels = Array.from({ length: 30 }, (_, i) => `09-${pad(i + 1)}`)
+  const dayVals = dayLabels.map((_, i) => {
+    const wk = (i + 1) % 7 === 5 || (i + 1) % 7 === 6 ? 0.65 : 1.05
+    return Math.max(1, Math.round((8 + rand() * 11) * wk * scale))
+  })
+  const weekLabels = Array.from({ length: 12 }, (_, i) => `第${i + 1}周`)
+  const weekVals = weekLabels.map((_, i) => Math.max(5, Math.round((34 + rand() * 22) * (1 + Math.sin(i * 0.5) * 0.18) * scale)))
+  const monthLabels = ['2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09']
+  const monthVals = [62, 74, 88, 96, 84, 92].map((v) => Math.max(10, Math.round(v * scale)))
+  return {
+    day: { labels: dayLabels, values: dayVals },
+    week: { labels: weekLabels, values: weekVals },
+    month: { labels: monthLabels, values: monthVals },
+  }
+})
+
+const usageGranNote = computed(() => {
+  if (usageGranularity.value === 'day') return '按自然日统计近 30 天航线启用次数'
+  if (usageGranularity.value === 'week') return '按自然周统计每周航线启用次数'
+  if (usageGranularity.value === 'month') return '按月统计各月航线启用次数'
+  return '按 00–23 时统计航线启用频次分布'
+})
+
+const usageHourOption = computed(() => {
+  const g = usageGranularity.value
+  let xLabels = HOURS
+  let vals = data.routeUsage.hourMain
+  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }
+  if (g === 'day') {
+    xLabels = usageSeriesBundle.value.day.labels
+    vals = usageSeriesBundle.value.day.values
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
+  } else if (g === 'week') {
+    xLabels = usageSeriesBundle.value.week.labels
+    vals = usageSeriesBundle.value.week.values
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+  } else if (g === 'month') {
+    xLabels = usageSeriesBundle.value.month.labels
+    vals = usageSeriesBundle.value.month.values
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+  }
+  return {
+    tooltip: { ...TOOLTIP },
+    grid: { ...GRID, left: 46 },
+    xAxis: catAxis(xLabels, axisOpt),
+    yAxis: valAxis('使用次数'),
+    series: [barSeries('航线启用次数', vals, '#64b8ff')],
+  }
+})
+
 const usageOption = computed(() => ({
   tooltip: { ...TOOLTIP },
-  grid: { ...GRID, bottom: 56 },
+  grid: { ...GRID, bottom: 42 },
   xAxis: catAxis(ROUTES.map((r) => r.id), { axisLabel: { color: '#8b9cb0', fontSize: 11 } }),
   yAxis: valAxis('使用次数'),
   series: [barSeries('使用频次', ROUTES.map((r) => r.useCount), ACCENT)],
-}))
-
-const usageHourOption = computed(() => ({
-  tooltip: { ...TOOLTIP },
-  grid: { ...GRID, left: 46 },
-  xAxis: catAxis(HOURS, { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }),
-  yAxis: valAxis('使用次数'),
-  series: [barSeries('航线启用次数', data.routeUsage.hourMain, '#64b8ff')],
 }))
 
 const usageTypeOption = computed(() => {
@@ -206,8 +265,8 @@ const usageTypeOption = computed(() => {
   return {
     tooltip: { ...TOOLTIP },
     legend: legend(),
-    grid: { ...GRID, bottom: 56 },
-    xAxis: catAxis(ts.routes, { axisLabel: { color: '#8b9cb0', fontSize: 11 } }),
+    grid: { ...GRID, bottom: 42 },
+    xAxis: catAxis(ts.routes, { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }),
     yAxis: valAxis('使用次数'),
     series: ts.types.map((tp, i) => ({
       name: tp,
@@ -215,7 +274,7 @@ const usageTypeOption = computed(() => {
       stack: 'total',
       data: ts.data.map((d) => d[i]),
       itemStyle: { color: PALETTE[i % PALETTE.length] },
-      barMaxWidth: 28,
+      barMaxWidth: 32,
     })),
   }
 })
@@ -227,7 +286,7 @@ const usageTypeOption = computed(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  flex-shrink: 0;
 }
 .rt-cat-btn {
   display: inline-flex;
@@ -255,5 +314,11 @@ const usageTypeOption = computed(() => {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+.rt-row--gis {
+  grid-template-columns: 1.55fr 1fr;
+}
+.rt-gis-box {
+  min-height: 365px;
 }
 </style>

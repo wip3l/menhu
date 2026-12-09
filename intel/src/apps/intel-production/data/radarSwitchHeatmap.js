@@ -503,6 +503,13 @@ export function evaluateSessionSpatial(session, scopeAreas) {
   return { onIn, offIn, onHit, offHit, relation }
 }
 
+const RADAR_RULE_FIELDS = [
+  ...RADAR_SWITCH_FIELDS,
+  { key: 'type', label: '载机类型', type: 'enum', read: (r) => r.targetType },
+  { key: 'radarMode', label: '雷达工作模式', type: 'enum', read: (r) => r.mode },
+  { key: 'cluster', label: '活动走廊', type: 'text', read: (r) => r.corridor },
+]
+
 /**
  * 综合查询雷达开关机热力（支持：事件模式 + 区域空间关系 + 通用搜索关键词/嵌套条件树 + 时间范围）
  */
@@ -518,7 +525,7 @@ export function queryRadarSwitchHeatmap({
   const start = Array.isArray(timeRange) && timeRange[0] ? timeRange[0] : ''
   const end = Array.isArray(timeRange) && timeRange[1] ? timeRange[1] : ''
   const matchKeyword = compileKeywordMatcher(keyword, RADAR_SWITCH_FIELDS)
-  const matchRules = compileRuleMatcher(rules, RADAR_SWITCH_FIELDS)
+  const matchRules = compileRuleMatcher(rules, RADAR_RULE_FIELDS)
 
   const validAreas = Array.isArray(areas) ? areas.filter((a) => a?.coords?.length >= 3) : []
   const scopeSet = Array.isArray(scopeAreaIds) && scopeAreaIds.length ? new Set(scopeAreaIds) : null

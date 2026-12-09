@@ -588,6 +588,47 @@
   color: #f6a0a0;
 }
 
+/* 结果页统一单页行容器与时间粒度切换条 */
+.ip-result-row {
+  flex-shrink: 0;
+}
+.ip-section-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 0;
+  flex-shrink: 0;
+}
+.ip-gran-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid #243b57;
+  border-radius: 4px;
+  background: #081322;
+  gap: 2px;
+}
+.ip-gran-switch button {
+  height: 20px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #8b9cb0;
+  font-size: 11px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.ip-gran-switch button:hover:not(.is-active) {
+  color: #e2ecf5;
+}
+.ip-gran-switch button.is-active {
+  background: color-mix(in srgb, var(--ip-accent, #64b8ff) 24%, transparent);
+  color: color-mix(in srgb, var(--ip-accent, #64b8ff) 78%, #ffffff);
+  font-weight: 500;
+}
+
 @media (max-width: 1360px) {
   .ip-type-strip {
     grid-template-columns: repeat(4, minmax(0, 1fr));

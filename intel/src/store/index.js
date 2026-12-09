@@ -10,10 +10,9 @@ export const appStore = reactive({
   theme: 'dark',
   isDark: true,
   curModule: null,
-  // 精简左侧导览：统一分析任务中心 + 监测区域管理（不再按专题分拆任务创建）
+  // 精简左侧导览：分析任务与监测区域已合并，监测区域随任务配置不再单独维护
   navigationList: [
     { key: 'taskCenter', to: '/intel/tasks', icon: 'icon-task-management', title: '分析任务' },
-    { key: 'areaManage', to: '/intel/areas', icon: 'icon-gis-service', title: '监测区域' },
   ],
   initApp() {
     watch(

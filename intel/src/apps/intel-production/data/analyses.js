@@ -36,9 +36,9 @@ export function timePatternsData() {
   const hourCompare = hourDistWithPeaks(0x71b, 0.82)
   const dayCount = 30
   const days = Array.from({ length: dayCount }, (_, i) => ds(9, Math.min(30, i + 1)))
-  const daily = Array.from({ length: dayCount }, () => r(2, 14))
+  const daily = Array.from({ length: dayCount }, () => Math.round(6 + r() * 12))
   const monthly = [186, 203, 241, 268, 229, 259]
-  const weekday = WEEKDAYS.map(() => r(150, 220))
+  const weekday = WEEKDAYS.map(() => Math.round(150 + r() * 70))
   const durationBuckets = ['<30 分钟', '30-60 分钟', '1-2 小时', '2-4 小时', '>4 小时']
   const durations = [96, 188, 342, 401, 259]
   const intervalBuckets = ['<1 小时', '1-6 小时', '6-24 小时', '1-3 天', '>3 天']
@@ -418,8 +418,8 @@ export function airportOpsData(airportId = 'AP-CMN') {
   const depHour = hourDistWithPeaks(0x45, 0.6, [[8, 100, 5], [13, 46, 9]])
   const arrHour = hourDistWithPeaks(0x46, 0.55, [[15, 100, 6], [11, 60, 8]]).map((v, i) => (i >= 14 ? Math.round(v * 1.15) : v))
   const days = Array.from({ length: 21 }, (_, i) => ds(9, i + 1))
-  const depDaily = days.map(() => r(1, 7))
-  const arrDaily = days.map(() => r(1, 6))
+  const depDaily = days.map(() => Math.round(1 + r() * 6))
+  const arrDaily = days.map(() => Math.round(1 + r() * 5))
   const records = Array.from({ length: 16 }, (_, i) => {
     const t = TARGETS[(i * 5 + 4) % TARGETS.length]
     const other = AIRPORTS[(i * 3 + 1) % AIRPORTS.length]

@@ -1,6 +1,6 @@
 <template>
   <div class="usb-bar" role="group" :aria-label="ariaLabel">
-    <div class="usb-search-box" :style="{ width: inputWidth, flex: `0 0 ${inputWidth}` }">
+    <div v-if="showKeyword" class="usb-search-box" :style="{ width: inputWidth, flex: `0 0 ${inputWidth}` }">
       <el-input
         :model-value="keyword"
         size="small"
@@ -28,7 +28,7 @@
       <svg class="usb-ico" viewBox="0 0 24 24" aria-hidden="true">
         <path :d="mdiFilterVariant" />
       </svg>
-      <span>条件筛选</span>
+      <span>{{ buttonLabel }}</span>
       <span v-if="ruleCount > 0" class="usb-badge">{{ ruleCount }}</span>
     </button>
 
@@ -67,6 +67,8 @@ import { countConditions } from '../utils/conditionQuery.js'
 
 const props = defineProps({
   keyword: { type: String, default: '' },
+  showKeyword: { type: Boolean, default: true },
+  buttonLabel: { type: String, default: '条件筛选' },
   rules: { type: Object, default: null },
   fields: { type: Array, required: true },
   presets: { type: Array, default: () => [] },
@@ -83,7 +85,7 @@ const emit = defineEmits(['update:keyword', 'update:rules', 'reset'])
 
 const dialogVisible = ref(false)
 const ruleCount = computed(() => countConditions(props.rules))
-const hasAnyFilter = computed(() => Boolean(props.keyword?.trim()) || ruleCount.value > 0)
+const hasAnyFilter = computed(() => Boolean(props.showKeyword && props.keyword?.trim()) || ruleCount.value > 0)
 
 const openDialog = () => {
   if (props.disabled) return

@@ -9,52 +9,65 @@
       </div>
     </div>
 
-    <el-tabs v-model="tab" class="ip-result-tabs">
-      <!-- 1. 活动时段频次与热力 -->
-      <el-tab-pane label="活动时段与热力分布" name="dist">
-        <div class="ip-charts cols-2">
-          <ChartPanel title="24 小时活动频次分布" :note="compareLabel" is-chart :accent="ACCENT">
-            <EChart :option="hourOption" :height="255" />
-          </ChartPanel>
-          <ChartPanel title="星期 × 小时活动热力矩阵" note="横向为 00–23 时，纵向为周一至周日" is-chart :accent="ACCENT">
-            <EChart :option="heatOption" :height="255" />
-          </ChartPanel>
-          <ChartPanel title="近 30 日活动频次走势" is-chart accent="#17c7bb">
-            <EChart :option="dailyOption" :height="230" />
-          </ChartPanel>
-          <ChartPanel title="月度活动量变化" is-chart accent="#17c7bb">
-            <EChart :option="monthlyOption" :height="230" />
-          </ChartPanel>
-        </div>
-      </el-tab-pane>
+    <!-- 第一行：活动频次分布（支持按时/按天/按周/按月） + 星期×小时热力矩阵 -->
+    <div class="ip-charts cols-2 ip-result-row">
+      <ChartPanel title="活动频次分布" :note="distNote" is-chart :accent="ACCENT">
+        <template #extra>
+          <div class="ip-gran-switch" role="group" aria-label="活动频次时间粒度">
+            <button
+              v-for="opt in DIST_GRANULARITIES"
+              :key="opt.value"
+              type="button"
+              :class="{ 'is-active': distGranularity === opt.value }"
+              @click="distGranularity = opt.value"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </template>
+        <EChart :option="distOption" :height="270" />
+      </ChartPanel>
 
-      <!-- 2. 周期规律与研判结论 -->
-      <el-tab-pane label="周期特征与规律研判" name="cycle">
-        <div class="ip-charts cols-2" style="margin-bottom: 10px">
-          <ChartPanel title="月度活动量与环比变化趋势" is-chart accent="#7e5cf3">
-            <EChart :option="trendOption" :height="270" />
-          </ChartPanel>
-          <ChartPanel title="识别周期规律清单" note="满足重复性条件的周期可沉淀为规律基线" :accent="ACCENT">
-            <el-table :data="data.cycles" height="270" size="small">
-              <el-table-column prop="name" label="周期类型" width="90" />
-              <el-table-column prop="period" label="周期长度" width="96" class-name="mono" />
-              <el-table-column prop="repeats" label="重复次数" width="84" align="center" class-name="mono" />
-              <el-table-column prop="evidence" label="规律支撑依据" min-width="190" show-overflow-tooltip />
-              <el-table-column label="置信度" width="82" align="center">
-                <template #default="{ row }">
-                  <el-tag :type="row.confidence === '稳定' ? 'success' : 'warning'" size="small" effect="plain">
-                    {{ row.confidence }}
-                  </el-tag>
-                </template>
-              </el-table-column>
-            </el-table>
-          </ChartPanel>
-        </div>
-        <ChartPanel title="时间规律研判结论" :accent="ACCENT">
-          <p class="ip-conclusion">{{ data.overview.conclusion }}</p>
-        </ChartPanel>
-      </el-tab-pane>
-    </el-tabs>
+      <ChartPanel title="星期 × 小时活动热力矩阵" note="横向为 00–23 时，纵向为周一至周日" is-chart :accent="ACCENT">
+        <EChart :option="heatOption" :height="270" />
+      </ChartPanel>
+    </div>
+
+    <!-- 第二行：活动量与环比变化趋势（支持按天/按周/按月） + 识别周期规律清单 -->
+    <div class="ip-charts cols-2 ip-result-row">
+      <ChartPanel title="活动量与环比变化趋势" :note="trendNote" is-chart accent="#7e5cf3">
+        <template #extra>
+          <div class="ip-gran-switch" role="group" aria-label="活动趋势时间粒度">
+            <button
+              v-for="opt in TREND_GRANULARITIES"
+              :key="opt.value"
+              type="button"
+              :class="{ 'is-active': trendGranularity === opt.value }"
+              @click="trendGranularity = opt.value"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </template>
+        <EChart :option="trendOption" :height="265" />
+      </ChartPanel>
+
+      <ChartPanel title="识别周期规律清单" note="满足重复性条件的周期可沉淀为规律基线" :accent="ACCENT">
+        <el-table :data="data.cycles" height="265" size="small">
+          <el-table-column prop="name" label="周期类型" width="76" />
+          <el-table-column prop="period" label="周期长度" width="84" class-name="mono" />
+          <el-table-column prop="repeats" label="重复次数" width="74" align="center" class-name="mono" />
+          <el-table-column prop="evidence" label="规律支撑依据" min-width="140" show-overflow-tooltip />
+          <el-table-column label="置信度" width="70" align="center">
+            <template #default="{ row }">
+              <el-tag :type="row.confidence === '稳定' ? 'success' : 'warning'" size="small" effect="plain">
+                {{ row.confidence }}
+              </el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+      </ChartPanel>
+    </div>
   </div>
 </template>
 
@@ -63,32 +76,41 @@ import { computed, ref, watch } from 'vue'
 import EChart from '../EChart.vue'
 import ChartPanel from '../ChartPanel.vue'
 import { timePatternsData } from '../../data/analyses.js'
-import { HOURS } from '../../data/world.js'
-import { COMPARE_MODES } from '../../store/tasks.js'
+import { computeObjectFilterScale } from '../../data/taskFilterSchema.js'
+import { HOURS, mulberry32 } from '../../data/world.js'
+import { getTaskAreas } from '../../store/tasks.js'
 import { TOOLTIP, TOOLTIP_ITEM, GRID, legend, catAxis, valAxis, barSeries, lineSeries, heatVisualMap } from '../../utils/chart.js'
 
 const ACCENT = '#64b8ff'
+const DIST_GRANULARITIES = [
+  { value: 'hour', label: '按时' },
+  { value: 'day', label: '按天' },
+  { value: 'week', label: '按周' },
+  { value: 'month', label: '按月' },
+]
+const TREND_GRANULARITIES = [
+  { value: 'day', label: '按天' },
+  { value: 'week', label: '按周' },
+  { value: 'month', label: '按月' },
+]
+
 const props = defineProps({
   task: { type: Object, required: true },
 })
 
-const tab = ref('dist')
-watch(() => props.task?.id, () => { tab.value = 'dist' })
+const distGranularity = ref('hour')
+const trendGranularity = ref('month')
+watch(() => props.task?.id, () => {
+  distGranularity.value = 'hour'
+  trendGranularity.value = 'month'
+})
 
 const data = timePatternsData()
 
 const filterScale = computed(() => {
-  const p = props.task?.params || {}
-  let s = 1
-  if (p.targetTypes?.length && p.targetTypes.length < 5) s *= 0.4 + p.targetTypes.length * 0.14
-  if (p.targetModels?.length) s *= 0.68
-  if (p.areaIds?.length) s *= 0.76
+  let s = computeObjectFilterScale(props.task)
+  if (getTaskAreas(props.task).length) s *= 0.76
   return Math.max(0.32, Math.min(1, s))
-})
-
-const compareLabel = computed(() => {
-  const found = COMPARE_MODES.find((c) => c.value === props.task?.params?.compareMode)
-  return found && found.value !== 'none' ? `对比维度：${found.label}` : '单时段分布'
 })
 
 const kpis = computed(() => {
@@ -105,20 +127,69 @@ const kpis = computed(() => {
   ]
 })
 
-const hourOption = computed(() => {
+const seriesBundle = computed(() => {
   const s = filterScale.value
-  const showCompare = props.task?.params?.compareMode && props.task.params.compareMode !== 'none'
-  const series = [barSeries('当前时段', data.hourMain.map((v) => Math.max(1, Math.round(v * s))), ACCENT)]
-  if (showCompare) {
-    series.push(barSeries('对比时段', data.hourCompare.map((v) => Math.max(1, Math.round(v * s))), '#e6b01d'))
+  const rand = mulberry32(20260915)
+  const dayLabels = data.daily.labels.map((v) => v.slice(5))
+  const dayValues = data.daily.values.map((v, i) => {
+    const wave = (i + 1) % 7 === 5 || (i + 1) % 7 === 6 ? 0.68 : 1.08
+    return Math.max(2, Math.round((v * 1.4 + rand() * 5) * wave * s))
+  })
+  const weekLabels = Array.from({ length: 12 }, (_, i) => `第${i + 1}周`)
+  const weekValues = weekLabels.map((_, i) => {
+    const wave = 1 + Math.sin(i * 0.52) * 0.2
+    return Math.max(18, Math.round((78 + rand() * 36) * wave * s))
+  })
+  const monthLabels = data.monthly.labels
+  const monthValues = data.monthly.values.map((v) => Math.max(14, Math.round(v * s)))
+
+  return {
+    day: { labels: dayLabels, values: dayValues },
+    week: { labels: weekLabels, values: weekValues },
+    month: { labels: monthLabels, values: monthValues },
   }
+})
+
+const distNote = computed(() => {
+  if (distGranularity.value === 'day') return '按自然日统计近 30 日活动频次'
+  if (distGranularity.value === 'week') return '按自然周统计每周活动频次'
+  if (distGranularity.value === 'month') return '按月统计各月活动频次'
+  return '分析时段内 00–23 时活动频次汇总'
+})
+
+const trendNote = computed(() => {
+  if (trendGranularity.value === 'day') return '按日统计活动量与日环比变化'
+  if (trendGranularity.value === 'week') return '按自然周统计活动量与周环比变化'
+  return '按月统计活动量与月环比变化'
+})
+
+const distOption = computed(() => {
+  const g = distGranularity.value
+  const s = filterScale.value
+  let xLabels = HOURS
+  let vals = data.hourMain.map((v) => Math.max(1, Math.round(v * s)))
+  let axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }
+
+  if (g === 'day') {
+    xLabels = seriesBundle.value.day.labels
+    vals = seriesBundle.value.day.values
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
+  } else if (g === 'week') {
+    xLabels = seriesBundle.value.week.labels
+    vals = seriesBundle.value.week.values
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+  } else if (g === 'month') {
+    xLabels = seriesBundle.value.month.labels
+    vals = seriesBundle.value.month.values
+    axisOpt = { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+  }
+
   return {
     tooltip: { ...TOOLTIP },
-    legend: legend(),
     grid: { ...GRID, left: 46 },
-    xAxis: catAxis(HOURS, { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }),
+    xAxis: catAxis(xLabels, axisOpt),
     yAxis: valAxis('活动次数'),
-    series,
+    series: [barSeries('活动次数', vals, ACCENT)],
   }
 })
 
@@ -129,10 +200,10 @@ const heatOption = computed(() => {
       ...TOOLTIP_ITEM,
       formatter: (p) => `${data.heat.days[p.value[1]]} ${String(p.value[0]).padStart(2, '0')}:00<br/>活动频次：<b>${p.value[2]} 次</b>`,
     },
-    grid: { left: 46, right: 14, top: 14, bottom: 52 },
+    grid: { left: 46, right: 14, top: 14, bottom: 60 },
     xAxis: catAxis(HOURS, { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 1 } }),
     yAxis: catAxis(data.heat.days),
-    visualMap: heatVisualMap(Math.round(120 * s)),
+    visualMap: heatVisualMap(Math.round(120 * s), { orient: 'horizontal', left: 'center', bottom: 4, itemHeight: 110 }),
     series: [
       {
         type: 'heatmap',
@@ -143,39 +214,22 @@ const heatOption = computed(() => {
   }
 })
 
-const dailyOption = computed(() => {
-  const s = filterScale.value
-  return {
-    tooltip: { ...TOOLTIP },
-    grid: { ...GRID },
-    xAxis: catAxis(data.daily.labels, { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 4, formatter: (v) => v.slice(5) } }),
-    yAxis: valAxis('活动次数'),
-    series: [lineSeries('日活动次数', data.daily.values.map((v) => Math.max(1, Math.round(v * s))), '#17c7bb', { areaStyle: { color: 'rgba(23,199,187,0.14)' } })],
-  }
-})
-
-const monthlyOption = computed(() => {
-  const s = filterScale.value
-  return {
-    tooltip: { ...TOOLTIP },
-    grid: { ...GRID },
-    xAxis: catAxis(data.monthly.labels),
-    yAxis: valAxis('活动次数'),
-    series: [barSeries('月活动量', data.monthly.values.map((v) => Math.max(10, Math.round(v * s))), '#17c7bb')],
-  }
-})
-
 const trendOption = computed(() => {
-  const s = filterScale.value
-  const vals = data.monthly.values.map((v) => Math.max(10, Math.round(v * s)))
+  const g = trendGranularity.value
+  const src = seriesBundle.value[g] || seriesBundle.value.month
+  const vals = src.values
+  const axisOpt = g === 'day'
+    ? { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 3 } }
+    : { axisLabel: { color: '#8b9cb0', fontSize: 11, interval: 0 } }
+  const label = g === 'day' ? '日活动量' : g === 'week' ? '周活动量' : '月活动量'
   return {
     tooltip: { ...TOOLTIP },
-    legend: legend(),
-    grid: { ...GRID },
-    xAxis: catAxis(data.monthly.labels),
-    yAxis: [valAxis('月活动量'), valAxis('环比 %', { splitLine: { show: false } })],
+    legend: legend({ left: 'center', right: 'auto', top: 2 }),
+    grid: { ...GRID, top: 44, left: 48, right: 50 },
+    xAxis: catAxis(src.labels, axisOpt),
+    yAxis: [valAxis(label), valAxis('环比 %', { splitLine: { show: false } })],
     series: [
-      lineSeries('月活动量', vals, '#7e5cf3', { areaStyle: { color: 'rgba(126,92,243,0.14)' } }),
+      lineSeries(label, vals, '#7e5cf3', { areaStyle: { color: 'rgba(126,92,243,0.14)' } }),
       lineSeries(
         '环比变化(%)',
         vals.map((v, i, a) => (i === 0 ? null : +(((v - a[i - 1]) / a[i - 1]) * 100).toFixed(1))),
