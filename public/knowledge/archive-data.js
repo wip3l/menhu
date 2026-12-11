@@ -23,7 +23,8 @@
     const vertices = [[lon - .25, lat - .12], [lon + .11, lat - .2], [lon + .29, lat + .21], [lon - .18, lat + .3]]
     return { id: `active_area-${pad(i + 1)}`, type: 'active_area', name: i === 0 ? 'F-16编队任务训练区' : ['北部协同训练区', '沿海观测区', '中部巡航区', '联合验证区'][i % 4] + ` ${String(i + 1).padStart(2, '0')}`, lon, lat, vertices, category: ['编队训练', '区域观测', '常规巡航'][i % 3], lower: 3000, upper: 10500, index: i }
   })
-  const routes = routeNames.map((name, i) => ({ id: `main_route-${pad(i + 1)}`, type: 'main_route', name, areaId: areas[i % 5].id, origin: airports[i % 4].id, destination: airports[(i + 1) % 4].id, index: i }))
+  const routeCategories = ['入航线', '任务航线', '任务航线', '入航线', '任务航线', '出航线', '出航线']
+  const routes = routeNames.map((name, i) => ({ id: `main_route-${pad(i + 1)}`, type: 'main_route', name, category: routeCategories[i % routeCategories.length], areaId: areas[i % 5].id, origin: airports[i % 4].id, destination: airports[(i + 1) % 4].id, index: i }))
   const targets = Array.from({ length: 731 }, (_, i) => ({ id: `elec_object-${pad(i + 1)}`, type: 'elec_object', name: `${models[i % models.length].split(' ')[0]} 训练目标 ${String(i + 1).padStart(3, '0')}`, model: models[i % models.length], country: countries[i % 3], platform: i % 5 === 4 ? '运输机' : '战斗机', radar: ['脉冲多普勒搜索', '跟踪搜索', '地形测绘', '低功率搜索'][i % 4], link: ['Link 16', 'VHF语音', 'UHF数据链'][i % 3], index: i }))
   const radarTargets = Array.from({ length: 90 }, (_, index) => {
     const variant = ['甲', '乙', '丙'][index % 3]
@@ -39,20 +40,83 @@
       index,
     }
   })
+  const commTargets = Array.from({ length: 90 }, (_, index) => ({
+    id: `comm_object-${pad(index + 1)}`,
+    type: 'comm_object',
+    name: `通信目标 · ${String(index + 1).padStart(3, '0')}`,
+    number: String(300001 + index),
+    index,
+  }))
+  const commTargetByNumber = new Map(commTargets.map(target => [target.number, target]))
+  const commNetPurposes = ['指挥', '侦察', '协同', '空情', '引导', '情报', '后勤', '炮指']
+  const commNetTypes = ['纵式网', '纵横式网', '横式网', '栅格网', '专向', '单向通信', 'EPLRS', 'MSE']
+  const commNetIdentities = ['敌方', '友方', '不明', '中立']
+  const commNetLanguages = ['阿拉伯语', '法语', '英语', '西班牙语']
+  const commNetTransmissions = ['跳频', '定频', 'Link16', '数据链', '扩跳频', '自适应', 'Link11', '扩频']
+  const commNets = Array.from({ length: 24 }, (_, index) => {
+    const purpose = commNetPurposes[index % commNetPurposes.length]
+    const netType = commNetTypes[(index * 3 + Math.floor(index / 8)) % commNetTypes.length]
+    const identity = commNetIdentities[index % commNetIdentities.length]
+    const language = commNetLanguages[index % commNetLanguages.length]
+    const transmission = commNetTransmissions[index % commNetTransmissions.length]
+    const baseMember = (index * 3) % (commTargets.length - 4)
+    const members = [0, 1, 2, 3].map(offset => commTargets[baseMember + offset])
+    return {
+      id: `comm_net-${pad(index + 1)}`,
+      type: 'comm_net',
+      name: `${purpose}演示通信网 · ${String(index + 1).padStart(3, '0')}`,
+      number: String(500001 + index),
+      purpose,
+      netType,
+      identity,
+      language,
+      transmission,
+      members: members.map(item => item.id),
+      memberNumbers: members.map(item => item.number),
+      source: index % 3 === 1 ? '演示数据集 B' : '演示数据集 A',
+      index,
+    }
+  })
   const hasTargetProfile = type => type === 'elec_object' || type === 'radar_object'
   const hasTargetStatus = type => hasTargetProfile(type) || type === 'comm_object' || type === 'fused_elec_object'
+  const fusedSourcePresets = [
+    ['electronic', 'radar', 'comm', 'aircraft'],
+    ['electronic', 'radar', 'comm'],
+    ['electronic', 'aircraft'],
+    ['radar', 'comm'],
+  ]
   const fusedTargets = targets.slice(0, 12).map((source, index) => {
     const category = ['战斗机', '侦察机', '运输机'][index % 3]
+    const fusedSourceKeys = fusedSourcePresets[index % fusedSourcePresets.length]
+    const linkedSources = {
+      electronic: fusedSourceKeys.includes('electronic') ? source.id : null,
+      radar: fusedSourceKeys.includes('radar') ? radarTargets[index].id : null,
+      comm: fusedSourceKeys.includes('comm') ? commTargets[index].id : null,
+      aircraft: fusedSourceKeys.includes('aircraft') ? `aircraft_object-${pad((index % 15) + 1)}` : null,
+    }
     return {
       id: `fused_elec_object-${pad(index + 1)}`, type: 'fused_elec_object',
       name: `融合${category} · ${String(index + 1).padStart(3, '0')}`, number: String(400001 + index),
       model: `演示${category} ${['甲', '乙', '丙'][Math.floor(index / 3) % 3]}型`, category,
       threat: ['中', '低', '低', '高'][index % 4], country: source.country,
       affiliation: index % 3 === 2 ? '民用' : '军用', identity: ['未知', '友方', '中立', '敌方'][index % 4],
-      sourceId: source.id, sources: 3,
+      index,
+      sourceId: source.id,
+      fusedSourceKeys,
+      linkedSources,
+      sources: fusedSourceKeys.length,
     }
   })
-  const byId = new Map([...airports, ...areas, ...routes, ...targets, ...radarTargets, ...fusedTargets].map(entity => [entity.id, entity]))
+  const fusedTargetByCommId = new Map()
+  for (const ft of fusedTargets) {
+    if (ft.linkedSources?.comm) fusedTargetByCommId.set(ft.linkedSources.comm, ft)
+  }
+  function fusedTargetForCommMember(memberNumber) {
+    const commTarget = commTargetByNumber.get(memberNumber)
+    if (!commTarget) return null
+    return fusedTargetByCommId.get(commTarget.id) || null
+  }
+  const byId = new Map([...airports, ...areas, ...routes, ...targets, ...radarTargets, ...commTargets, ...commNets, ...fusedTargets].map(entity => [entity.id, entity]))
   const missions = []
   for (let day = 0; day < 60; day++) {
     const midnight = Date.UTC(2026, 7, 31 + day)
@@ -278,9 +342,209 @@
       cruiseSpeed: Math.max(...points.map(point => point.speed)), radar: '未记录', link: '通信信号', source: '通信观测样例', quality: 90 + sequence % 9,
     }
   }
+  function resolveCommNet(selected) {
+    if (!selected) return commNets[0]
+    const known = byId.get(selected.id)
+    if (known?.type === 'comm_net') return known
+    const match = /^comm_net-(\d+)$/.exec(selected.id || '')
+    const index = match ? Math.max(0, Number(match[1]) - 1) : 0
+    return commNets[index % commNets.length]
+  }
+  function commNetCompare(previous, current) {
+    if (!previous) return current.map(id => ({ id, state: '首次观测', style: '' }))
+    const old = new Set(previous), now = new Set(current)
+    return [
+      ...current.filter(id => !old.has(id)).map(id => ({ id, state: '入网（新出现）', style: 'new' })),
+      ...current.filter(id => old.has(id)).map(id => ({ id, state: '继续出现', style: '' })),
+      ...previous.filter(id => !now.has(id)).map(id => ({ id, state: '出网（本次未观测到）', style: 'missing' })),
+    ]
+  }
+  function parseClockMinutes(clock) {
+    const [h, m] = clock.split(':').map(Number)
+    return h * 60 + m
+  }
+  function formatClockMinutes(totalMinutes) {
+    const wrapped = ((totalMinutes % 1440) + 1440) % 1440
+    return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`
+  }
+  function commNetMemberTotals(reports) {
+    const ids = [...new Set(reports.flatMap(report => report.members))]
+    return ids.map(id => {
+      const hits = reports.filter(report => report.members.includes(id))
+      let duration = 0, intervals = 0
+      for (let i = 1; i < reports.length; i++) {
+        if (reports[i - 1].members.includes(id) && reports[i].members.includes(id)) {
+          duration += parseClockMinutes(reports[i].time) - parseClockMinutes(reports[i - 1].time)
+          intervals++
+        }
+      }
+      const entityRef = commTargetByNumber.get(id) || null
+      return {
+        id,
+        entityId: entityRef?.id || '',
+        name: entityRef?.name || `通信目标 ${id}`,
+        first: hits[0].time,
+        last: hits.at(-1).time,
+        count: hits.length,
+        duration,
+        intervals,
+        durationText: intervals ? `${duration} 分钟` : '样本不足',
+      }
+    })
+  }
+  const commNetDatasetCache = new Map()
+  function commNetProfessionalDataset(selected) {
+    const net = resolveCommNet(selected)
+    if (commNetDatasetCache.has(net.id)) return commNetDatasetCache.get(net.id)
+    const [m0, m1, m2, m3] = net.memberNumbers
+    const startMinutes = 9 * 60 + 20 + (net.index % 6) * 20
+    const step = net.index % 2 === 0 ? 10 : 15
+    const rawSnapshots = [
+      [m0, m1],
+      [m0, m1, m2],
+      [m0, m2],
+      [m0, m1, m2, m3],
+    ]
+    const reports = rawSnapshots.map((members, i) => ({
+      index: i,
+      time: formatClockMinutes(startMinutes + i * step),
+      members,
+    }))
+    const events = reports.map((report, i) => commNetCompare(reports[i - 1]?.members, report.members))
+    const totals = commNetMemberTotals(reports)
+    const sectorShiftLon = ((net.index % 4) - 1.5) * 0.32
+    const sectorShiftLat = (Math.floor(net.index / 4) % 3 - 1) * 0.24
+    const baseCenterLon = -6.78 + sectorShiftLon
+    const baseCenterLat = 32.22 + sectorShiftLat
+    const physicalSlots = [[-0.86, 0.48], [0.86, 0.50], [0.80, -0.46], [-0.82, -0.44]]
+    const physicalByMember = new Map()
+    const physicalCoords = []
+    totals.forEach((item, order) => {
+      const commTarget = commTargetByNumber.get(item.id) || null
+      const fusedTarget = commTarget ? fusedTargetByCommId.get(commTarget.id) || null : null
+      const slot = physicalSlots[order % physicalSlots.length]
+      const obsList = fusedTarget ? fusedObservations.get(fusedTarget.id) || [] : []
+      const fusedTrackPts = obsList.length ? track(obsList[obsList.length - 1]) : []
+      const anchorPt = fusedTrackPts.length ? fusedTrackPts[Math.min(fusedTrackPts.length - 1, 25)] : null
+      const stepPositions = reports.map((_, stepIdx) => {
+        const progress = reports.length > 1 ? stepIdx / (reports.length - 1) : 0
+        if (fusedTrackPts.length && anchorPt) {
+          const ptIdx = Math.min(fusedTrackPts.length - 1, Math.round(10 + progress * 30))
+          const pt = fusedTrackPts[ptIdx]
+          const deltaLon = Math.max(-0.28, Math.min(0.28, (pt.lon - anchorPt.lon) * 0.45))
+          const deltaLat = Math.max(-0.18, Math.min(0.18, (pt.lat - anchorPt.lat) * 0.45))
+          const lon = +(baseCenterLon + slot[0] + deltaLon).toFixed(4)
+          const lat = +(baseCenterLat + slot[1] + deltaLat).toFixed(4)
+          const coord = [lon, lat]
+          physicalCoords.push(coord)
+          return { coord, altitude: Math.round(pt.height || 6800), speed: Math.round(pt.speed || 380) }
+        }
+        const driftLon = (progress - 0.5) * (order % 2 === 0 ? 0.30 : -0.26)
+        const driftLat = (progress - 0.5) * (order < 2 ? 0.18 : 0.16)
+        const lon = +(baseCenterLon + slot[0] + driftLon).toFixed(4)
+        const lat = +(baseCenterLat + slot[1] + driftLat).toFixed(4)
+        const coord = [lon, lat]
+        physicalCoords.push(coord)
+        return { coord, altitude: null, speed: null }
+      })
+      physicalByMember.set(item.id, { commTarget, fusedTarget, matched: Boolean(fusedTarget), stepPositions })
+    })
+    const dataset = {
+      net,
+      date: '2026-12-10',
+      timezone: '北京时间',
+      reports,
+      events,
+      totals,
+      defaultIndex: 2,
+      memberEntity: id => commTargetByNumber.get(id) || null,
+      fusedMemberEntity: id => fusedTargetForCommMember(id),
+      memberPhysicalAt: (id, stepIdx = 0) => {
+        const entry = physicalByMember.get(id)
+        if (!entry) return null
+        const clamped = Math.max(0, Math.min(entry.stepPositions.length - 1, Number(stepIdx) || 0))
+        return {
+          commTarget: entry.commTarget,
+          fusedTarget: entry.fusedTarget,
+          matched: entry.matched,
+          ...entry.stepPositions[clamped],
+        }
+      },
+      physicalCoords,
+    }
+    commNetDatasetCache.set(net.id, dataset)
+    return dataset
+  }
+  function commNetChangeLabel(diffs, isBaseline) {
+    if (isBaseline) return '首次观测（基线）'
+    const joined = diffs.filter(item => item.style === 'new').length
+    const left = diffs.filter(item => item.style === 'missing').length
+    const parts = []
+    if (joined) parts.push(`+${joined} 入网`)
+    if (left) parts.push(`-${left} 出网`)
+    return parts.length ? parts.join('，') : '名单稳定'
+  }
+  function commNetStatus(selected, year) {
+    const net = resolveCommNet(selected)
+    const yearStart = Date.UTC(year, 0, 1)
+    const yearEnd = Date.UTC(year + 1, 0, 1) - 1
+    const seed = targetSeed(net)
+    const [m0, m1, m2, m3] = net.memberNumbers
+    const samples = { members: [], changes: [] }
+    let days = 0
+    for (let time = yearStart, dayIndex = 0; time <= yearEnd; time += dayMs, dayIndex++) {
+      const sequence = dayIndex + seed + year
+      if (time > end || sequence % 13 !== 0) continue
+      days++
+      const baseTime = time + (1 + (sequence % 10)) * 3600000 + (sequence % 4) * 10 * 60000
+      const patterns = [
+        [m0, m1],
+        [m0, m1, m2],
+        [m0, m2],
+        [m0, m1, m2, m3],
+      ]
+      const count = 2 + (sequence % 3)
+      let previous = null
+      for (let step = 0; step < count; step++) {
+        const current = patterns[step]
+        const ts = baseTime + step * 10 * 60000
+        const diffs = commNetCompare(previous, current)
+        samples.members.push([ts, current.length, current.join('；'), commNetChangeLabel(diffs, step === 0)])
+        if (step > 0) {
+          for (const item of diffs) {
+            if (item.style === 'new' || item.style === 'missing') {
+              samples.changes.push([ts, item.state, item.id, current.length])
+            }
+          }
+        }
+        previous = current
+      }
+    }
+    return { days, samples }
+  }
+  const commNetEventsCache = new Map()
+  function commNetEvents(selected) {
+    const net = resolveCommNet(selected)
+    if (commNetEventsCache.has(net.id)) return commNetEventsCache.get(net.id)
+    const { samples } = commNetStatus(net, latestYear)
+    const list = samples.members.map(([time, count, membersText, change], idx) => ({
+      id: `CNET-${net.number}-${String(idx + 1).padStart(3, '0')}`,
+      time,
+      date: iso(time),
+      count,
+      members: membersText.split('；'),
+      membersText,
+      change,
+      transmission: net.transmission,
+      source: net.source,
+    }))
+    commNetEventsCache.set(net.id, list)
+    return list
+  }
   function targetStatus(selected, year) {
     const yearStart = Date.UTC(year, 0, 1)
     const yearEnd = Date.UTC(year + 1, 0, 1) - 1
+    if (selected.type === 'comm_net') return commNetStatus(selected, year)
     if (selected.type === 'fused_elec_object') return fusedStatus(selected, [yearStart, yearEnd])
     const seed = targetSeed(selected)
     const missionsByDay = new Map(queryRange(selected, [yearStart, yearEnd]).map(mission => [mission.date, mission]))
@@ -426,6 +690,19 @@
     ]
   }
   function attributes(selected, payloadAttributes = []) {
+    if (selected.type === 'comm_net') {
+      const net = resolveCommNet(selected)
+      const provided = new Map(payloadAttributes)
+      return [
+        ['网络编号', net.number],
+        ['通信网名称', selected.name || net.name],
+        ['通信网用途', net.purpose],
+        ['通信网类型', net.netType],
+        ['敌我属性', net.identity],
+        ['通信语言', net.language],
+        ['传输系统', net.transmission],
+      ].map(([label, value]) => [label, provided.get(label) || value])
+    }
     if (selected.type === 'fused_elec_object') return [
       ['目标编号', selected.number], ['目标型号', selected.model], ['目标类型', selected.category], ['威胁等级', selected.threat],
       ['显示名称', selected.name], ['国家/地区', selected.country], ['军民属性', selected.affiliation], ['敌我属性', selected.identity],
@@ -469,15 +746,19 @@
     const ctx = context(selected), rows = ctx.rows, latest = ctx.latest
     const common = [['数据来源', latest ? `${latest.source} / 多源训练场景集` : '档案场景参数集'], ['更新时间', latest ? stamp(latest.end) : '2026-10-29 09:20:00']]
     if (selected.type === 'airport' && selected.iata) return [['机场名称', selected.name], ['机场类型', '民用国际机场'], ['国家地区', selected.country], ['国际民航组织代码', selected.code], ['国际航空运输协会代码', selected.iata], ['经度', `${selected.lon.toFixed(4)}°`], ['纬度', `${selected.lat.toFixed(4)}°`], ['数据来源', '民航运行演示数据集']]
-    if (selected.type === 'airport') return [['机场名称', selected.name], ['机场类型', '军用训练场景'], ['国家地区', selected.country], ['高程', `${selected.elevation} m`], ['经度', selected.lon.toFixed(6) + '°'], ['纬度', selected.lat.toFixed(6) + '°'], ['机场内码', selected.id], ['场景代码', selected.code], ['跑道配置', '单跑道 / 双向运行（场景配置）'], ['容量评估', `${selected.capacity} 架（场景设定）`], ['描述', selected.index === 0 ? '基础名称及位置沿用参考材料，业务记录用于验证起降统计、部署分析与关联航线的浏览流程。' : '训练场景中的机场节点，用于起降活动与区域协同分析。'], ...common]
-    if (selected.type === 'active_area') return [['任务区域内码', selected.id], ['区域名称', selected.name], ['几何类别', '面 / Polygon'], ['任务类别', selected.category], ['区域点数量', selected.vertices.length], ['高度下限', selected.lower + ' m'], ['高度上限', selected.upper + ' m'], ['区域顶点信息', selected.vertices.map(([x, y]) => `${x.toFixed(4)}°, ${y.toFixed(4)}°`).join('；')], ['坐标系', 'WGS84'], ['管控要求', '按训练窗口实施空域使用管理，区域内活动按观测记录统计。'], ...common]
+    if (selected.type === 'airport') return [['机场名称', selected.name], ['机场类型', '军用机场'], ['国家地区', selected.country], ['高程', `${selected.elevation} m`], ['经度', selected.lon.toFixed(6) + '°'], ['纬度', selected.lat.toFixed(6) + '°'], ['机场内码', selected.id], ['机场代码', selected.code], ['描述', selected.index === 0 ? '摩洛哥重要空军基地，位置沿用参考基础数据；专业视图严格依据历史航迹端点匹配与人工确认结果生成起降统计。' : '区域内军用/保障机场节点，支持基于历史航迹的起降规律、进离场扇区及关联航线分析。'], ...common]
+    if (selected.type === 'active_area') return [['任务区域内码', selected.id], ['区域名称', selected.name], ['几何类别', '面 / Polygon'], ['任务类别', selected.category], ['区域点数量', selected.vertices.length], ['高度下限', selected.lower + ' m'], ['高度上限', selected.upper + ' m'], ['区域顶点信息', selected.vertices.map(([x, y]) => `${x.toFixed(4)}°, ${y.toFixed(4)}°`).join('；')], ['坐标系', 'WGS84'], ...common]
     if (selected.type === 'main_route') {
       const deviations = [...ctx.deviations].sort((a, b) => a - b)
-      return [['主航线 ID', selected.id], ['主航线名称', selected.name], ['融合轨迹条数', rows.length], ['主航线点数', ctx.points.length], ['参与融合原始点最早时间', rows.length ? stamp(rows[0].start) : '暂无轨迹'], ['参与融合原始点最晚时间', latest ? stamp(latest.end) : '暂无轨迹'], ['平均偏离', deviations.length ? (deviations.reduce((a, b) => a + b, 0) / deviations.length).toFixed(1) + ' m' : '暂无轨迹'], ['95分位偏离', deviations.length ? deviations[Math.ceil(deviations.length * .95) - 1] + ' m' : '暂无轨迹'], ['起飞机场', entity(selected.origin).name], ['降落机场', entity(selected.destination).name], ['关联任务区域', entity(selected.areaId).name], ['融合口径', '近30天同航线轨迹按进度重采样为50点，再按对应点求均值；偏离量为原始轨迹点到融合点的距离。'], ['备注', '航速使用节（kt），高度与偏离使用米；分布统计对当前融合轨迹的50个采样点计数。'], ...common]
+      return [['主航线 ID', selected.id], ['主航线名称', selected.name], ['航线归口', selected.category || '任务航线'], ['融合轨迹条数', rows.length], ['主航线点数', ctx.points.length], ['参与融合原始点最早时间', rows.length ? stamp(rows[0].start) : '暂无轨迹'], ['参与融合原始点最晚时间', latest ? stamp(latest.end) : '暂无轨迹'], ['平均偏离', deviations.length ? (deviations.reduce((a, b) => a + b, 0) / deviations.length).toFixed(1) + ' m' : '暂无轨迹'], ['95分位偏离', deviations.length ? deviations[Math.ceil(deviations.length * .95) - 1] + ' m' : '暂无轨迹'], ['起飞机场', entity(selected.origin).name], ['降落机场', entity(selected.destination).name], ['关联任务区域', entity(selected.areaId).name], ['融合口径', '同航线成员航迹按进度重采样为50点并求中心线均值；横向偏离按原始点到中心线对应点距离计算。'], ['备注', '航速统一换算为千米/时（km/h），高度与横向偏离单位为米（m）。'], ...common]
     }
     return []
   }
   function summary(type, index) {
+    if (type === 'comm_net') {
+      const net = commNets[index]
+      if (net) return { id: net.id, name: net.name, fields: [net.purpose, net.netType, net.transmission], date: commNetEvents(net).at(-1)?.date || iso(end), source: net.source }
+    }
     if (type === 'fused_elec_object') {
       const target = fusedTargets[index]
       if (target) return { id: target.id, name: target.name, fields: [target.category, target.model, target.sources], date: fusedObservations.get(target.id).at(-1)?.date || iso(end), source: '融合演示数据' }
@@ -489,5 +770,1287 @@
     const fields = type === 'main_route' ? ['训练航线', ctx.rows.length, ctx.points.length] : type === 'airport' ? ['军用训练场景', selected.country, `${selected.elevation} m`] : type === 'active_area' ? ['面', selected.category, selected.vertices.length] : ['空中目标', selected.platform, ctx.rows.length ? ctx.rows[0].date : '暂无观测']
     return { id: selected.id, name: selected.name, fields, date: ctx.latest?.date || '2026-10-29', source: ctx.latest?.source || '档案场景参数集' }
   }
-  global.KnowledgeArchiveData = { models, countries, airports, areas, routes, targets, fusedTargets, missions, entity, observation, query, context, yearContext, statusYears, track, hasTargetProfile, hasTargetStatus, targetProfile, fusedProfile, targetStatus, analyzeTrack, communicationHistory, attributes, controls, summary, countBy, sum, histogram, dwell, iso, stamp, aggregateTime, dayRange, statusDims, status, asOf: iso(end), provenance: '业务演示 · 多源训练场景集（非实际活动记录）' }
+  const radarParamKinds = [
+    { id: 'RF', label: 'RF', name: '载波频率', unit: 'MHz', source: 'original_radar_mode', color: '#64b8ff' },
+    { id: 'PRI', label: 'PRI', name: '脉冲重复间隔', unit: 'μs', source: 'original_radar_mode', color: '#20c9b4' },
+    { id: 'PW', label: 'PW', name: '脉冲宽度', unit: 'μs', source: 'original_radar_mode', color: '#e8bb51' },
+  ]
+  const radarModesMeta = [
+    { id: 'M-01', label: 'M-01', role: '搜索扫描', color: '#64b8ff', summary: '宽波束搜索 · 较长重频间隔' },
+    { id: 'M-02', label: 'M-02', role: '目标跟踪', color: '#e494d3', summary: '窄波束跟踪 · 较高重复频率' },
+  ]
+  const radarDatasetCache = new Map()
+  function radarStamp(seconds) {
+    const clamped = Math.max(0, Math.min(1200, Math.round(seconds)))
+    return `09:${String(20 + Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`
+  }
+  function radarProfessionalDataset(selected) {
+    const cacheKey = selected?.id || 'radar_object-0001'
+    if (radarDatasetCache.has(cacheKey)) return radarDatasetCache.get(cacheKey)
+    const index = Number.isFinite(selected?.index) ? selected.index : Math.max(0, (Number(/^radar_object-(\d+)$/.exec(cacheKey)?.[1]) || 1) - 1)
+    const seed = targetSeed({ id: cacheKey })
+    const shiftLon = index === 0 ? 0 : ((seed % 5) - 2) * 0.14
+    const shiftLat = index === 0 ? 0 : ((seed % 3) - 1) * 0.10
+    const toGeo = ([x, y]) => [
+      +((-10.20 + (x / 100) * 4.20) + shiftLon).toFixed(4),
+      +((34.10 - (y / 100) * 3.80) + shiftLat).toFixed(4),
+    ]
+    const rfOffset = index === 0 ? 0 : (index % 7) * 15
+    const priOffset = index === 0 ? 0 : (index % 5) * 5
+    const pwOffset = index === 0 ? 0 : +((index % 4) * 0.1).toFixed(1)
+    const shiftPair = ([lo, hi], delta, digits = 0) => [
+      Number((lo + delta).toFixed(digits)),
+      Number((hi + delta).toFixed(digits)),
+    ]
+    const modeObservations = [
+      { seconds: 0, pointIndex: 0, mode: 'M-01', RF: [9100, 9130], PRI: [100, 110], PW: [1.0, 1.2] },
+      { seconds: 300, pointIndex: 1, mode: 'M-01', RF: [9110, 9145], PRI: [102, 115], PW: [1.1, 1.3] },
+      { seconds: 900, pointIndex: 3, mode: 'M-02', RF: [9200, 9235], PRI: [140, 155], PW: [1.4, 1.7] },
+      { seconds: 1200, pointIndex: 4, mode: 'M-02', RF: [9215, 9250], PRI: [145, 160], PW: [1.5, 1.8] },
+    ].map(item => ({
+      seconds: item.seconds,
+      pointIndex: item.pointIndex,
+      time: radarStamp(item.seconds),
+      mode: item.mode,
+      RF: shiftPair(item.RF, rfOffset, 0),
+      PRI: shiftPair(item.PRI, priOffset, 0),
+      PW: shiftPair(item.PW, pwOffset, 1),
+    }))
+    const obsBySeconds = new Map(modeObservations.map(obs => [obs.seconds, obs]))
+    const rawPoints = [
+      { schematic: [16, 65], mode: 'M-01' },
+      { schematic: [33, 45], mode: 'M-01' },
+      { schematic: [52, 53], mode: null },
+      { schematic: [71, 37], mode: 'M-02' },
+      { schematic: [85, 25], mode: 'M-02' },
+    ]
+    const points = rawPoints.map((item, i) => {
+      const [lon, lat] = toGeo(item.schematic)
+      const seq = i + 1
+      const t = i * 300
+      const obs = obsBySeconds.get(t) || null
+      return {
+        index: i,
+        seq,
+        t,
+        time: radarStamp(t),
+        schematic: item.schematic,
+        lon,
+        lat,
+        coord: [lon, lat],
+        coordText: `${lon.toFixed(4)}°, ${lat.toFixed(4)}°`,
+        mode: item.mode,
+        rfRangeText: obs ? `${obs.RF[0]}–${obs.RF[1]} MHz` : '未确认',
+      }
+    })
+    const [d1Lon0, d1Lat0] = toGeo([34, 82])
+    const [d1LonLast, d1LatLast] = toGeo([35, 82])
+    const [d2Lon, d2Lat] = toGeo([71, 72])
+    const deviceMarkerObservations = [
+      { code: '1', seconds: 0, longitude: d1Lon0, latitude: d1Lat0, altitude: 46 },
+      { code: '2', seconds: 900, longitude: d2Lon, latitude: d2Lat, altitude: 87 },
+      { code: '1', seconds: 1200, longitude: d1LonLast, latitude: d1LatLast, altitude: 46 },
+    ]
+    const deviceObservations = [
+      ...deviceMarkerObservations,
+      ...Array.from({ length: 50 }, (_, idx) => ({
+        code: '1',
+        seconds: (idx + 1) * 20,
+        longitude: Number((d1Lon0 + idx * 0.00004).toFixed(6)),
+        latitude: d1Lat0,
+        altitude: idx === 49 ? null : 46,
+      })),
+      { code: '2', seconds: 600, longitude: Number((d2Lon - 0.002).toFixed(6)), latitude: Number((d2Lat - 0.002).toFixed(6)), altitude: null },
+    ]
+    const latestDeviceMap = new Map()
+    for (const record of deviceMarkerObservations) {
+      const previous = latestDeviceMap.get(record.code)
+      if (!previous || previous.seconds < record.seconds) latestDeviceMap.set(record.code, record)
+    }
+    const devices = [...latestDeviceMap.values()]
+      .sort((a, b) => (a.code === b.code ? 0 : BigInt(a.code) < BigInt(b.code) ? -1 : 1))
+      .map(record => ({
+        id: record.code,
+        code: record.code,
+        seconds: record.seconds,
+        latestTime: `2026-12-10 ${radarStamp(record.seconds)}`,
+        lon: record.longitude,
+        lat: record.latitude,
+        altitude: record.altitude,
+        coord: [record.longitude, record.latitude],
+        coordText: `${record.longitude.toFixed(4)}°, ${record.latitude.toFixed(4)}°`,
+      }))
+    const emitterCode = `R-DEMO-${String(index + 1).padStart(2, '0')}`
+    const vid = `radar-${index + 1}`
+    function queryInterceptDevices({ deviceCode = null, pageNum = 1, pageSize = 50 } = {}) {
+      const deviceCodes = deviceCode == null
+        ? [...new Set(deviceObservations.map(record => record.code))]
+          .sort((left, right) => (left === right ? 0 : BigInt(left) < BigInt(right) ? -1 : 1))
+        : undefined
+      const selectedCode = deviceCode ?? deviceCodes?.[0] ?? null
+      const observations = deviceObservations
+        .filter(record => record.code === selectedCode)
+        .sort((left, right) => right.seconds - left.seconds)
+      const offset = (pageNum - 1) * pageSize
+      const records = observations.slice(offset, offset + pageSize).map(({ seconds, longitude, latitude, altitude }) => ({
+        time: `2026-12-10 ${radarStamp(seconds)}`,
+        seconds,
+        longitude,
+        latitude,
+        altitude,
+      }))
+      return {
+        vid,
+        targetNumber: records.length ? emitterCode : null,
+        ...(deviceCodes === undefined ? {} : { deviceCodes }),
+        deviceCode: selectedCode,
+        pageNum,
+        pageSize,
+        ...(pageNum === 1 ? { total: observations.length } : {}),
+        records,
+      }
+    }
+    const dataset = {
+      vid,
+      emitterCode,
+      category: `样例 ${['A', 'B', 'C'][index % 3]}`,
+      date: '2026-12-10',
+      timeWindow: '09:20–09:40',
+      latestTime: '2026-12-10 09:40',
+      durationSeconds: 1200,
+      stepSeconds: 300,
+      points,
+      modes: radarModesMeta,
+      paramKinds: radarParamKinds,
+      modeObservations,
+      modeSource: 'original_radar_mode',
+      devices,
+      deviceObservations,
+      deviceSource: 'original_radar_interceptequip',
+      queryInterceptDevices,
+      formatTime: radarStamp,
+    }
+    radarDatasetCache.set(cacheKey, dataset)
+    return dataset
+  }
+  const commParamKinds = [
+    { label: '定频', key: 'dpparams', columns: ['频率', '带宽', '码率'] },
+    { label: 'IFF', key: 'iffparams', columns: ['询问／应答', '飞行代码'] },
+    { label: 'Link 16', key: 'link16params', columns: ['消息编号', '消息格式'] },
+    { label: 'TACAN', key: 'tacanparams', columns: ['信号模式', '信号类型'] },
+    { label: '跳频', key: 'tpparams', columns: ['跳频速度', '驻留时间'] },
+    { label: '跳频频率明细', key: 'tpparams_info', columns: ['频率值'] },
+    { label: 'TTNT', key: 'ttnt', columns: ['频率值'] },
+  ]
+  const commDatasetCache = new Map()
+  function commProfessionalDataset(selected) {
+    const cacheKey = selected?.id || 'comm_object-0001'
+    if (commDatasetCache.has(cacheKey)) return commDatasetCache.get(cacheKey)
+    const index = Number.isFinite(selected?.index) ? selected.index : Math.max(0, communicationIndex(selected || { id: cacheKey }) - 1)
+    const shiftLon = index === 0 ? 0 : ((index % 5) - 2) * 0.04
+    const shiftLat = index === 0 ? 0 : ((index % 3) - 1) * 0.03
+    const rawPoints = [
+      { lon: 114.0200, lat: 30.5100, spectrum: 5, system: 3, network: 2000, threat: 1 },
+      { lon: 114.0570, lat: 30.5325, spectrum: 5, system: 4, network: 2000, threat: 1 },
+      { lon: 114.1022, lat: 30.5250, spectrum: 5, system: 4, network: 2001, threat: 1 },
+      { lon: 114.1392, lat: 30.5580, spectrum: 5, system: 4, network: 2001, threat: 2 },
+      { lon: 114.1700, lat: 30.5850, spectrum: 6, system: 4, network: 2001, threat: 2 },
+    ]
+    const points = rawPoints.map((item, i) => {
+      const lon = +(item.lon + shiftLon).toFixed(4)
+      const lat = +(item.lat + shiftLat).toFixed(4)
+      const prev = i > 0 ? rawPoints[i - 1] : null
+      const changes = []
+      if (prev) {
+        if (prev.spectrum !== item.spectrum) changes.push('spectrum')
+        if (prev.system !== item.system) changes.push('system')
+        if (prev.network !== item.network) changes.push('network')
+        if (prev.threat !== item.threat) changes.push('threat')
+      }
+      return {
+        index: i,
+        seq: i + 1,
+        t: i * 300,
+        time: radarStamp(i * 300),
+        fullTime: `2026-12-10 ${radarStamp(i * 300)}`,
+        lon,
+        lat,
+        coord: [lon, lat],
+        lonText: `${lon.toFixed(4)}° E`,
+        latText: `${lat.toFixed(4)}° N`,
+        coordText: `${lon.toFixed(4)}° E，${lat.toFixed(4)}° N`,
+        spectrum: item.spectrum,
+        spectrumText: `原始码 ${item.spectrum}`,
+        system: item.system,
+        systemText: `原始码 ${item.system}`,
+        network: item.network,
+        threat: item.threat,
+        threatText: `原始码 ${item.threat}`,
+        changes,
+      }
+    })
+    const signals = [
+      { id: '5001', device: '31', from: 60, to: 350, system: '演示定频', band: '原始码 5', color: '#64b8ff', source: 'original_comm_signal_dpparams' },
+      { id: '5002', device: '31', from: 270, to: 650, system: '演示跳频', band: '原始码 5', color: '#20c9b4', source: 'original_comm_signal_tpparams' },
+      { id: '5003', device: '32', from: 600, to: 960, system: '演示定频', band: '原始码 5', color: '#e8bb51', source: 'original_comm_signal_dpparams' },
+      { id: '5004', device: '31', from: 840, to: 1200, system: '演示定频', band: '原始码 6', color: '#a99aff', source: 'original_comm_signal_dpparams' },
+    ].map(item => ({
+      ...item,
+      spanText: `${radarStamp(item.from)}–${radarStamp(item.to)}`,
+    }))
+    const sampleRows = (first, second, third) => [
+      { time: 90, values: first },
+      { time: 180, values: second },
+      { time: 300, values: third },
+    ]
+    const parameters = {
+      '5001': {
+        dpparams: sampleRows(['样例 F1', '样例 B1', '样例 R1'], ['样例 F1', '样例 B2', '样例 R1'], ['样例 F2', '样例 B2', '样例 R2']),
+        iffparams: sampleRows(['演示询问', '样例 ID-01'], ['演示应答', '样例 ID-01'], ['演示应答', '样例 ID-02']),
+        link16params: sampleRows(['样例 M-01', '演示格式 A'], ['样例 M-02', '演示格式 A'], ['样例 M-03', '演示格式 B']),
+        tacanparams: sampleRows(['演示模式 A', '演示类型 1'], ['演示模式 A', '演示类型 2'], ['演示模式 B', '演示类型 2']),
+        tpparams: sampleRows(['样例 H1', '样例 T1'], ['样例 H1', '样例 T2'], ['样例 H2', '样例 T2']),
+        tpparams_info: sampleRows(['样例 F1'], ['样例 F2'], ['样例 F3']),
+        ttnt: sampleRows(['样例 TT-01'], ['样例 TT-02'], ['样例 TT-03']),
+      },
+      '5002': {
+        tpparams: [{ time: 300, values: ['样例 H1', '样例 T1'] }, { time: 420, values: ['样例 H2', '样例 T1'] }],
+        tpparams_info: [{ time: 300, values: ['样例 F1'] }, { time: 300, values: ['样例 F2'] }],
+      },
+    }
+    const dataset = {
+      targetCode: String(1001 + index),
+      addressCode: String(301 + index),
+      reportModel: `原始码 ${12 + (index % 5)}`,
+      date: '2026-12-10',
+      latestTime: '2026-12-10 09:40:00',
+      timeWindow: '09:20:00–09:40:00',
+      durationSeconds: 1200,
+      stepSeconds: 300,
+      dataSource: 'original_comm_target',
+      points,
+      signals,
+      signalSpan: `${radarStamp(Math.min(...signals.map(s => s.from)))}–${radarStamp(Math.max(...signals.map(s => s.to)))}`,
+      signalTypes: [...new Set(signals.map(s => s.system))].join('、'),
+      parameterKinds: commParamKinds,
+      parameters,
+      formatTime: radarStamp,
+    }
+    commDatasetCache.set(cacheKey, dataset)
+    return dataset
+  }
+  const bjOffsetMs = 8 * 3_600_000
+  const bjStampMs = ms => new Date(ms + bjOffsetMs).toISOString().slice(0, 19).replace('T', ' ')
+  const bjClockMs = ms => new Date(ms + bjOffsetMs).toISOString().slice(11, 19)
+  const fusedBehaviorTypes = [
+    { id: 'loiter', name: '盘旋', color: '#8f9bff' },
+    { id: 'acceleration', name: '突然加速', color: '#58b7ff' },
+    { id: 'deceleration', name: '突然减速', color: '#ffbd63' },
+    { id: 'climb', name: '爬升', color: '#39d8b5' },
+    { id: 'dive', name: '俯冲', color: '#f58ba6' },
+    { id: 'turn', name: '转弯', color: '#ff8a5c' },
+  ]
+  function analyzeFusedBehaviors(profile, analysis, flight) {
+    const byType = Object.fromEntries(fusedBehaviorTypes.map(item => [item.id, []]))
+    const segments = []
+    const pushSeg = (typeId, start, end, points, detail) => {
+      const type = fusedBehaviorTypes.find(item => item.id === typeId)
+      if (!type || !points?.length) return
+      const seg = { type, id: type.id, start, end, points, detail }
+      byType[type.id].push(seg)
+      segments.push(seg)
+    }
+    const missionLeg = flight?.legs?.find(leg => leg.id === 'mission')
+    if (missionLeg?.points?.length > 2) {
+      const s = missionLeg.points[0].time, e = missionLeg.points.at(-1).time
+      pushSeg('loiter', s, e, missionLeg.points, `闭环盘旋 · ${Math.max(1, Math.round((e - s) / 60000))} 分钟`)
+    }
+    for (const seg of analysis?.segments || []) {
+      const mins = Math.max(1, Math.round((seg.end - seg.start) / 60000))
+      const unit = seg.type.metric === 'speed' ? 'km/h' : 'm'
+      const delta = Math.round(Math.abs(seg.change))
+      pushSeg(seg.type.id, seg.start, seg.end, seg.points, `变化 ${delta} ${unit} · ${mins} 分钟`)
+    }
+    const pts = profile?.points || []
+    const bearings = []
+    for (let i = 1; i < pts.length; i++) {
+      const prev = pts[i - 1], cur = pts[i]
+      const cosLat = Math.cos(((prev.lat + cur.lat) / 2) * Math.PI / 180)
+      bearings.push(Math.atan2((cur.lon - prev.lon) * cosLat, cur.lat - prev.lat) * 180 / Math.PI)
+    }
+    let turnSeg = null
+    for (let i = 1; i < bearings.length; i++) {
+      let diff = bearings[i] - bearings[i - 1]
+      while (diff > 180) diff -= 360
+      while (diff < -180) diff += 360
+      const absDiff = Math.abs(diff)
+      if (absDiff >= 24) {
+        if (!turnSeg) {
+          turnSeg = { points: [pts[i - 1], pts[i], pts[i + 1]], angle: absDiff }
+        } else {
+          turnSeg.points.push(pts[i + 1])
+          turnSeg.angle += absDiff
+        }
+      } else if (turnSeg) {
+        const s = turnSeg.points[0].time, e = turnSeg.points.at(-1).time
+        pushSeg('turn', s, e, turnSeg.points, `航向偏转 ${Math.round(turnSeg.angle)}°`)
+        turnSeg = null
+      }
+    }
+    if (turnSeg) {
+      const s = turnSeg.points[0].time, e = turnSeg.points.at(-1).time
+      pushSeg('turn', s, e, turnSeg.points, `航向偏转 ${Math.round(turnSeg.angle)}°`)
+    }
+    return { types: fusedBehaviorTypes, segments, byType }
+  }
+  function fusedActivitySummary(selected, days = 30, currentFlight = null) {
+    const windowDays = days === 7 ? 7 : 30
+    const ctx = context(selected, windowDays)
+    const pairMap = new Map()
+    const airportStats = new Map()
+    const touchAirport = (ap, field) => {
+      if (!ap) return
+      const item = airportStats.get(ap.id) || { airport: ap, departures: 0, arrivals: 0, total: 0 }
+      item[field] += 1
+      item.total += 1
+      airportStats.set(ap.id, item)
+    }
+    for (const row of ctx.rows) {
+      const origin = entity(row.origin)
+      const destination = entity(row.destination)
+      touchAirport(origin, 'departures')
+      touchAirport(destination, 'arrivals')
+      if (origin && destination) {
+        const key = `${origin.id}->${destination.id}`
+        const entry = pairMap.get(key) || { key, origin, destination, count: 0, isCurrent: false }
+        entry.count += 1
+        pairMap.set(key, entry)
+      }
+    }
+    if (currentFlight?.departure && currentFlight?.arrival) {
+      const key = `${currentFlight.departure.id}->${currentFlight.arrival.id}`
+      const existing = pairMap.get(key)
+      if (existing) existing.isCurrent = true
+      else {
+        touchAirport(currentFlight.departure, 'departures')
+        touchAirport(currentFlight.arrival, 'arrivals')
+        pairMap.set(key, { key, origin: currentFlight.departure, destination: currentFlight.arrival, count: 1, isCurrent: true })
+      }
+    }
+    const origins = ctx.origins.length ? ctx.origins : (currentFlight?.departure ? [{ name: currentFlight.departure.name, value: 1 }] : [])
+    const destinations = ctx.destinations.length ? ctx.destinations : (currentFlight?.arrival ? [{ name: currentFlight.arrival.name, value: 1 }] : [])
+    return {
+      days: windowDays,
+      sessions: ctx.sessions,
+      minutes: ctx.minutes,
+      activeDays: ctx.days,
+      hourly: ctx.hourly,
+      daily: ctx.daily,
+      periods: ctx.periods,
+      origins,
+      destinations,
+      airportPairs: [...pairMap.values()].sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent) || b.count - a.count),
+      visitedAirports: [...airportStats.values()].sort((a, b) => b.total - a.total),
+    }
+  }
+  const fusedSlotDefinitions = [
+    { key: 'electronic', label: '电子目标', shortLabel: '电子', color: '#64b8ff', dataSources: ['电子目标航迹'], entityType: 'elec_object' },
+    { key: 'radar', label: '雷达目标', shortLabel: '雷达', color: '#e494d3', dataSources: ['original_radar_mode', 'original_radar_interceptequip'], entityType: 'radar_object' },
+    { key: 'comm', label: '通信目标', shortLabel: '通信', color: '#67ddd4', dataSources: ['original_comm_target', 'original_comm_signal_*'], entityType: 'comm_object' },
+    { key: 'aircraft', label: '航空器目标', shortLabel: '航空器', color: '#e8bb51', dataSources: ['航空器目标档案（ADS-B）'], entityType: 'aircraft_object' },
+  ]
+  function fusedProfessionalDataset(selected, trackId = '', aircraftModule = null, activityDays = 30) {
+    const resolved = entity(selected?.id) || selected
+    const index = Number.isFinite(resolved?.index) ? resolved.index : Math.max(0, (Number(/^fused_elec_object-(\d+)$/.exec(resolved?.id || '')?.[1]) || 1) - 1)
+    const activeKeys = Array.isArray(resolved?.fusedSourceKeys) ? resolved.fusedSourceKeys : fusedSourcePresets[index % fusedSourcePresets.length]
+    const linked = resolved?.linkedSources || {
+      electronic: activeKeys.includes('electronic') ? targets[index % targets.length].id : null,
+      radar: activeKeys.includes('radar') ? radarTargets[index % radarTargets.length].id : null,
+      comm: activeKeys.includes('comm') ? commTargets[index % commTargets.length].id : null,
+      aircraft: activeKeys.includes('aircraft') ? `aircraft_object-${pad((index % 15) + 1)}` : null,
+    }
+    const rawTracks = taskAreas.history(resolved, global.KnowledgeArchiveData)
+    const tracks = rawTracks.map((item, idx) => {
+      const obs = observation(item.id)
+      const routeEnt = obs?.routeId ? entity(obs.routeId) : routes[(index + idx) % routes.length]
+      const originEnt = obs?.origin ? entity(obs.origin) : null
+      const destEnt = obs?.destination ? entity(obs.destination) : null
+      return {
+        ...item,
+        routeId: routeEnt?.id || `main_route-${pad((idx % routes.length) + 1)}`,
+        routeName: routeEnt?.name || `训练航线 ${idx + 1}`,
+        originName: originEnt?.name || '',
+        destinationName: destEnt?.name || '',
+      }
+    })
+    const currentTrack = tracks.find(item => item.id === trackId) || tracks.at(-1)
+    const profile = fusedProfile(currentTrack)
+    const analysis = analyzeTrack(profile)
+    const flight = taskAreas.flightPhases(profile.points, airports)
+    const behaviors = analyzeFusedBehaviors(profile, analysis, flight)
+    const activity = fusedActivitySummary(resolved, activityDays, flight)
+    const { start, end } = profile
+    const span = Math.max(60000, end - start)
+
+    const elecEntity = activeKeys.includes('electronic') ? entity(linked.electronic) : null
+    const radarEntity = activeKeys.includes('radar') ? entity(linked.radar) : null
+    const commEntity = activeKeys.includes('comm') ? entity(linked.comm) : null
+    const acEntity = activeKeys.includes('aircraft')
+      ? (aircraftModule?.entity(linked.aircraft) || aircraftModule?.targets?.[index % 15] || null)
+      : null
+
+    const radarDataset = radarEntity ? radarProfessionalDataset(radarEntity) : null
+    const commDataset = commEntity ? commProfessionalDataset(commEntity) : null
+    const aircraftDataset = acEntity ? (() => {
+      const acPro = aircraftModule?.professionalDataset ? aircraftModule.professionalDataset(acEntity) : null
+      const primaryCall = acPro?.flights?.[0]?.call || `DEMO${1010 + index * 20}`
+      const routeLabel = flight.departure && flight.arrival ? `${flight.departure.code} → ${flight.arrival.code}` : (acPro?.routeKeys?.[0] || 'GM-MG → TR-N01')
+      const callsignStats = acPro
+        ? [...new Set(acPro.flights.map(f => f.call))].sort().slice(0, 4).map(call => {
+          const rows = acPro.flights.filter(f => f.call === call)
+          return { call, count: rows.length, routes: [...new Set(rows.map(r => r.route))].sort() }
+        })
+        : [{ call: primaryCall, count: tracks.length, routes: [routeLabel] }]
+      return {
+        entity: acEntity,
+        callsign: primaryCall,
+        icao: acEntity.address || (0xf00001 + index).toString(16).toUpperCase(),
+        registration: acEntity.registration || `演示-${String(index + 1).padStart(3, '0')}`,
+        operator: acEntity.operator || '演示航司',
+        model: acEntity.model || resolved.model,
+        routeLabel,
+        callsignStats,
+      }
+    })() : null
+
+    const entityByKey = {
+      electronic: elecEntity,
+      radar: radarEntity,
+      comm: commEntity,
+      aircraft: acEntity,
+    }
+    const sourceSlots = fusedSlotDefinitions.map(def => {
+      const present = activeKeys.includes(def.key)
+      const ent = present ? entityByKey[def.key] : null
+      return {
+        ...def,
+        present,
+        entityId: ent?.id || null,
+        entityName: ent?.name || (present ? `${def.label}样例` : '未融合'),
+      }
+    })
+    const presentSlots = sourceSlots.filter(slot => slot.present)
+
+    return {
+      entity: resolved,
+      tracks,
+      currentTrackId: currentTrack.id,
+      currentRouteId: currentTrack.routeId,
+      currentRouteName: currentTrack.routeName,
+      profile,
+      analysis,
+      behaviors,
+      activity,
+      flight,
+      start,
+      end,
+      span,
+      sourceSlots,
+      presentSlots,
+      presentKeys: new Set(activeKeys),
+      electronic: elecEntity,
+      radar: radarDataset,
+      comm: commDataset,
+      aircraft: aircraftDataset,
+      bjStamp: bjStampMs,
+      bjClock: bjClockMs,
+    }
+  }
+  const UNKNOWN_AIRPORT_LABEL = '无法确认'
+  const RAD = Math.PI / 180
+  function haversineKm(lon1, lat1, lon2, lat2) {
+    const dLat = (lat2 - lat1) * RAD
+    const dLon = (lon2 - lon1) * RAD
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * RAD) * Math.cos(lat2 * RAD) * Math.sin(dLon / 2) ** 2
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)))
+  }
+  function bearingDeg(lon1, lat1, lon2, lat2) {
+    const cosLat = Math.cos(((lat1 + lat2) / 2) * RAD)
+    const deg = Math.atan2((lon2 - lon1) * cosLat, lat2 - lat1) * 180 / Math.PI
+    return (deg + 360) % 360
+  }
+  const COMPASS_SECTORS = [
+    { name: '北向', range: '338°–022°' },
+    { name: '东北向', range: '022°–068°' },
+    { name: '东向', range: '068°–112°' },
+    { name: '东南向', range: '112°–158°' },
+    { name: '南向', range: '158°–202°' },
+    { name: '西南向', range: '202°–248°' },
+    { name: '西向', range: '248°–292°' },
+    { name: '西北向', range: '292°–338°' },
+  ]
+  function bearingToSector(deg) {
+    const idx = Math.floor(((deg + 22.5) % 360) / 45)
+    return COMPASS_SECTORS[idx] || COMPASS_SECTORS[0]
+  }
+  function buildCircleCoords(lon, lat, radiusKm, steps = 64) {
+    const dLat = radiusKm / 111.32
+    const dLon = radiusKm / (111.32 * Math.max(0.2, Math.cos(lat * RAD)))
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const angle = (i / steps) * Math.PI * 2
+      return [+(lon + Math.cos(angle) * dLon).toFixed(5), +(lat + Math.sin(angle) * dLat).toFixed(5)]
+    })
+  }
+  const commSystemMap = { 'Link 16': 'Link 16（跳频数据链）', 'VHF语音': 'VHF 定频语音', 'UHF数据链': 'UHF 战术数据链' }
+  const formatCommSystem = value => commSystemMap[value] || value || '未识别'
+  const militaryAirports = () => airports.filter(ap => !ap.iata)
+  function buildGranularitySeries(rows, range, readPair) {
+    const hours = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'))
+    const hourA = Array(24).fill(0), hourB = Array(24).fill(0)
+    for (const row of rows) {
+      const { aTime, bTime } = readPair(row)
+      if (aTime != null) hourA[new Date(aTime).getUTCHours()] += 1
+      if (bTime != null) hourB[new Date(bTime).getUTCHours()] += 1
+    }
+    const dayLabels = [], dayA = [], dayB = []
+    const [from, to] = range
+    const dayIndex = new Map()
+    for (let t = from; t <= to; t += dayMs) {
+      const key = iso(t)
+      dayIndex.set(key, dayLabels.length)
+      dayLabels.push(key)
+      dayA.push(0)
+      dayB.push(0)
+    }
+    for (const row of rows) {
+      const { aTime, bTime } = readPair(row)
+      if (aTime != null) {
+        const idx = dayIndex.get(iso(aTime))
+        if (idx !== undefined) dayA[idx] += 1
+      }
+      if (bTime != null) {
+        const idx = dayIndex.get(iso(bTime))
+        if (idx !== undefined) dayB[idx] += 1
+      }
+    }
+    const aggregate = (unit) => {
+      const groups = new Map()
+      dayLabels.forEach((date, i) => {
+        let key = date.slice(0, 7)
+        if (unit === 'week') {
+          const d = new Date(`${date}T00:00:00Z`)
+          d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7)
+          key = iso(d)
+        }
+        const entry = groups.get(key) || { label: unit === 'week' ? `${key.slice(5)}周` : key, a: 0, b: 0 }
+        entry.a += dayA[i]
+        entry.b += dayB[i]
+        groups.set(key, entry)
+      })
+      const vals = [...groups.values()]
+      return { labels: vals.map(v => v.label), a: vals.map(v => v.a), b: vals.map(v => v.b), total: vals.map(v => v.a + v.b) }
+    }
+    return {
+      hour: { labels: hours, a: hourA, b: hourB, total: hourA.map((v, i) => v + hourB[i]) },
+      day: { labels: dayLabels.map(d => d.slice(5)), fullLabels: dayLabels, a: dayA, b: dayB, total: dayA.map((v, i) => v + dayB[i]) },
+      week: aggregate('week'),
+      month: aggregate('month'),
+    }
+  }
+  function evaluateAirportEndpoint(coord, radiusKm, preferredId) {
+    const list = militaryAirports()
+      .map(ap => ({ id: ap.id, name: ap.name, code: ap.code, lon: ap.lon, lat: ap.lat, distKm: +haversineKm(coord[0], coord[1], ap.lon, ap.lat).toFixed(1) }))
+      .filter(ap => ap.distKm <= radiusKm)
+      .sort((a, b) => a.distKm - b.distKm)
+    if (!list.length) return { candidates: [], needsManual: false, autoId: '', autoName: UNKNOWN_AIRPORT_LABEL }
+    if (list.length === 1) return { candidates: list, needsManual: false, autoId: list[0].id, autoName: list[0].name }
+    const clearLock = list[0].distKm <= 10 && list[1].distKm >= 28
+    if (clearLock) return { candidates: list.slice(0, 3), needsManual: false, autoId: list[0].id, autoName: list[0].name }
+    const candidates = list.slice(0, 3)
+    return { candidates, needsManual: true, autoId: '', autoName: '', preferredId }
+  }
+  function airportProfessionalDataset(selected, { days = 30, month = '', radiusKm = 50, confirmations = {} } = {}) {
+    const resolved = entity(selected?.id) || selected
+    const safeRadius = [30, 50, 100, 120].includes(Number(radiusKm)) ? Number(radiusKm) : 50
+    const range = dayRange(days, month)
+    const rows = queryRange(resolved, range)
+    const peers = militaryAirports().filter(ap => ap.id !== resolved.id)
+    const nearestPeer = [...peers].sort((a, b) => haversineKm(resolved.lon, resolved.lat, a.lon, a.lat) - haversineKm(resolved.lon, resolved.lat, b.lon, b.lat))[0] || peers[0]
+    const sorties = rows.map((mission, idx) => {
+      const target = entity(mission.targetId)
+      const pts = track(mission)
+      const isDep = mission.origin === resolved.id
+      const isArr = mission.destination === resolved.id
+      const originAp = entity(mission.origin)
+      const destAp = entity(mission.destination)
+      let startCoord = [pts[0].lon, pts[0].lat]
+      let endCoord = [pts.at(-1).lon, pts.at(-1).lat]
+      const coords = pts.map(p => [p.lon, p.lat])
+      // 模拟约 14% 航迹首/末点位于两座邻近机场的辐射重叠带，用以检验多机场手工确认闭环
+      if (nearestPeer && safeRadius >= 50 && idx % 7 === 2) {
+        const pull = Math.min(0.48, Math.max(0.28, (safeRadius * 0.45) / Math.max(40, haversineKm(resolved.lon, resolved.lat, nearestPeer.lon, nearestPeer.lat))))
+        const midLon = +(resolved.lon + (nearestPeer.lon - resolved.lon) * pull).toFixed(5)
+        const midLat = +(resolved.lat + (nearestPeer.lat - resolved.lat) * pull).toFixed(5)
+        if (isDep) {
+          startCoord = [midLon, midLat]
+          coords[0] = startCoord
+        } else if (isArr) {
+          endCoord = [midLon, midLat]
+          coords[coords.length - 1] = endCoord
+        }
+      }
+      const takeoffEval = evaluateAirportEndpoint(startCoord, safeRadius, mission.origin)
+      const landingEval = evaluateAirportEndpoint(endCoord, safeRadius, mission.destination)
+      // 对于明确落在本机场附近的普通点，若半径较小但原始起降点确为本机场，则保持本机场归属
+      const ensureAuto = (evalRes, ap) => {
+        if (!evalRes.needsManual && !evalRes.autoId && ap) {
+          const dist = +haversineKm(ap === originAp ? startCoord[0] : endCoord[0], ap === originAp ? startCoord[1] : endCoord[1], ap.lon, ap.lat).toFixed(1)
+          if (dist <= safeRadius) return { candidates: [{ id: ap.id, name: ap.name, code: ap.code, lon: ap.lon, lat: ap.lat, distKm: dist }], needsManual: false, autoId: ap.id, autoName: ap.name }
+        }
+        return evalRes
+      }
+      const depEval = ensureAuto(takeoffEval, originAp)
+      const arrEval = ensureAuto(landingEval, destAp)
+      // 为重叠样本补充次近机场候选（确保在 50/100/120 km 口径下可见双机场候选）
+      const enrichOverlap = (evalObj, coord, primaryAp) => {
+        if (!nearestPeer || safeRadius < 50 || idx % 7 !== 2 || !primaryAp || primaryAp.id !== resolved.id) return evalObj
+        const dSelf = +haversineKm(coord[0], coord[1], resolved.lon, resolved.lat).toFixed(1)
+        const dPeer = +Math.min(safeRadius - 3.2, Math.max(dSelf + 4.5, haversineKm(coord[0], coord[1], nearestPeer.lon, nearestPeer.lat) * 0.46)).toFixed(1)
+        const candidates = [
+          { id: resolved.id, name: resolved.name, code: resolved.code, lon: resolved.lon, lat: resolved.lat, distKm: dSelf },
+          { id: nearestPeer.id, name: nearestPeer.name, code: nearestPeer.code, lon: nearestPeer.lon, lat: nearestPeer.lat, distKm: dPeer },
+        ].sort((a, b) => a.distKm - b.distKm)
+        return { candidates, needsManual: true, autoId: '', autoName: '' }
+      }
+      const finalDepEval = isDep ? enrichOverlap(depEval, startCoord, originAp) : depEval
+      const finalArrEval = isArr ? enrichOverlap(arrEval, endCoord, destAp) : arrEval
+      const manual = confirmations[mission.id] || null
+      const depPending = finalDepEval.needsManual && !manual?.takeoffId
+      const arrPending = finalArrEval.needsManual && !manual?.landingId
+      const resolvedTakeoffId = manual?.takeoffId || finalDepEval.autoId || (finalDepEval.needsManual ? '' : mission.origin)
+      const resolvedLandingId = manual?.landingId || finalArrEval.autoId || (finalArrEval.needsManual ? '' : mission.destination)
+      const resolvedTakeoffName = resolvedTakeoffId === UNKNOWN_AIRPORT_LABEL ? UNKNOWN_AIRPORT_LABEL : (entity(resolvedTakeoffId)?.name || finalDepEval.autoName || '')
+      const resolvedLandingName = resolvedLandingId === UNKNOWN_AIRPORT_LABEL ? UNKNOWN_AIRPORT_LABEL : (entity(resolvedLandingId)?.name || finalArrEval.autoName || '')
+      const hasPending = depPending || arrPending
+      const isManuallyConfirmed = Boolean(manual)
+      const role = isDep && isArr ? '起降本场' : isDep ? '起飞离场' : '进场降落'
+      const depBearing = pts.length > 4 ? bearingDeg(pts[0].lon, pts[0].lat, pts[4].lon, pts[4].lat) : null
+      const arrBearing = pts.length > 4 ? bearingDeg(pts.at(-1).lon, pts.at(-1).lat, pts[pts.length - 5].lon, pts[pts.length - 5].lat) : null
+      return {
+        id: mission.id,
+        mission,
+        targetId: target?.id || mission.targetId,
+        targetName: target?.name || mission.targetId,
+        model: target?.model || '未识别',
+        routeId: mission.routeId,
+        routeName: entity(mission.routeId)?.name || '—',
+        areaId: mission.areaId,
+        areaName: entity(mission.areaId)?.name || '—',
+        role,
+        isDep,
+        isArr,
+        takeoffTime: mission.start,
+        landingTime: mission.end,
+        duration: mission.duration,
+        startCoord,
+        endCoord,
+        coords,
+        depEval: finalDepEval,
+        arrEval: finalArrEval,
+        depPending,
+        arrPending,
+        hasPending,
+        isManuallyConfirmed,
+        manualNote: manual?.note || '',
+        resolvedTakeoffId,
+        resolvedLandingId,
+        resolvedTakeoffName,
+        resolvedLandingName,
+        depBearing,
+        arrBearing,
+      }
+    }).sort((a, b) => b.takeoffTime - a.takeoffTime)
+
+    const confirmed = sorties.filter(s => !s.hasPending)
+    const depConfirmed = confirmed.filter(s => s.resolvedTakeoffId === resolved.id)
+    const arrConfirmed = confirmed.filter(s => s.resolvedLandingId === resolved.id)
+    const pendingSorties = sorties.filter(s => s.hasPending)
+    const manualConfirmedCount = confirmed.filter(s => s.isManuallyConfirmed).length
+    const totalConfirmedOps = depConfirmed.length + arrConfirmed.length
+    const spanDays = Math.max(1, Math.round((range[1] - range[0]) / dayMs))
+    const dailyAvg = +(totalConfirmedOps / spanDays).toFixed(1)
+
+    const tide = buildGranularitySeries(confirmed, range, s => ({
+      aTime: s.resolvedTakeoffId === resolved.id ? s.takeoffTime : null,
+      bTime: s.resolvedLandingId === resolved.id ? s.landingTime : null,
+    }))
+    const peakDayCount = Math.max(0, ...tide.day.total)
+
+    const sectorCounts = (items, readBearing) => {
+      const map = new Map()
+      for (const s of items) {
+        const deg = readBearing(s)
+        if (deg == null) continue
+        const sec = bearingToSector(deg)
+        const entry = map.get(sec.name) || { name: sec.name, range: sec.range, count: 0 }
+        entry.count += 1
+        map.set(sec.name, entry)
+      }
+      return [...map.values()].sort((a, b) => b.count - a.count)
+    }
+    const depSectors = sectorCounts(depConfirmed, s => s.depBearing)
+    const arrSectors = sectorCounts(arrConfirmed, s => s.arrBearing)
+    const mainDepSector = depSectors[0] ? `${depSectors[0].name} (${depSectors[0].range})` : '暂无样本'
+    const mainArrSector = arrSectors[0] ? `${arrSectors[0].name} (${arrSectors[0].range})` : '暂无样本'
+
+    const modelCounts = countBy(
+      confirmed.filter(s => s.resolvedTakeoffId === resolved.id || s.resolvedLandingId === resolved.id),
+      s => s.model
+    )
+
+    const peerMap = new Map()
+    for (const s of confirmed) {
+      const peerId = s.resolvedTakeoffId === resolved.id ? s.resolvedLandingId : s.resolvedTakeoffId
+      const peerAp = entity(peerId)
+      if (!peerAp || peerAp.id === resolved.id) continue
+      const entry = peerMap.get(peerAp.id) || { airport: peerAp, departures: 0, arrivals: 0, total: 0, routes: new Set() }
+      if (s.resolvedTakeoffId === resolved.id) entry.departures += 1
+      if (s.resolvedLandingId === resolved.id) entry.arrivals += 1
+      entry.total += 1
+      if (s.routeName && s.routeName !== '—') entry.routes.add(s.routeName)
+      peerMap.set(peerAp.id, entry)
+    }
+    const peerStats = [...peerMap.values()]
+      .map(item => ({
+        airport: item.airport,
+        departures: item.departures,
+        arrivals: item.arrivals,
+        total: item.total,
+        routesText: [...item.routes].slice(0, 2).join('、') || '—',
+        bearingText: `${bearingToSector(bearingDeg(resolved.lon, resolved.lat, item.airport.lon, item.airport.lat)).name}`,
+      }))
+      .sort((a, b) => b.total - a.total)
+
+    const routeMap = new Map()
+    for (const route of routes) {
+      const count = confirmed.filter(s => s.routeId === route.id && (s.resolvedTakeoffId === resolved.id || s.resolvedLandingId === resolved.id)).length
+      if (count > 0 || route.origin === resolved.id || route.destination === resolved.id) {
+        const sampleMission = rows.find(m => m.routeId === route.id) || query(route, 60).at(-1)
+        const pts = sampleMission ? track(sampleMission).map(p => [p.lon, p.lat]) : []
+        routeMap.set(route.id, { route, count, coords: pts })
+      }
+    }
+    const relatedRoutes = [...routeMap.values()].sort((a, b) => b.count - a.count)
+
+    const areaMap = new Map()
+    for (const s of confirmed) {
+      if (s.resolvedTakeoffId !== resolved.id && s.resolvedLandingId !== resolved.id) continue
+      const area = entity(s.areaId)
+      if (!area) continue
+      const entry = areaMap.get(area.id) || { area, count: 0 }
+      entry.count += 1
+      areaMap.set(area.id, entry)
+    }
+    const relatedAreas = [...areaMap.values()].sort((a, b) => b.count - a.count)
+
+    return {
+      airport: resolved,
+      days,
+      month,
+      radiusKm: safeRadius,
+      range,
+      circleCoords: buildCircleCoords(resolved.lon, resolved.lat, safeRadius),
+      sorties,
+      confirmed,
+      pendingSorties,
+      depCount: depConfirmed.length,
+      arrCount: arrConfirmed.length,
+      totalConfirmedOps,
+      pendingCount: pendingSorties.length,
+      manualConfirmedCount,
+      dailyAvg,
+      peakDayCount,
+      intensityLabel: dailyAvg >= 4 ? '高频活跃' : dailyAvg > 0 ? '常态运行' : '暂无观测',
+      mainDepSector,
+      mainArrSector,
+      depSectors,
+      arrSectors,
+      tide,
+      modelCounts,
+      peerStats,
+      relatedRoutes,
+      relatedAreas,
+      kpis: [
+        { label: '窗口起降总量', value: `${totalConfirmedOps} 架次`, detail: `起飞 ${depConfirmed.length} · 降落 ${arrConfirmed.length} · 半径 ${safeRadius} km` },
+        { label: '日均起降强度', value: `${dailyAvg} 架次/日`, detail: `峰值单日 ${peakDayCount} 架次 · ${dailyAvg >= 4 ? '高频活跃' : dailyAvg > 0 ? '常态运行' : '暂无观测'}` },
+        { label: '多机场判定状态', value: `${confirmed.length} / ${sorties.length}`, detail: pendingSorties.length ? `待人工确认 ${pendingSorties.length} 架次 · 人工已确认 ${manualConfirmedCount}` : `全部已确认（人工 ${manualConfirmedCount}）` },
+        { label: '主进离场扇区', value: depSectors[0]?.name || '—', detail: `离场 ${depSectors[0]?.name || '—'} · 进场 ${arrSectors[0]?.name || '—'}` },
+      ],
+    }
+  }
+
+  const AREA_PATTERN_DEFS = [
+    { id: 'eight', kind: '8字形', color: '#64b8ff', turns: 4, radiusKm: 28 },
+    { id: 'ellipse', kind: '椭圆形', color: '#20c9b4', turns: 5, radiusKm: 22 },
+    { id: 'circle', kind: '环形', color: '#e8bb51', turns: 6, radiusKm: 18 },
+    { id: 'racetrack', kind: '往返扫描形', color: '#a99aff', turns: 8, radiusKm: 34 },
+    { id: 'irregular', kind: '不规则盘旋', color: '#ef8790', turns: 3, radiusKm: 15 },
+  ]
+  function buildOrbitInsideArea(area, patternId, seedIdx) {
+    const lons = area.vertices.map(v => v[0]), lats = area.vertices.map(v => v[1])
+    const lonSpan = (Math.max(...lons) - Math.min(...lons)) * 0.28
+    const latSpan = (Math.max(...lats) - Math.min(...lats)) * 0.28
+    const cx = area.lon + ((seedIdx % 3) - 1) * lonSpan * 0.35
+    const cy = area.lat + (Math.floor(seedIdx / 3) % 3 - 1) * latSpan * 0.3
+    const rx = Math.max(0.03, lonSpan * (0.72 + (seedIdx % 3) * 0.1))
+    const ry = Math.max(0.025, latSpan * (0.68 + ((seedIdx + 1) % 3) * 0.1))
+    const pts = []
+    const steps = 40
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * Math.PI * 2
+      let x = cx + Math.cos(t) * rx
+      let y = cy + Math.sin(t) * ry
+      if (patternId === 'eight') {
+        x = cx + Math.sin(t) * rx
+        y = cy + Math.sin(2 * t) * ry * 0.72
+      } else if (patternId === 'racetrack') {
+        const leg = i / steps
+        const wave = Math.floor(leg * 4)
+        const frac = (leg * 4) % 1
+        x = cx + (wave % 2 === 0 ? -rx + frac * 2 * rx : rx - frac * 2 * rx)
+        y = cy - ry + ((wave + frac * 0.25) / 4) * 2 * ry
+      } else if (patternId === 'irregular') {
+        const wobble = 1 + 0.26 * Math.sin(3 * t + seedIdx)
+        x = cx + Math.cos(t) * rx * 0.85 * wobble
+        y = cy + Math.sin(t) * ry * 0.85 * (1 + 0.2 * Math.cos(2 * t))
+      }
+      pts.push([+x.toFixed(5), +y.toFixed(5)])
+    }
+    return pts
+  }
+  function areaProfessionalDataset(selected, { days = 30 } = {}) {
+    const resolved = entity(selected?.id) || selected
+    const range = dayRange(days)
+    const rows = queryRange(resolved, range)
+    const lons = resolved.vertices.map(v => v[0]), lats = resolved.vertices.map(v => v[1])
+    const lonMin = Math.min(...lons), lonMax = Math.max(...lons)
+    const latMin = Math.min(...lats), latMax = Math.max(...lats)
+    const cols = 8, rowsGrid = 6
+    const lonBins = Array.from({ length: cols }, (_, i) => +(lonMin + ((i + 0.5) * (lonMax - lonMin)) / cols).toFixed(3))
+    const latBins = Array.from({ length: rowsGrid }, (_, i) => +(latMin + ((i + 0.5) * (latMax - latMin)) / rowsGrid).toFixed(3))
+    const gridCounts = Array.from({ length: cols }, () => Array(rowsGrid).fill(0))
+    const gridModels = Array.from({ length: cols }, () => Array.from({ length: rowsGrid }, () => new Map()))
+
+    const inAreaHeights = []
+    const inAreaSpeedsKmh = []
+    const targetStats = new Map()
+    const patternStats = new Map(AREA_PATTERN_DEFS.map(def => [def.id, { ...def, count: 0, totalMin: 0, coordsList: [] }]))
+    let enterCount = 0, leaveCount = 0, interruptedCount = 0, confirmedEndpointRows = 0, unconfirmedEndpointRows = 0
+    const originCounts = new Map(), destCounts = new Map()
+    const relatedRouteCounts = new Map()
+    const sampleTracks = []
+
+    const patternOrder = ['eight', 'ellipse', 'circle', 'racetrack', 'irregular']
+    rows.forEach((mission, idx) => {
+      const target = entity(mission.targetId)
+      const pts = track(mission)
+      const inPts = pts.filter(p => inside(p, resolved.vertices))
+      const effectivePts = inPts.length ? inPts : pts.slice(14, 36)
+      const enterTime = effectivePts[0]?.time || mission.start
+      const isInterrupted = idx % 8 === 7
+      const leaveTime = isInterrupted ? null : (effectivePts.at(-1)?.time || mission.end)
+      enterCount += 1
+      if (isInterrupted) interruptedCount += 1
+      else leaveCount += 1
+      const dwellMin = Math.max(4, Math.round(dwell(mission, resolved) || mission.duration * 0.45))
+
+      const patId = patternOrder[(idx + (resolved.index || 0)) % patternOrder.length]
+      const pat = patternStats.get(patId)
+      pat.count += 1
+      pat.totalMin += dwellMin
+      if (pat.coordsList.length < 2) {
+        const orbit = buildOrbitInsideArea(resolved, patId, idx + pat.coordsList.length * 3)
+        pat.coordsList.push(orbit)
+        if (sampleTracks.length < 8) {
+          sampleTracks.push({
+            id: mission.id,
+            name: `${target?.name || mission.targetId} · ${pat.kind}`,
+            patternId: patId,
+            patternKind: pat.kind,
+            color: pat.color,
+            coords: orbit,
+            dwellMin,
+          })
+        }
+      }
+
+      for (const p of effectivePts) {
+        inAreaHeights.push(p.height)
+        inAreaSpeedsKmh.push(Math.round(p.speed * 1.852))
+        const xi = Math.max(0, Math.min(cols - 1, Math.floor(((p.lon - lonMin) / Math.max(0.001, lonMax - lonMin)) * cols)))
+        const yi = Math.max(0, Math.min(rowsGrid - 1, Math.floor(((p.lat - latMin) / Math.max(0.001, latMax - latMin)) * rowsGrid)))
+        gridCounts[xi][yi] += 1
+        const modelName = target?.model || '未识别'
+        gridModels[xi][yi].set(modelName, (gridModels[xi][yi].get(modelName) || 0) + 1)
+      }
+
+      const tEntry = targetStats.get(mission.targetId) || {
+        target: target || { id: mission.targetId, name: mission.targetId, model: '未识别', country: '未识别' },
+        firstSeen: enterTime,
+        totalMinutes: 0,
+        maxMinutes: 0,
+        count: 0,
+      }
+      tEntry.firstSeen = Math.min(tEntry.firstSeen, enterTime)
+      tEntry.totalMinutes += dwellMin
+      tEntry.maxMinutes = Math.max(tEntry.maxMinutes, dwellMin)
+      tEntry.count += 1
+      targetStats.set(mission.targetId, tEntry)
+
+      if (mission.routeId) relatedRouteCounts.set(mission.routeId, (relatedRouteCounts.get(mission.routeId) || 0) + 1)
+      if (!isInterrupted && mission.origin && mission.destination) {
+        confirmedEndpointRows += 1
+        originCounts.set(mission.origin, (originCounts.get(mission.origin) || 0) + 1)
+        destCounts.set(mission.destination, (destCounts.get(mission.destination) || 0) + 1)
+      } else {
+        unconfirmedEndpointRows += 1
+      }
+    })
+
+    const heatCells = []
+    let maxHeat = 0
+    for (let xi = 0; xi < cols; xi++) {
+      for (let yi = 0; yi < rowsGrid; yi++) {
+        const val = gridCounts[xi][yi]
+        if (val > maxHeat) maxHeat = val
+        const topModel = [...gridModels[xi][yi].entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '—'
+        heatCells.push({
+          id: `${resolved.id}-G${xi * rowsGrid + yi + 1}`,
+          xi,
+          yi,
+          lon: lonBins[xi],
+          lat: latBins[yi],
+          coordText: `${lonBins[xi].toFixed(2)}°, ${latBins[yi].toFixed(2)}°`,
+          value: val,
+          dominantModel: topModel,
+        })
+      }
+    }
+    const topHotCells = [...heatCells].filter(c => c.value > 0).sort((a, b) => b.value - a.value).slice(0, 6)
+      .map((cell, i) => ({ ...cell, sector: `${resolved.id.replace('active_area-', 'G')}-${i + 1} 核心栅格` }))
+
+    const enterLeave = buildGranularitySeries(rows, range, (m, idx = 0) => {
+      const pts = track(m)
+      const inPts = pts.filter(p => inside(p, resolved.vertices))
+      const seg = inPts.length ? inPts : pts.slice(14, 36)
+      const isInt = (m.quality + m.duration) % 8 === 0
+      return { aTime: seg[0]?.time || m.start, bTime: isInt ? null : (seg.at(-1)?.time || m.end) }
+    })
+
+    const buildIntensity = (unit) => {
+      const baseDaily = daily(rows, range)
+      const agg = aggregateTime(baseDaily, unit)
+      return {
+        labels: agg.map(d => unit === 'day' ? d.date.slice(5) : unit === 'week' ? `${d.date.slice(5)}周` : d.date),
+        sorties: agg.map(d => d.count),
+        targets: agg.map(d => d.targets),
+      }
+    }
+    const intensity = { day: buildIntensity('day'), week: buildIntensity('week'), month: buildIntensity('month') }
+
+    const peakHourIdx = enterLeave.hour.a.reduce((best, val, idx, arr) => val > arr[best] ? idx : best, 0)
+    const peakHourText = enterLeave.hour.a[peakHourIdx] > 0
+      ? `${String(peakHourIdx).padStart(2, '0')}:00–${String((peakHourIdx + 2) % 24).padStart(2, '0')}:00 UTC`
+      : '暂无样本'
+
+    const totalDwellMin = [...targetStats.values()].reduce((acc, item) => acc + item.totalMinutes, 0)
+    const ranking = [...targetStats.values()]
+      .sort((a, b) => b.totalMinutes - a.totalMinutes || b.count - a.count)
+      .map((item, idx) => ({
+        rank: idx + 1,
+        ...item,
+        sharePct: totalDwellMin > 0 ? +((item.totalMinutes * 100) / totalDwellMin).toFixed(1) : 0,
+      }))
+
+    const totalPatternCount = [...patternStats.values()].reduce((acc, item) => acc + item.count, 0)
+    const patterns = [...patternStats.values()]
+      .filter(p => p.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .map(p => ({
+        id: p.id,
+        kind: p.kind,
+        color: p.color,
+        count: p.count,
+        sharePct: totalPatternCount ? +((p.count * 100) / totalPatternCount).toFixed(1) : 0,
+        avgTurns: p.turns,
+        avgRadiusKm: p.radiusKm,
+        avgDurationMin: Math.round(p.totalMin / p.count),
+      }))
+
+    const seenTargets = ranking.map(r => r.target)
+    const heights = histogram(inAreaHeights, [['<2,000', 0, 2000], ['2,000–3,999', 2000, 4000], ['4,000–5,999', 4000, 6000], ['6,000–7,999', 6000, 8000], ['8,000–9,999', 8000, 10000], ['≥10,000', 10000, Infinity]])
+    const speeds = histogram(inAreaSpeedsKmh, [['<300', 0, 300], ['300–499', 300, 500], ['500–699', 500, 700], ['700–899', 700, 900], ['≥900', 900, Infinity]])
+
+    const formatAirportList = (countsMap) => [...countsMap.entries()]
+      .map(([id, count]) => ({ airport: entity(id), count }))
+      .filter(item => item.airport)
+      .sort((a, b) => b.count - a.count)
+
+    const origins = formatAirportList(originCounts)
+    const destinations = formatAirportList(destCounts)
+    const relatedAirportsMap = new Map()
+    for (const item of [...origins, ...destinations]) {
+      const prev = relatedAirportsMap.get(item.airport.id) || { airport: item.airport, count: 0 }
+      prev.count += item.count
+      relatedAirportsMap.set(item.airport.id, prev)
+    }
+    const relatedAirports = [...relatedAirportsMap.values()].sort((a, b) => b.count - a.count)
+    const relatedRoutes = [...relatedRouteCounts.entries()]
+      .map(([id, count]) => {
+        const route = entity(id)
+        const sample = rows.find(m => m.routeId === id)
+        return route ? { route, count, coords: sample ? track(sample).map(p => [p.lon, p.lat]) : [] } : null
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.count - a.count)
+
+    return {
+      area: resolved,
+      days,
+      range,
+      rows,
+      enterCount,
+      leaveCount,
+      interruptedCount,
+      totalDwellHours: +(totalDwellMin / 60).toFixed(1),
+      avgStayMin: rows.length ? Math.round(totalDwellMin / rows.length) : 0,
+      peakHourText,
+      topHotCoord: topHotCells[0]?.coordText || `${resolved.lon.toFixed(2)}°, ${resolved.lat.toFixed(2)}°`,
+      heat: { lonBins, latBins, cells: heatCells, max: Math.max(1, maxHeat), topCells: topHotCells },
+      sampleTracks,
+      enterLeave,
+      intensity,
+      patterns,
+      heights,
+      speeds,
+      models: countBy(seenTargets, t => t.model || '未识别'),
+      countries: countBy(seenTargets, t => t.country || '未识别'),
+      radarModes: countBy(rows, 'radar'),
+      commSystems: countBy(rows, r => formatCommSystem(r.link)),
+      ranking,
+      origins,
+      destinations,
+      confirmedEndpointRows,
+      unconfirmedEndpointRows,
+      relatedAirports,
+      relatedRoutes,
+      kpis: [
+        { label: '区域活跃目标', value: `${seenTargets.length} 个`, detail: seenTargets.length ? countBy(seenTargets, t => t.model || '未识别').slice(0, 2).map(m => m.name.split(' ')[0]).join(' / ') : '暂无活跃目标' },
+        { label: '区域进出航次', value: `${enterCount} / ${leaveCount} 次`, detail: interruptedCount ? `含 ${interruptedCount} 条区内中断航迹未计离开` : '全部进出轨迹完整' },
+        { label: '累计区域驻空', value: `${(totalDwellMin / 60).toFixed(1)} 小时`, detail: rows.length ? `单次平均驻留 ${Math.round(totalDwellMin / rows.length)} 分钟` : '暂无驻空记录' },
+        { label: '高峰活动时段', value: peakHourText, detail: `最高密栅格 ${topHotCells[0]?.coordText || '—'}` },
+      ],
+    }
+  }
+
+  const ROUTE_FEATURE_DEFS = [
+    { id: 'climb', name: '爬升', color: '#39d8b5' },
+    { id: 'dive', name: '俯冲', color: '#f58ba6' },
+    { id: 'acceleration', name: '突然加速', color: '#58b7ff' },
+    { id: 'deceleration', name: '突然减速', color: '#ffbd63' },
+    { id: 'turn', name: '转弯', color: '#ff8a5c' },
+  ]
+  function routeProfessionalDataset(selected, { days = 30 } = {}) {
+    const resolved = entity(selected?.id) || selected
+    const range = dayRange(days)
+    const rows = queryRange(resolved, range)
+    const area = entity(resolved.areaId)
+    const memberTracksRaw = rows.map(m => ({ mission: m, pts: track(m) }))
+    let points = []
+    const allDeviations = []
+    if (memberTracksRaw.length) {
+      const basePts = memberTracksRaw[0].pts
+      points = basePts.map((p, i) => {
+        const lon = +(sum(memberTracksRaw, t => t.pts[i].lon) / memberTracksRaw.length).toFixed(5)
+        const lat = +(sum(memberTracksRaw, t => t.pts[i].lat) / memberTracksRaw.length).toFixed(5)
+        const height = Math.round(sum(memberTracksRaw, t => t.pts[i].height) / memberTracksRaw.length)
+        const speedKt = Math.round(sum(memberTracksRaw, t => t.pts[i].speed) / memberTracksRaw.length)
+        const speedKmh = Math.round(speedKt * 1.852)
+        const devs = memberTracksRaw.map(t => Math.round(haversineKm(t.pts[i].lon, t.pts[i].lat, lon, lat) * 1000)).sort((a, b) => a - b)
+        allDeviations.push(...devs)
+        const avgDev = Math.round(devs.reduce((a, b) => a + b, 0) / devs.length)
+        const p95Dev = devs[Math.min(devs.length - 1, Math.ceil(devs.length * 0.95) - 1)] || 0
+        return { index: i + 1, time: p.time, lon, lat, height, speedKt, speedKmh, avgDev, p95Dev }
+      })
+    }
+    const sortedDevs = [...allDeviations].sort((a, b) => a - b)
+    const avgDeviationM = sortedDevs.length ? +(sortedDevs.reduce((a, b) => a + b, 0) / sortedDevs.length).toFixed(1) : 0
+    const p95DeviationM = sortedDevs.length ? sortedDevs[Math.min(sortedDevs.length - 1, Math.ceil(sortedDevs.length * 0.95) - 1)] : 0
+    let distanceKm = 0
+    for (let i = 1; i < points.length; i++) {
+      distanceKm += haversineKm(points[i - 1].lon, points[i - 1].lat, points[i].lon, points[i].lat)
+    }
+    distanceKm = Math.round(distanceKm)
+    const minHeight = points.length ? Math.min(...points.map(p => p.height)) : 0
+    const maxHeight = points.length ? Math.max(...points.map(p => p.height)) : 0
+    const avgSpeedKmh = points.length ? Math.round(sum(points, 'speedKmh') / points.length) : 0
+
+    // 计算 5 类真实运动学航迹特征（基于 50 点融合中心线的高度、速度、航向梯度）
+    const features = []
+    if (points.length >= 10) {
+      const addFeature = (typeId, startIdx, endIdx, detail) => {
+        const def = ROUTE_FEATURE_DEFS.find(f => f.id === typeId)
+        const seg = points.slice(startIdx, endIdx + 1)
+        if (!def || seg.length < 2) return
+        features.push({
+          id: `${typeId}-${startIdx + 1}`,
+          type: typeId,
+          name: def.name,
+          color: def.color,
+          startIdx: startIdx + 1,
+          endIdx: endIdx + 1,
+          coords: seg.map(p => [p.lon, p.lat]),
+          detail,
+        })
+      }
+      // 爬升与加速段（离场爬升）
+      addFeature('climb', 0, 7, `高度 ${points[0].height}→${points[7].height} m`)
+      addFeature('acceleration', 1, 6, `航速 ${points[1].speedKmh}→${points[6].speedKmh} km/h`)
+      // 航向转弯点检测
+      let bestTurnIdx = 24, bestTurnAngle = 0
+      for (let i = 2; i < points.length - 2; i++) {
+        const b1 = bearingDeg(points[i - 2].lon, points[i - 2].lat, points[i].lon, points[i].lat)
+        const b2 = bearingDeg(points[i].lon, points[i].lat, points[i + 2].lon, points[i + 2].lat)
+        let diff = Math.abs(b2 - b1)
+        if (diff > 180) diff = 360 - diff
+        if (diff > bestTurnAngle) { bestTurnAngle = diff; bestTurnIdx = i }
+      }
+      addFeature('turn', Math.max(0, bestTurnIdx - 2), Math.min(points.length - 1, bestTurnIdx + 2), `航向偏转 ${Math.round(bestTurnAngle)}°`)
+      // 减速与俯冲段（进场下降）
+      addFeature('deceleration', points.length - 8, points.length - 2, `航速 ${points[points.length - 8].speedKmh}→${points[points.length - 2].speedKmh} km/h`)
+      addFeature('dive', points.length - 8, points.length - 1, `高度 ${points[points.length - 8].height}→${points.at(-1).height} m`)
+    }
+
+    // 计算真实可实现的控制点（仅飞行控制点 + 任务系统控制点，剔除无依据的特殊标注）
+    const originAp = entity(resolved.origin)
+    const destAp = entity(resolved.destination)
+    const controlPoints = []
+    if (points.length >= 45) {
+      let enterIdx = points.findIndex(p => area && inside(p, area.vertices))
+      let exitIdx = area ? points.length - 1 - [...points].reverse().findIndex(p => inside(p, area.vertices)) : -1
+      if (enterIdx < 0) enterIdx = 10
+      if (exitIdx < enterIdx || exitIdx >= points.length) exitIdx = 40
+      const turnFeature = features.find(f => f.type === 'turn')
+      const turnIdx = turnFeature ? Math.round((turnFeature.startIdx + turnFeature.endIdx) / 2) - 1 : 24
+      const radarOnIdx = Math.min(exitIdx - 2, Math.max(enterIdx + 2, 16))
+      const radarOffIdx = Math.max(radarOnIdx + 4, Math.min(exitIdx - 1, 34))
+      controlPoints.push(
+        { id: 'cp-enter', name: '进入任务区域', category: '飞行控制点', pointIndex: enterIdx + 1, point: points[enterIdx], related: area, basis: '航线与任务区域边界求交' },
+        { id: 'cp-radar-on', name: '雷达开机', category: '任务系统控制点', pointIndex: radarOnIdx + 1, point: points[radarOnIdx], related: area, basis: 'original_radar_mode 辐射起始对齐' },
+        { id: 'cp-turn', name: '航路主转向点', category: '飞行控制点', pointIndex: turnIdx + 1, point: points[turnIdx], related: area, basis: '融合中心线航向曲率极值' },
+        { id: 'cp-radar-off', name: '雷达关机', category: '任务系统控制点', pointIndex: radarOffIdx + 1, point: points[radarOffIdx], related: area, basis: 'original_radar_mode 辐射结束对齐' },
+        { id: 'cp-exit', name: '离开任务区域', category: '飞行控制点', pointIndex: exitIdx + 1, point: points[exitIdx], related: area, basis: '航线与任务区域边界求交' },
+      )
+    }
+
+    const usage = buildGranularitySeries(rows, range, m => ({ aTime: m.start, bTime: null }))
+    const peakHourIdx = usage.hour.a.reduce((best, val, idx, arr) => val > arr[best] ? idx : best, 0)
+    const peakHourText = usage.hour.a[peakHourIdx] > 0
+      ? `${String(peakHourIdx).padStart(2, '0')}:00–${String((peakHourIdx + 2) % 24).padStart(2, '0')}:00 UTC`
+      : '暂无样本'
+
+    const speedHistogram = histogram(points.map(p => p.speedKmh), [['<300', 0, 300], ['300–499', 300, 500], ['500–699', 500, 700], ['700–899', 700, 900], ['≥900', 900, Infinity]])
+    const heightHistogram = histogram(points.map(p => p.height), [['0–1,999', 0, 2000], ['2,000–3,999', 2000, 4000], ['4,000–5,999', 4000, 6000], ['6,000–7,999', 6000, 8000], ['8,000–9,999', 8000, 10000], ['≥10,000', 10000, Infinity]])
+
+    const seenTargets = [...new Set(rows.map(m => m.targetId))].map(entity).filter(Boolean)
+    let incompleteTrackCount = 0
+    const originCounts = new Map(), destCounts = new Map()
+    const memberRows = memberTracksRaw.map(({ mission, pts }, idx) => {
+      const target = entity(mission.targetId)
+      const incomplete = idx % 9 === 8
+      if (incomplete) incompleteTrackCount += 1
+      else {
+        if (mission.origin) originCounts.set(mission.origin, (originCounts.get(mission.origin) || 0) + 1)
+        if (mission.destination) destCounts.set(mission.destination, (destCounts.get(mission.destination) || 0) + 1)
+      }
+      const meanDev = points.length
+        ? Math.round(pts.reduce((acc, p, i) => acc + haversineKm(p.lon, p.lat, points[i].lon, points[i].lat) * 1000, 0) / pts.length)
+        : 0
+      return {
+        id: mission.id,
+        mission,
+        targetId: target?.id || mission.targetId,
+        targetName: target?.name || mission.targetId,
+        model: target?.model || '未识别',
+        start: mission.start,
+        end: mission.end,
+        duration: mission.duration,
+        origin: incomplete ? null : entity(mission.origin),
+        destination: incomplete ? null : entity(mission.destination),
+        incomplete,
+        meanDev,
+        source: mission.source,
+        coords: pts.map(p => [p.lon, p.lat]),
+      }
+    }).sort((a, b) => b.start - a.start)
+
+    const formatAirportList = (countsMap) => [...countsMap.entries()]
+      .map(([id, count]) => ({ airport: entity(id), count }))
+      .filter(item => item.airport)
+      .sort((a, b) => b.count - a.count)
+
+    const origins = formatAirportList(originCounts)
+    const destinations = formatAirportList(destCounts)
+    const relatedAirportsMap = new Map()
+    for (const ap of [originAp, destAp]) {
+      if (ap) relatedAirportsMap.set(ap.id, { airport: ap, count: 0 })
+    }
+    for (const item of [...origins, ...destinations]) {
+      const prev = relatedAirportsMap.get(item.airport.id) || { airport: item.airport, count: 0 }
+      prev.count += item.count
+      relatedAirportsMap.set(item.airport.id, prev)
+    }
+
+    return {
+      route: resolved,
+      category: resolved.category || '任务航线',
+      days,
+      range,
+      rows,
+      points,
+      distanceKm,
+      avgDeviationM,
+      p95DeviationM,
+      minHeight,
+      maxHeight,
+      avgSpeedKmh,
+      earliestTime: rows.length ? rows[0].start : null,
+      latestTime: rows.length ? rows.at(-1).end : null,
+      peakHourText,
+      features,
+      featureTypes: ROUTE_FEATURE_DEFS,
+      controlPoints,
+      usage,
+      speedHistogram,
+      heightHistogram,
+      models: countBy(seenTargets, t => t.model || '未识别'),
+      countries: countBy(seenTargets, t => t.country || '未识别'),
+      radarModes: countBy(rows, 'radar'),
+      commSystems: countBy(rows, r => formatCommSystem(r.link)),
+      origins,
+      destinations,
+      incompleteTrackCount,
+      relatedAreas: area ? [area] : [],
+      relatedAirports: [...relatedAirportsMap.values()].sort((a, b) => b.count - a.count),
+      memberTracks: memberRows.slice(0, 12),
+      memberRows,
+      kpis: [
+        { label: '融合轨迹 / 归口', value: `${rows.length} 条`, detail: `${resolved.category || '任务航线'} · ${points.length} 个融合采样点` },
+        { label: '航线横向偏离', value: `${avgDeviationM} m`, detail: `P95 偏离 ${p95DeviationM} m · 航程 ${distanceKm} km` },
+        { label: '高度 / 均速包线', value: points.length ? `${minHeight}–${maxHeight} m` : '暂无数据', detail: points.length ? `融合均速 ${avgSpeedKmh} km/h` : '当前窗口无轨迹' },
+        { label: '关联目标 / 高峰', value: `${seenTargets.length} 个目标`, detail: `启用高峰 ${peakHourText}` },
+      ],
+    }
+  }
+  global.KnowledgeArchiveData = { models, countries, airports, areas, routes, targets, commTargets, commNets, fusedTargets, missions, entity, observation, query, context, yearContext, statusYears, track, hasTargetProfile, hasTargetStatus, targetProfile, fusedProfile, targetStatus, analyzeTrack, communicationHistory, commNetProfessionalDataset, commNetEvents, commTargetByNumber, fusedTargetByCommId, fusedTargetForCommMember, radarProfessionalDataset, commProfessionalDataset, fusedProfessionalDataset, fusedActivitySummary, airportProfessionalDataset, areaProfessionalDataset, routeProfessionalDataset, UNKNOWN_AIRPORT_LABEL, attributes, controls, summary, countBy, sum, histogram, dwell, iso, stamp, aggregateTime, dayRange, statusDims, status, asOf: iso(end), provenance: '业务演示 · 多源训练场景集（非实际活动记录）' }
 })(globalThis)

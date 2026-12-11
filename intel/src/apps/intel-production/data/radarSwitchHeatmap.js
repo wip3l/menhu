@@ -45,53 +45,6 @@ export const RADAR_SWITCH_FIELDS = [
   { key: 'corridor', label: '活动走廊', type: 'text', placeholder: '如 乌季达 / 直布罗陀' },
 ]
 
-// 常用复合条件预设（通用条件筛选弹窗内一键载入）
-export const RADAR_SWITCH_PRESETS = [
-  {
-    label: '火控雷达长时间开机',
-    rules: {
-      id: 'rp-fc-long',
-      logic: 'and',
-      children: [
-        { id: 'rp-fc-1', field: 'radarType', operator: 'eq', value: RADAR_TYPES[0] },
-        { id: 'rp-fc-2', field: 'durationSec', operator: 'gte', value: 360 },
-      ],
-    },
-  },
-  {
-    label: '未纳管空域开机热点',
-    rules: {
-      id: 'rp-unmanaged-on',
-      logic: 'and',
-      children: [
-        { id: 'rp-um-1', field: 'onArea', operator: 'eq', value: '未纳管空域' },
-      ],
-    },
-  },
-  {
-    label: 'S波段预警或跟踪照射',
-    rules: {
-      id: 'rp-s-track',
-      logic: 'or',
-      children: [
-        { id: 'rp-st-1', field: 'band', operator: 'eq', value: 'S 波段' },
-        { id: 'rp-st-2', field: 'mode', operator: 'eq', value: '跟踪' },
-      ],
-    },
-  },
-  {
-    label: '边境/海峡高频辐射源',
-    rules: {
-      id: 'rp-border-strait',
-      logic: 'or',
-      children: [
-        { id: 'rp-bs-1', field: 'corridor', operator: 'contains', value: '乌季达' },
-        { id: 'rp-bs-2', field: 'corridor', operator: 'contains', value: '直布罗陀' },
-      ],
-    },
-  },
-]
-
 // ================= 空间几何：点在多边形内（射线法，支持任意手绘凹凸多边形） =================
 export function pointInPolygon(point, coords) {
   if (!point || !Array.isArray(coords) || coords.length < 3) return false

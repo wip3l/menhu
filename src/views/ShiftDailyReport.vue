@@ -227,7 +227,7 @@ function syncFromLiveSituation() {
   }))
   activeReport.value.summary = `截至 ${new Date().toTimeString().slice(0, 8)}，实时监测融合目标 ${liveTargets.value.length} 批，累计电子围栏风险告警 ${liveAlerts.value.length} 条（高风险 ${liveAlerts.value.filter((a) => a.severity === 'critical').length} 条），已自动同步至本班次重点动态清单。`
   saveAll()
-  ElMessage.success('已从分析决策与多源融合实时底座自动汇聚最新告警与重点目标')
+  ElMessage.success('已从多源融合实时底座自动汇聚最新告警与重点目标')
 }
 
 function addTargetRow() {

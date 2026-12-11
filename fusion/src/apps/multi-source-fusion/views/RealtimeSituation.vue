@@ -195,14 +195,6 @@
                   >
                     开源情报档案 ↗
                   </a>
-                  <a
-                    class="toast-btn-situation"
-                    :href="situationUrl(toast.targetId)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    送入态势研判 ↗
-                  </a>
                 </div>
               </div>
             </transition-group>
@@ -387,23 +379,14 @@
                   </button>
                 </div>
 
-                <div class="detail-cross-actions">
+                <div v-if="selected.osintId" class="detail-cross-actions">
                   <a
-                    v-if="selected.osintId"
                     class="cross-btn cross-btn--osint"
                     :href="osintUrl(selected.osintId)"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     开源档案 ↗
-                  </a>
-                  <a
-                    class="cross-btn cross-btn--situation"
-                    :href="situationUrl(selected.id)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    态势研判 ↗
                   </a>
                 </div>
 
@@ -491,7 +474,7 @@ import {
   translateValue,
   memberCount,
 } from '../utils/format.js'
-import { buildOsintUrl, buildSubsystemUrl } from '../../../../../src/shared/ew-knowledge-bridge.js'
+import { buildOsintUrl } from '../../../../../src/shared/ew-knowledge-bridge.js'
 
 const { t, te } = useI18n()
 const attributeLabel = (key) =>
@@ -500,7 +483,6 @@ const route = useRoute()
 const router = useRouter()
 
 const osintUrl = (id) => buildOsintUrl('equipment', id)
-const situationUrl = (targetId) => buildSubsystemUrl('situation', `?targetId=${encodeURIComponent(targetId)}`)
 
 const snapshot = ref({ targets: [], sources: [], allSources: [], sourceTotal: 0, businessTime: '', stats: {} })
 const loading = ref(false)
@@ -1721,11 +1703,6 @@ onBeforeUnmount(() => {
     border-color: rgba(23, 199, 187, 0.42);
     color: #62e6dc;
   }
-  &--situation {
-    background: rgba(100, 184, 255, 0.14);
-    border-color: rgba(100, 184, 255, 0.42);
-    color: #8cc9ff;
-  }
 }
 .full-detail {
   width: 100%;
@@ -1829,8 +1806,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
 }
 .toast-btn-primary,
-.toast-btn-osint,
-.toast-btn-situation {
+.toast-btn-osint {
   display: inline-flex;
   align-items: center;
   height: 24px;
@@ -1850,11 +1826,6 @@ onBeforeUnmount(() => {
   background: rgba(23, 199, 187, 0.16);
   border-color: rgba(23, 199, 187, 0.5);
   color: #62e6dc;
-}
-.toast-btn-situation {
-  background: rgba(233, 184, 91, 0.16);
-  border-color: rgba(233, 184, 91, 0.5);
-  color: #ffe07c;
 }
 
 .alert-dock {
@@ -2374,8 +2345,7 @@ onBeforeUnmount(() => {
 .fusion-toast-head,
 .fusion-toast-sub,
 .toast-btn-primary,
-.toast-btn-osint,
-.toast-btn-situation { font-size: 14px; }
+.toast-btn-osint { font-size: 14px; }
 
 .member-card {
   border-color: var(--situation-border);
@@ -2385,8 +2355,7 @@ onBeforeUnmount(() => {
 
 .cross-btn,
 .toast-btn-primary,
-.toast-btn-osint,
-.toast-btn-situation {
+.toast-btn-osint {
   min-height: 28px;
 }
 

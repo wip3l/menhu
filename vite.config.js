@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defineConfig, loadEnv, normalizePath } from 'vite'
+import { defineConfig, normalizePath } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
-const SUBSYSTEM_DIRS = ['fusion', 'intel', 'situation', 'ontology']
+const SUBSYSTEM_DIRS = ['fusion', 'intel', 'ontology']
 
 function subsystemAliasPlugin() {
   const fusionSrc = resolve(rootDir, 'fusion/src')
@@ -56,30 +56,7 @@ function subsystemTrailingSlashPlugin() {
   }
 }
 
-function createMultimodalProxy(env) {
-  const target = (env.TARGET_RECOGNITION_BASE_URL || 'https://api.mooko.ai/v1').replace(/\/$/, '')
-  const apiKey = env.TARGET_RECOGNITION_API_KEY || ''
-
-  return {
-    '/api/multimodal': {
-      target,
-      changeOrigin: true,
-      secure: true,
-      rewrite: (path) => path.replace(/^\/api\/multimodal/, ''),
-      configure: (proxy) => {
-        proxy.on('proxyReq', (proxyReq) => {
-          proxyReq.removeHeader('authorization')
-          if (apiKey) proxyReq.setHeader('Authorization', `Bearer ${apiKey}`)
-        })
-      },
-    },
-  }
-}
-
-export default defineConfig(({ command, mode }) => {
-  const env = loadEnv(mode, rootDir, '')
-  const multimodalProxy = createMultimodalProxy(env)
-
+export default defineConfig(({ command }) => {
   return {
     base: command === 'build' ? './' : '/',
     plugins: [subsystemAliasPlugin(), subsystemTrailingSlashPlugin(), vue()],
@@ -87,11 +64,9 @@ export default defineConfig(({ command, mode }) => {
       host: true,
       port: 5173,
       strictPort: true,
-      proxy: multimodalProxy,
     },
     preview: {
       host: true,
-      proxy: multimodalProxy,
     },
     build: {
       chunkSizeWarningLimit: 6000,
@@ -100,7 +75,6 @@ export default defineConfig(({ command, mode }) => {
           main: resolve(rootDir, 'index.html'),
           fusion: resolve(rootDir, 'fusion/index.html'),
           intel: resolve(rootDir, 'intel/index.html'),
-          situation: resolve(rootDir, 'situation/index.html'),
           ontology: resolve(rootDir, 'ontology/index.html'),
         },
       },

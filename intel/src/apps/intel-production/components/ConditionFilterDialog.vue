@@ -11,19 +11,6 @@
     @update:model-value="emit('update:modelValue', $event)"
   >
     <div class="cfd-body">
-      <div v-if="presets.length" class="cfd-presets">
-        <span class="cfd-presets-label">常用组合：</span>
-        <button
-          v-for="p in presets"
-          :key="p.label"
-          type="button"
-          class="cfd-preset-chip"
-          @click="applyPreset(p)"
-        >
-          {{ p.label }}
-        </button>
-      </div>
-
       <div class="cfd-workspace">
         <ConditionFilterGroup
           :group="draft"
@@ -68,7 +55,6 @@ const props = defineProps({
   title: { type: String, default: '通用条件筛选' },
   fields: { type: Array, required: true },
   initial: { type: Object, default: null },
-  presets: { type: Array, default: () => [] },
   matchCounter: { type: Function, default: null },
   unitLabel: { type: String, default: '条' },
 })
@@ -107,11 +93,6 @@ const previewCount = computed(() => {
   return props.matchCounter(partialRules)
 })
 
-const applyPreset = (preset) => {
-  errorMsg.value = ''
-  draft.value = cloneRules(preset.rules)
-}
-
 const handleClear = () => {
   errorMsg.value = ''
   draft.value = createConditionGroup('and', true)
@@ -134,38 +115,6 @@ const handleConfirm = () => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.cfd-presets {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border: 1px solid #1c3551;
-  border-radius: 5px;
-  background: #0d1a2c;
-}
-.cfd-presets-label {
-  font-size: 14px;
-  color: #8b9cb0;
-  white-space: nowrap;
-}
-.cfd-preset-chip {
-  height: 24px;
-  padding: 0 9px;
-  border: 1px solid #29435f;
-  border-radius: 3px;
-  background: #091727;
-  color: #b7cae0;
-  font-size: 14px;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
-}
-.cfd-preset-chip:hover {
-  border-color: #64b8ff;
-  color: #64b8ff;
-  background: rgba(100, 184, 255, 0.12);
 }
 
 .cfd-workspace {

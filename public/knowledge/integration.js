@@ -3,6 +3,7 @@ const fieldSchemas = {
   elec_object: [['目标类别', ['空中目标', '地面目标', '海上目标']], ['平台类型', ['飞机', '车辆', '舰船']], ['首次截获', ['2026-10-02', '2026-10-06', '2026-10-12']]],
   fused_elec_object: [['目标类型', []], ['目标型号', []], ['关联来源数', []]],
   aircraft_object: [['航空器类别', []], ['机型', []], ['运营航司', []]],
+  comm_net: [['通信网用途', []], ['通信网类型', []], ['传输系统', []]],
   airport: [['机场类型', ['军用', '军民合用', '军用']], ['国家地区', ['摩洛哥', '示例地区 B', '示例地区 C']], ['高程', ['430 m', '320 m', '210 m']]],
   active_area: [['几何类别', ['面', '面', '面']], ['任务类别', ['观测任务', '训练任务', '验证任务']], ['区域点数量', [4, 6, 8]]],
   plane: [['平台类型', ['战斗机', '运输机', '侦察机']], ['最大时速', ['2.2 Mach', '850 km/h', '920 km/h']], ['最大航程', ['3,300 km', '5,100 km', '4,200 km']]],
@@ -101,6 +102,10 @@ window.addEventListener('storage', event => {
 })
 
 syncTaskAreaCatalog()
-const initialType = new URLSearchParams(location.search).get('type')
+const params = new URLSearchParams(location.search)
+if (params.get('embedded') === '1') {
+  document.documentElement.classList.add('is-embedded')
+}
+const initialType = params.get('type')
 if (types.some(type => type.id === initialType)) openType(initialType)
 else render()

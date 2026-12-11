@@ -7,6 +7,9 @@
   background: var(--custom-bg-color-overlay);
 }
 .knowledge-brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+html.is-embedded .knowledge-home-btn,
+html.is-embedded .header-divider,
+html.is-embedded .knowledge-brand .brand-button { display: none; }
 .knowledge-home-btn { min-height: 30px; height: 30px; padding: 3px 10px; gap: 5px; font-size: 14px; color: var(--soft); }
 .knowledge-home-btn svg { width: 15px; height: 15px; }
 .header-divider { width: 1px; height: 18px; background: var(--line); flex: none; }

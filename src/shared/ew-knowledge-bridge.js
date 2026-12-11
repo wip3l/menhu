@@ -1,10 +1,10 @@
-// 电子对抗态势生成与研判系统 · 四系统共享知识与联动数据底座
+// 电子对抗情报分析与智能辅助系统 · 跨系统共享知识与联动数据底座
 // 统一口径：我方视角为阿尔及利亚，关注北非/摩洛哥-阿尔及利亚边境空情与周边电磁态势
-// 串联四个子系统：
+// 串联四个业务子系统：
 //   1. 开源情报分析系统 (OSINT)      -> 装备图鉴 / 雷达与通信载荷指纹 / 基地与编制档案
 //   2. 目标跟踪与分析系统 (Fusion)   -> 多源接入 / ADS-B与载荷双通道型号判定 / 实时融合态势与提示
 //   3. 情报综合与分析系统 (Intel)    -> 历史任务分析 / 历史规律基线沉淀与发布
-//   4. 战场态势分析研判系统 (Situation) -> 实时态势 + 历史基线比对 + 我方防务威胁评估 + 意图预测 + OSINT直查
+//   4. 知识体系 (Ontology)           -> 数据工程 / 本体建模 / 动态血缘 / MCP与工作流底座
 
 export const STORAGE_KEYS = {
   FUSION_TARGETS: 'ew_portal_shared_fusion_targets_v3',
@@ -1118,7 +1118,7 @@ export function resetSharedFusionTargets() {
   return DEFAULT_SHARED_FUSION_TARGETS.map(enrichFusionTarget)
 }
 
-// ---------- 4. 历史规律基线库（由子系统 3 情报综合分析沉淀，供子系统 4 战场态势研判消费） ----------
+// ---------- 4. 历史规律基线库（由情报综合分析沉淀，供跨子系统与智能问答消费） ----------
 export const DEFAULT_INTEL_BASELINES = [
   {
     id: 'BL-F16V-01',

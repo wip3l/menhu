@@ -230,7 +230,7 @@ const buildBaseline = () => {
   const devLines = deviated.slice(0, 3).map(
     (x) => `· ${x.tg.id} (${x.tg.model})：距我方 ${x.eval.minDistanceKm} km，意图「${x.eval.primaryIntent}」，威胁 ${x.eval.threatScore} 分`
   )
-  return `当前共沉淀 ${baselines.length} 条历史规律基线（已全自动同步至「战场态势分析研判系统」）。\n对照「目标跟踪」实时融合批号，共检出 ${deviated.length} 批异常偏离目标：\n${devLines.length ? devLines.join('\n') : '· 当前实时目标均在历史规律基线范围内。'}\n点击右上角「规律基线已同步」可查看全部基线并直达态势研判。`
+  return `当前共沉淀 ${baselines.length} 条历史规律基线（已全自动同步至共享规律基线库）。\n对照「目标跟踪」实时融合批号，共检出 ${deviated.length} 批异常偏离目标：\n${devLines.length ? devLines.join('\n') : '· 当前实时目标均在历史规律基线范围内。'}\n点击右上角「规律基线已同步」可查看全部基线详情。`
 }
 
 // 关键词匹配:按顺序命中第一个,未命中给出兜底提示

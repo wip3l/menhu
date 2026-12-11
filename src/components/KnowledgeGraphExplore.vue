@@ -43,7 +43,6 @@
               <option value="">打开于 ▾</option>
               <option value="ontology">知识体系 · 对象本体详情</option>
               <option value="graph">图谱视图 · 关系展开</option>
-              <option value="situation">分析决策 · 态势研判</option>
             </select>
             <span v-if="savedSchemes.length" class="kge-scheme-pills">
               已保存方案：
@@ -401,7 +400,6 @@ function applyScheme(s) {
 
 function runOpenIn() {
   if (openInAction.value === 'ontology') window.location.href = './ontology/#/object-types'
-  else if (openInAction.value === 'situation') window.location.href = './situation/'
   else if (openInAction.value === 'graph') innerTab.value = 'graph'
   openInAction.value = ''
 }

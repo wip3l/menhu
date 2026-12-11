@@ -32,23 +32,14 @@
                 </span>
               </h3>
             </div>
-            <div class="inference-links">
+            <div v-if="record.osintId" class="inference-links">
               <a
-                v-if="record.osintId"
                 class="osint-jump-btn"
                 :href="osintUrl(record.osintId)"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 查看开源情报装备档案 ↗
-              </a>
-              <a
-                class="situation-jump-btn"
-                :href="situationUrl(record.id)"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                送入战场态势研判 ↗
               </a>
             </div>
           </div>
@@ -71,7 +62,7 @@
           <div v-if="record.inference?.candidates?.length" class="candidate-list">
             <div class="candidate-header">
               <span>开源情报库装备-载荷匹配 Top-3 候选推荐</span>
-              <small v-if="mode !== 'history'">分析员可一键确认候选型号或自行输入目标型号并同步至态势研判</small>
+              <small v-if="mode !== 'history'">分析员可一键确认候选型号或自行输入目标型号并同步至实时综合态势</small>
             </div>
             <div
               v-for="(cand, idx) in record.inference.candidates"
@@ -187,7 +178,7 @@
             {{
               mode === 'history'
                 ? $t('multiSourceFusion.historyReadonlyNote')
-                : '确认或标记失效后将实时同步至「实时融合态势」及「战场态势分析研判系统」。'
+                : '确认或标记失效后将实时同步至「实时综合态势」。'
             }}
           </p>
         </section>
@@ -247,7 +238,7 @@ import {
   translateValue,
   formatConfidence,
 } from '../utils/format.js'
-import { buildOsintUrl, buildSubsystemUrl } from '../../../../../src/shared/ew-knowledge-bridge.js'
+import { buildOsintUrl } from '../../../../../src/shared/ew-knowledge-bridge.js'
 
 const props = defineProps({
   targetId: { type: String, required: true },
@@ -272,7 +263,6 @@ const customModelInput = ref('')
 let requestId = 0
 
 const osintUrl = (id) => buildOsintUrl('equipment', id)
-const situationUrl = (targetId) => buildSubsystemUrl('situation', `?targetId=${encodeURIComponent(targetId)}`)
 
 const isCustomConfirmedModel = computed(() => {
   const r = record.value
@@ -290,7 +280,7 @@ const adoptModel = async (cand) => {
     })
     record.value = updated
     emit('state-changed', updated)
-    ElMessage.success(`已人工确认型号 ${cand.model} 并同步至战场态势研判系统`)
+    ElMessage.success(`已人工确认型号 ${cand.model} 并同步至实时综合态势`)
   } catch (cause) {
     ElMessage.error(cause.message || '型号确认失败')
   } finally {
@@ -313,7 +303,7 @@ const submitCustomModel = async () => {
     record.value = updated
     customModelInput.value = ''
     emit('state-changed', updated)
-    ElMessage.success(`已手动确认型号 ${cleanModel} 并同步至战场态势研判系统`)
+    ElMessage.success(`已手动确认型号 ${cleanModel} 并同步至实时综合态势`)
   } catch (cause) {
     ElMessage.error(cause.message || '型号确认失败')
   } finally {
@@ -515,8 +505,7 @@ const formatEditState = (values = {}) =>
   align-items: center;
   gap: 8px;
 }
-.osint-jump-btn,
-.situation-jump-btn {
+.osint-jump-btn {
   display: inline-flex;
   align-items: center;
   height: 28px;
@@ -525,19 +514,12 @@ const formatEditState = (values = {}) =>
   font-size: 14px;
   text-decoration: none;
   transition: opacity 0.15s;
-  &:hover {
-    opacity: 0.88;
-  }
-}
-.osint-jump-btn {
   background: rgba(23, 199, 187, 0.16);
   border: 1px solid rgba(23, 199, 187, 0.5);
   color: #5ee6dc;
-}
-.situation-jump-btn {
-  background: rgba(100, 184, 255, 0.16);
-  border: 1px solid rgba(100, 184, 255, 0.5);
-  color: #8cc9ff;
+  &:hover {
+    opacity: 0.88;
+  }
 }
 .payload-strip {
   display: grid;

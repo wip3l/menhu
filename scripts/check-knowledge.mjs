@@ -81,7 +81,7 @@ for (const type of evaluate('types.map(t=>({id:t.id,count:t.count}))')) {
     assert.match(elements.get('records').innerHTML, /没有符合条件的对象/)
   }
 }
-for (const id of ['main_route', 'elec_object', 'fused_elec_object', 'airport', 'active_area', 'plane', 'radar', 'radar_object', 'comm_object', 'aircraft_object']) {
+for (const id of ['main_route', 'elec_object', 'fused_elec_object', 'airport', 'active_area', 'plane', 'radar', 'radar_object', 'comm_object', 'comm_net', 'aircraft_object']) {
   evaluate(`state.type=types.find(t=>t.id===${JSON.stringify(id)});showDetail(data(state.type)[0].id)`)
   const handoff = handoffs.at(-1)
   assert.equal(handoff.data.type, 'knowledge:archive')
@@ -138,7 +138,7 @@ assert.ok(!/<(?:script|img|link)\b[^>]*(?:src|href)=["']https?:/i.test(archive))
 for (const id of ['generic', 'electronic', 'radar-target', 'airport', 'area', 'route']) {
   assert.equal([...archive.matchAll(/<img\b[^>]*data-archives="([^"]+)"/g)].filter(m => m[1].split(' ').includes(id)).length, 3, `${id} banner media`)
 }
-for (const [id, images, videos, audio] of [['electronic', 3, 2, 2], ['fused-target', 4, 2, 2], ['radar-target', 3, 2, 2], ['communication-target', 2, 2, 2], ['aircraft', 3, 2, 1], ['airport', 3, 1, 1]]) {
+for (const [id, images, videos, audio] of [['electronic', 3, 2, 2], ['fused-target', 4, 2, 2], ['radar-target', 3, 2, 2], ['communication-target', 2, 2, 2], ['comm-net', 2, 2, 2], ['aircraft', 3, 2, 1], ['airport', 3, 1, 1]]) {
   for (const [tag, count] of [['img', images], ['video', videos], ['audio', audio]]) {
     const samples = [...archive.matchAll(new RegExp(`<${tag} data-archives="([^"]+)"[^>]+src="([^"]+)"`, 'g'))].filter(([, groups]) => groups.split(' ').includes(id))
     assert.equal(samples.length, count)

@@ -296,12 +296,20 @@ const lineagePaths = computed(() =>
       </div>
 
       <div class="card-grid">
-        <div v-for="ont in filteredOntologies" :key="ont.id" class="info-card">
+        <div
+          v-for="ont in filteredOntologies"
+          :key="ont.id"
+          class="info-card"
+          :style="ont.id === activeOntologyId ? 'border-color: rgba(100, 184, 255, 0.55); box-shadow: inset 0 0 0 1px rgba(100, 184, 255, 0.16);' : ''"
+        >
           <div class="card-top">
             <div class="card-title">{{ ont.name }}</div>
-            <el-tag size="small" :type="ont.status === 'materialized' ? 'success' : 'warning'" effect="dark">
-              {{ ont.statusLabel }}
-            </el-tag>
+            <div style="display: flex; gap: 6px; flex-shrink: 0">
+              <el-tag v-if="ont.id === activeOntologyId" size="small" type="primary" effect="plain" disable-transitions>当前激活</el-tag>
+              <el-tag size="small" :type="ont.status === 'materialized' ? 'success' : 'warning'" effect="plain" disable-transitions>
+                {{ ont.statusLabel }}
+              </el-tag>
+            </div>
           </div>
           <p class="card-desc">{{ ont.description }}</p>
           <div style="display: flex; gap: 16px; font-size: 14px; color: var(--primary); margin-bottom: 10px">

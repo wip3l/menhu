@@ -356,12 +356,11 @@ function buildEnemyAnswer(q) {
 
   const top = filtered[0]
   const text = top
-    ? `${summaryTitle}。当前最高威胁目标为 ${top.id}（${top.model || top.adsbModel}，综合威胁 ${top.eval.threatScore} 分，预测意图「${top.eval.primaryIntent}」），距我方「${top.eval.nearestAsset?.name}」仅 ${top.eval.minDistanceKm} km（${top.eval.ringZone}）。全量结果已同步联动多源轨迹融合与态势研判引擎，点击下方溯源标签可直接查看完整档案或进入态势图。`
+    ? `${summaryTitle}。当前最高威胁目标为 ${top.id}（${top.model || top.adsbModel}，综合威胁 ${top.eval.threatScore} 分，预测意图「${top.eval.primaryIntent}」），距我方「${top.eval.nearestAsset?.name}」仅 ${top.eval.minDistanceKm} km（${top.eval.ringZone}）。全量结果已同步联动多源轨迹融合引擎，点击下方溯源标签可直接查看完整档案或进入实时融合态势。`
     : '当前查询条件下未检索到敌情目标，可放宽区域或时间条件重试。'
 
   const sources = [
     { label: '目标跟踪与分析系统 · 实时融合库', type: 'link', href: './fusion/' },
-    { label: '战场态势分析研判 · 威胁与意图评估', type: 'link', href: './situation/' },
     ...filtered.slice(0, 2).map((t) => ({
       label: `查看 ${t.id} (${t.model || t.adsbModel}) 详细档案`,
       type: 'detail',
@@ -435,10 +434,10 @@ function buildFriendlyAnswer(q) {
   }
 
   lastContext.value = { domain: 'friendly', entityName: defense.assets[0]?.name || '我方防空阵地', trackId: '' }
-  const text = `我方阿尔及利亚西部防空与电子对抗体系当前共纳管 ${defense.assets.length} 个核心阵地节点，统一执行「高危禁入圈 ${rings.criticalKm} km / 警戒圈 ${rings.alertKm} km / 预警圈 ${rings.warningKm} km」三圈梯次防卫标准。结合实时融合态势，特莱姆森与贝沙尔前沿阵地当前逼近压力最高，已在战场态势研判系统中开启全自动预警联动。`
+  const text = `我方阿尔及利亚西部防空与电子对抗体系当前共纳管 ${defense.assets.length} 个核心阵地节点，统一执行「高危禁入圈 ${rings.criticalKm} km / 警戒圈 ${rings.alertKm} km / 预警圈 ${rings.warningKm} km」三圈梯次防卫标准。结合实时融合态势，特莱姆森与贝沙尔前沿阵地当前逼近压力最高，已开启全自动预警联动。`
 
   const sources = [
-    { label: '战场态势分析研判 · 我方布防与警戒圈配置', type: 'link', href: './situation/' },
+    { label: '目标跟踪与分析系统 · 实时融合态势', type: 'link', href: './fusion/' },
     ...defense.assets.slice(0, 2).map((a) => ({
       label: `${a.name} 部署与性能详情`,
       type: 'detail',
@@ -646,7 +645,7 @@ function buildTargetOrEquipmentAnswer(q, domain) {
       chartTitle: '典型机载火打武器最大打击射程对比',
       sources: [
         { label: '开源装备图鉴 · 机载导弹库', type: 'link', href: '#/systems/osint?tab=equipment' },
-        { label: '数据中心 · 装备关系图谱', type: 'link', href: '#/tools/domain-knowledge' },
+        { label: '情报知识库 · 装备关系图谱', type: 'link', href: './ontology/#/intel-knowledge' },
       ],
     }
   }

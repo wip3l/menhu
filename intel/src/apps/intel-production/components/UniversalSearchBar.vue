@@ -51,7 +51,6 @@
       :title="dialogTitle"
       :fields="fields"
       :initial="rules"
-      :presets="presets"
       :match-counter="matchCounter"
       :unit-label="unitLabel"
       @apply="onApplyRules"
@@ -71,7 +70,6 @@ const props = defineProps({
   buttonLabel: { type: String, default: '条件筛选' },
   rules: { type: Object, default: null },
   fields: { type: Array, required: true },
-  presets: { type: Array, default: () => [] },
   disabled: { type: Boolean, default: false },
   placeholder: { type: String, default: '搜索目标类型、型号、编号、基地、信号…' },
   dialogTitle: { type: String, default: '通用条件筛选' },

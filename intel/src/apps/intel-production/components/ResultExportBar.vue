@@ -1,16 +1,16 @@
 <template>
   <div class="ip-export-bar">
-    <!-- 全自动闭环：分析结果自动提炼并同步规律基线至子系统 4 态势研判 -->
-    <el-button size="small" type="success" plain @click="openBaselineDrawer" title="分析规律已自动同步至战场态势分析研判系统，点击查看或维护基线库">
+    <!-- 全自动闭环：分析结果自动提炼并同步规律基线至共享基线库 -->
+    <el-button size="small" type="success" plain @click="openBaselineDrawer" title="分析规律已自动同步至共享规律基线库，点击查看或维护基线库">
       <span class="auto-dot"></span>规律基线已同步
       <span class="baseline-count-badge">{{ baselines.length }}</span>
     </el-button>
 
     <!-- 沉淀历史规律基线弹窗 -->
-    <el-dialog v-model="baselineDialog" title="沉淀历史活动规律基线（同步至战场态势研判）" width="560px" append-to-body>
+    <el-dialog v-model="baselineDialog" title="沉淀历史活动规律基线（写入共享基线库）" width="560px" append-to-body>
       <div class="baseline-form">
         <div class="baseline-hint">
-          沉淀后的结构化规律将写入共享基线库，「战场态势分析研判系统」会实时引用该基线执行<strong>异常偏离比对</strong>与<strong>目标意图预测</strong>。
+          沉淀后的结构化规律将写入共享基线库，支撑跨模块<strong>异常偏离比对</strong>与<strong>智能问答检索</strong>。
         </div>
         <div class="form-grid">
           <label class="span-2">
@@ -52,7 +52,7 @@
       <template #footer>
         <el-button size="small" @click="baselineDialog = false">{{ t('intelProduction.cancel') }}</el-button>
         <el-button size="small" type="primary" :disabled="!form.title.trim() || !form.model" @click="saveBaseline">
-          确认沉淀并同步态势研判
+          确认沉淀并写入基线库
         </el-button>
       </template>
     </el-dialog>
@@ -61,12 +61,9 @@
     <el-drawer v-model="baselineDrawer" title="已沉淀历史规律基线库" size="500px" append-to-body>
       <div class="drawer-body">
         <div class="drawer-banner">
-          <span>当前共 <b>{{ baselines.length }}</b> 条基线已自动同步至态势研判</span>
+          <span>当前共 <b>{{ baselines.length }}</b> 条基线已自动同步至共享基线库</span>
           <div style="display: flex; align-items: center; gap: 10px">
             <el-button size="small" type="primary" plain @click="openBaselineDialog">+ 补充基线</el-button>
-            <a class="jump-situation-link" :href="situationHref" target="_blank" rel="noopener noreferrer">
-              前往态势研判 ↗
-            </a>
           </div>
         </div>
         <div class="baseline-card-list">
@@ -93,7 +90,7 @@
               <a v-if="osintIdFor(item.model)" :href="osintHref(item.model)" target="_blank" rel="noopener noreferrer">
                 开源情报装备档案 ↗
               </a>
-              <span class="synced-pill">● 态势研判已引用</span>
+              <span class="synced-pill">● 基线库已归档</span>
             </footer>
           </article>
         </div>
@@ -128,7 +125,6 @@ import { ElMessage } from 'element-plus'
 import {
   OSINT_EQUIPMENT_PROFILES,
   buildOsintUrl,
-  buildSubsystemUrl,
   findOsintProfile,
   getSharedIntelBaselines,
   publishIntelBaseline,
@@ -148,7 +144,6 @@ const equipmentProfiles = OSINT_EQUIPMENT_PROFILES.filter((p) => p.category !== 
 const baselines = ref(getSharedIntelBaselines())
 const baselineDialog = ref(false)
 const baselineDrawer = ref(false)
-const situationHref = buildSubsystemUrl('situation')
 
 const form = reactive({
   title: '',
@@ -210,7 +205,7 @@ const autoSyncTaskBaseline = () => {
     typicalRadarMode: '搜索',
     typicalAdsb: '转场开启，入区偶发静默',
     typicalComm: 'MIDS-JTRS / AN/ARC-210(V)',
-    summary: `由「${mod}」任务「${name}」自动分析提炼并同步至战场态势研判，用于实时偏离检测与意图预测。`,
+    summary: `由「${mod}」任务「${name}」自动分析提炼并写入共享规律基线库，用于异常偏离检测与智能问答检索。`,
   })
   baselines.value = getSharedIntelBaselines()
 }
@@ -248,7 +243,7 @@ const saveBaseline = () => {
   })
   baselines.value = getSharedIntelBaselines()
   baselineDialog.value = false
-  ElMessage.success(`规律基线「${form.title}」已沉淀并实时同步至战场态势分析研判系统`)
+  ElMessage.success(`规律基线「${form.title}」已沉淀并同步至共享规律基线库`)
 }
 
 const openBaselineDrawer = () => {
@@ -354,14 +349,6 @@ const confirmReview = () => {
   border: 1px solid rgba(82, 152, 255, 0.32);
   font-size: 14px;
   color: #cfe2f5;
-}
-.jump-situation-link {
-  color: #64b8ff;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.jump-situation-link:hover {
-  text-decoration: underline;
 }
 .baseline-card-list {
   display: flex;

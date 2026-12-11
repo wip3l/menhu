@@ -56,7 +56,6 @@
             v-model:rules="draft.params.objectRules"
             :show-keyword="false"
             :fields="filterSchema.fields"
-            :presets="filterSchema.presets"
             :match-counter="previewActiveCount"
             :dialog-title="filterSchema.dialogTitle"
             :unit-label="previewUnitLabel"

@@ -140,7 +140,7 @@
             </el-button>
           </template>
           <p class="fusion-info-text">多源融合判定基于雷情航迹、电侦／通侦载荷检索开源情报库推理。</p>
-          <p class="fusion-info-text">融合结果与型号判定同步至「实时综合态势」及「战场态势分析研判系统」。</p>
+          <p class="fusion-info-text">融合结果与型号判定实时同步至「实时综合态势」。</p>
         </el-popover>
       </header>
 

@@ -1,4 +1,4 @@
-// 情报综合与分析系统 · 6 类分析任务通用筛选字段 Schema、常用预设及兼容转换
+// 情报综合与分析系统 · 6 类分析任务通用筛选字段 Schema 及兼容转换
 // 统一复用 UniversalSearchBar / ConditionFilterDialog / UniversalSearchTags，
 // 并实现任务参数筛选与 GIS 轨迹热力 / 雷达开关机热力的单入口实时联动。
 import {
@@ -11,7 +11,7 @@ import {
   RADAR_TYPES,
   TARGET_TYPES,
 } from './world.js'
-import { HEATMAP_FILTER_PRESETS, HEATMAP_SEARCH_FIELDS, HEATMAP_SOURCES } from './heatmap.js'
+import { HEATMAP_SEARCH_FIELDS, HEATMAP_SOURCES } from './heatmap.js'
 import { RADAR_BANDS } from './radarSwitchHeatmap.js'
 import {
   countConditions,
@@ -24,15 +24,15 @@ import {
 } from '../utils/conditionQuery.js'
 
 export const AIRPORT_BASE_LIST = [
-  { name: '本格里尔空军基地', icao: 'GMFM', lon: -7.91, lat: 32.13, sector: '040°~115° 东北向进离场', dailySorties: 24, fleet: 'F-16V Block 70/72、F-16CJ Blk 52', status: '高频演训' },
-  { name: '拉巴特-萨莱空军基地', icao: 'GMME', lon: -6.75, lat: 34.05, sector: '270°~035° 西北近海扇区', dailySorties: 19, fleet: '湾流 G550 预警机、20F-ECM 电子干扰机', status: '高频演训' },
-  { name: '梅克内斯-巴萨廷基地', icao: 'GMFM2', lon: -5.52, lat: 33.88, sector: '060°~140° 东向边境通道', dailySorties: 16, fleet: 'F-5E 虎II、C-130H 运输机', status: '常态运行' },
-  { name: '西迪苏利曼基地', icao: 'GMSL', lon: -6.05, lat: 34.23, sector: '030°~110° 东北向', dailySorties: 12, fleet: '幻影 F1CH 战斗机', status: '常态运行' },
-  { name: '乌季达前进机场', icao: 'GMFO', lon: -1.92, lat: 34.78, sector: '120°~210° 东南部边境扇区', dailySorties: 14, fleet: '苍鹭 TP 侦察无人机、前沿轮驻战机', status: '高频演训' },
-  { name: '盖尼特拉空军基地', icao: 'GMMY', lon: -6.60, lat: 34.30, sector: '290°~020° 滨海巡逻扇区', dailySorties: 11, fleet: '侦察无人机、海上巡逻机', status: '常态运行' },
-  { name: '马拉喀什基地', icao: 'GMMX', lon: -8.04, lat: 31.61, sector: '080°~150° 东向转场', dailySorties: 9, fleet: '教练机、后勤支援运输机', status: '常态运行' },
-  { name: '卡萨布兰卡基地', icao: 'GMMN', lon: -7.59, lat: 33.37, sector: '240°~330° 大西洋扇区', dailySorties: 8, fleet: '战略运输与加油支援', status: '常态运行' },
-  { name: '阿加迪尔前进基地', icao: 'GMAD', lon: -9.41, lat: 30.32, sector: '130°~220° 南向扇区', dailySorties: 7, fleet: '轻型巡逻机、直升机', status: '常态运行' },
+  { name: '本格里尔空军基地', icao: 'GMFM', lon: -7.91, lat: 32.13, sector: '040°~115° 东北向进离场', dailySorties: 24, dailyTakeoffs: 13, dailyLandings: 11, fleet: 'F-16V Block 70/72、F-16CJ Blk 52', status: '高频演训' },
+  { name: '拉巴特-萨莱空军基地', icao: 'GMME', lon: -6.75, lat: 34.05, sector: '270°~035° 西北近海扇区', dailySorties: 19, dailyTakeoffs: 10, dailyLandings: 9, fleet: '湾流 G550 预警机、20F-ECM 电子干扰机', status: '高频演训' },
+  { name: '梅克内斯-巴萨廷基地', icao: 'GMFM2', lon: -5.52, lat: 33.88, sector: '060°~140° 东向边境通道', dailySorties: 16, dailyTakeoffs: 9, dailyLandings: 7, fleet: 'F-5E 虎II、C-130H 运输机', status: '常态运行' },
+  { name: '西迪苏利曼基地', icao: 'GMSL', lon: -6.05, lat: 34.23, sector: '030°~110° 东北向', dailySorties: 12, dailyTakeoffs: 6, dailyLandings: 6, fleet: '幻影 F1CH 战斗机', status: '常态运行' },
+  { name: '乌季达前进机场', icao: 'GMFO', lon: -1.92, lat: 34.78, sector: '120°~210° 东南部边境扇区', dailySorties: 14, dailyTakeoffs: 6, dailyLandings: 8, fleet: '苍鹭 TP 侦察无人机、前沿轮驻战机', status: '高频演训' },
+  { name: '盖尼特拉空军基地', icao: 'GMMY', lon: -6.60, lat: 34.30, sector: '290°~020° 滨海巡逻扇区', dailySorties: 11, dailyTakeoffs: 6, dailyLandings: 5, fleet: '侦察无人机、海上巡逻机', status: '常态运行' },
+  { name: '马拉喀什基地', icao: 'GMMX', lon: -8.04, lat: 31.61, sector: '080°~150° 东向转场', dailySorties: 9, dailyTakeoffs: 5, dailyLandings: 4, fleet: '教练机、后勤支援运输机', status: '常态运行' },
+  { name: '卡萨布兰卡基地', icao: 'GMMN', lon: -7.59, lat: 33.37, sector: '240°~330° 大西洋扇区', dailySorties: 8, dailyTakeoffs: 4, dailyLandings: 4, fleet: '战略运输与加油支援', status: '常态运行' },
+  { name: '阿加迪尔前进基地', icao: 'GMAD', lon: -9.41, lat: 30.32, sector: '130°~220° 南向扇区', dailySorties: 7, dailyTakeoffs: 3, dailyLandings: 4, fleet: '轻型巡逻机、直升机', status: '常态运行' },
 ]
 
 export const FREQ_BAND_LIST = [
@@ -61,40 +61,6 @@ const AIRPORT_SEARCH_FIELDS = [
   { key: 'source', label: '观测来源', type: 'enum', options: HEATMAP_SOURCES },
 ]
 
-const AIRPORT_FILTER_PRESETS = [
-  {
-    label: '高频演训主力基地',
-    rules: {
-      id: 'ap-hot-bases',
-      logic: 'and',
-      children: [
-        { id: 'ap-hb-1', field: 'airportName', operator: 'in', value: ['本格里尔空军基地', '拉巴特-萨莱空军基地', '乌季达前进机场'] },
-      ],
-    },
-  },
-  {
-    label: '战斗机与预警机起降',
-    rules: {
-      id: 'ap-fighter-aew',
-      logic: 'and',
-      children: [
-        { id: 'ap-fa-1', field: 'type', operator: 'in', value: ['战斗机', '预警机'] },
-      ],
-    },
-  },
-  {
-    label: '乌季达前沿无人机',
-    rules: {
-      id: 'ap-uav-front',
-      logic: 'and',
-      children: [
-        { id: 'ap-uf-1', field: 'airportName', operator: 'eq', value: '乌季达前进机场' },
-        { id: 'ap-uf-2', field: 'type', operator: 'eq', value: '无人机' },
-      ],
-    },
-  },
-]
-
 // 载荷规律分析专用字段集（融合雷达辐射源 + 通信信号 + 载机目标）
 const EM_SEARCH_FIELDS = [
   { key: 'type', label: '目标类型', type: 'enum', options: TARGET_TYPES },
@@ -113,53 +79,6 @@ const EM_SEARCH_FIELDS = [
   { key: 'offArea', label: '关机所在区域', type: 'text', placeholder: '如 任务区域B1 / 未纳管空域' },
 ]
 
-const EM_FILTER_PRESETS = [
-  {
-    label: '火控雷达长时间开机',
-    rules: {
-      id: 'em-fc-long',
-      logic: 'and',
-      children: [
-        { id: 'em-fl-1', field: 'radarType', operator: 'eq', value: RADAR_TYPES[0] },
-        { id: 'em-fl-2', field: 'durationSec', operator: 'gte', value: 360 },
-      ],
-    },
-  },
-  {
-    label: '战机/电子战 Link16 跳频',
-    rules: {
-      id: 'em-link16-hop',
-      logic: 'and',
-      children: [
-        { id: 'em-lh-1', field: 'type', operator: 'in', value: ['战斗机', '电子战飞机'] },
-        { id: 'em-lh-2', field: 'commSignal', operator: 'in', value: ['Link16', 'TACAN'] },
-        { id: 'em-lh-3', field: 'fixHop', operator: 'eq', value: '跳频' },
-      ],
-    },
-  },
-  {
-    label: 'S波段预警或跟踪照射',
-    rules: {
-      id: 'em-s-track',
-      logic: 'or',
-      children: [
-        { id: 'em-st-1', field: 'band', operator: 'eq', value: 'S 波段' },
-        { id: 'em-st-2', field: 'radarMode', operator: 'eq', value: '跟踪' },
-      ],
-    },
-  },
-  {
-    label: '未纳管空域开机热点',
-    rules: {
-      id: 'em-unmanaged-on',
-      logic: 'and',
-      children: [
-        { id: 'em-uo-1', field: 'onArea', operator: 'eq', value: '未纳管空域' },
-      ],
-    },
-  },
-]
-
 // 通信组网分析专用字段集
 const COMMNET_SEARCH_FIELDS = [
   { key: 'netId', label: '通信网编号', type: 'enum', options: COMM_NET_IDS },
@@ -172,39 +91,6 @@ const COMMNET_SEARCH_FIELDS = [
   { key: 'country', label: '国家/地区', type: 'enum', options: COUNTRIES },
 ]
 
-const COMMNET_FILTER_PRESETS = [
-  {
-    label: '重点空军协同网',
-    rules: {
-      id: 'cn-core-nets',
-      logic: 'and',
-      children: [
-        { id: 'cn-cn-1', field: 'netId', operator: 'in', value: ['NET-1107', 'NET-2318', 'NET-4502'] },
-      ],
-    },
-  },
-  {
-    label: 'UHF / Link16 高频通联',
-    rules: {
-      id: 'cn-uhf-l16',
-      logic: 'and',
-      children: [
-        { id: 'cn-ul-1', field: 'freqBand', operator: 'in', value: ['UHF 225-400MHz', 'L波段 Link16'] },
-      ],
-    },
-  },
-  {
-    label: '预警与战机协同成员',
-    rules: {
-      id: 'cn-aew-fighter',
-      logic: 'and',
-      children: [
-        { id: 'cn-af-1', field: 'type', operator: 'in', value: ['预警机', '战斗机', '电子战飞机'] },
-      ],
-    },
-  },
-]
-
 // 6 类任务统一通用筛选配置映射
 export const TASK_FILTER_SCHEMAS = {
   area: {
@@ -212,7 +98,6 @@ export const TASK_FILTER_SCHEMAS = {
     placeholder: '搜索目标类型、型号、编号、载荷…',
     dialogTitle: '区域活动分析 · 通用条件筛选',
     fields: HEATMAP_SEARCH_FIELDS,
-    presets: HEATMAP_FILTER_PRESETS,
     emptyText: '全类型目标',
     emptyTone: 'blue',
   },
@@ -221,7 +106,6 @@ export const TASK_FILTER_SCHEMAS = {
     placeholder: '搜索目标类型、型号、编号、基地…',
     dialogTitle: '时间规律分析 · 通用条件筛选',
     fields: HEATMAP_SEARCH_FIELDS,
-    presets: HEATMAP_FILTER_PRESETS,
     emptyText: '全类型目标',
     emptyTone: 'blue',
   },
@@ -230,7 +114,6 @@ export const TASK_FILTER_SCHEMAS = {
     placeholder: '搜索目标类型、型号、编号、基地…',
     dialogTitle: '主要航线分析 · 通用条件筛选',
     fields: HEATMAP_SEARCH_FIELDS,
-    presets: HEATMAP_FILTER_PRESETS,
     emptyText: '全类型目标',
     emptyTone: 'blue',
   },
@@ -239,7 +122,6 @@ export const TASK_FILTER_SCHEMAS = {
     placeholder: '搜索空军基地、起降机型、型号…',
     dialogTitle: '起降与进近分析 · 通用条件筛选',
     fields: AIRPORT_SEARCH_FIELDS,
-    presets: AIRPORT_FILTER_PRESETS,
     emptyText: `全部 ${AIRPORT_BASE_LIST.length} 座基地 · 全机型`,
     emptyTone: 'blue',
   },
@@ -248,7 +130,6 @@ export const TASK_FILTER_SCHEMAS = {
     placeholder: '搜索辐射源、雷达、通信信号、型号…',
     dialogTitle: '载荷规律分析 · 通用条件筛选',
     fields: EM_SEARCH_FIELDS,
-    presets: EM_FILTER_PRESETS,
     emptyText: '全类型目标与载荷',
     emptyTone: 'rose',
   },
@@ -257,7 +138,6 @@ export const TASK_FILTER_SCHEMAS = {
     placeholder: '搜索通信网、频段、通信目标、型号…',
     dialogTitle: '通信组网分析 · 通用条件筛选',
     fields: COMMNET_SEARCH_FIELDS,
-    presets: COMMNET_FILTER_PRESETS,
     emptyText: `全部通信网 (${COMM_NETS.length}网)`,
     emptyTone: 'purple',
   },

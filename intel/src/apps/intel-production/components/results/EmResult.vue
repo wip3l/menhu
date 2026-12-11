@@ -146,18 +146,54 @@
       <div class="ip-charts cols-2 ip-result-row">
         <ChartPanel
           title="通信工作频率与频段使用分布"
-          note="统计各核心工作频段截获频次及平均信道占用带宽"
+          :note="commFreqNote"
           is-chart
           accent="#17c7bb"
         >
+          <template #extra>
+            <div class="ip-gran-switch" role="group" aria-label="通信频段带宽统计口径">
+              <button
+                type="button"
+                :class="{ 'is-active': commBwScope === 'single' }"
+                @click="commBwScope = 'single'"
+              >
+                全量单信道
+              </button>
+              <button
+                type="button"
+                :class="{ 'is-active': commBwScope === 'fixed' }"
+                @click="commBwScope = 'fixed'"
+              >
+                仅定频
+              </button>
+            </div>
+          </template>
           <EChart :option="commFreqDistOption" :height="265" />
         </ChartPanel>
         <ChartPanel
           title="通信调制样式与典型带宽规律"
-          note="对比各调制样式截获频次与典型信道带宽（kHz 对数尺度）"
+          note="按调制样式字典统计频次与典型带宽（P50 / 众数，Hz 折算 kHz）"
           is-chart
           accent="#64b8ff"
         >
+          <template #extra>
+            <div class="ip-gran-switch" role="group" aria-label="调制样式未识别样本筛选">
+              <button
+                type="button"
+                :class="{ 'is-active': commModScope === 'known' }"
+                @click="commModScope = 'known'"
+              >
+                仅已识别
+              </button>
+              <button
+                type="button"
+                :class="{ 'is-active': commModScope === 'all' }"
+                @click="commModScope = 'all'"
+              >
+                含未识别
+              </button>
+            </div>
+          </template>
           <EChart :option="commModBwOption" :height="265" />
         </ChartPanel>
       </div>
@@ -166,15 +202,23 @@
       <div class="ip-charts cols-2 ip-result-row">
         <ChartPanel
           title="通信调制样式、工作频率与带宽明细"
-          note="按调制样式汇总典型工作频段、信道带宽、码速率及截获频次"
+          :note="commModScope === 'all' ? '含未识别调制样式（NULL）样本 · 典型带宽按 P50/众数统计' : '仅统计已识别调制样式 · 按工作频率值划段汇总典型带宽与码速率'"
           accent="#64b8ff"
         >
-          <el-table :data="commModBwRows" height="255" size="small">
-            <el-table-column prop="modulation" label="调制样式" min-width="116" show-overflow-tooltip />
-            <el-table-column prop="freqBand" label="工作频率范围" min-width="142" class-name="mono" show-overflow-tooltip />
-            <el-table-column prop="bandwidth" label="典型带宽" width="102" align="center" class-name="mono" />
-            <el-table-column prop="codeRate" label="典型码速率" width="114" align="center" class-name="mono" />
-            <el-table-column prop="count" label="截获频次" width="96" align="center" class-name="mono" />
+          <el-table :data="activeModBwRows" height="255" size="small">
+            <el-table-column label="调制样式" min-width="142" show-overflow-tooltip>
+              <template #default="{ row }">
+                <span :class="{ 'em-muted-cell': row.isUnknown }">{{ row.modulation }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="freqBand" label="工作频率范围" min-width="148" class-name="mono" show-overflow-tooltip />
+            <el-table-column label="典型带宽 (P50)" width="118" align="center" class-name="mono">
+              <template #default="{ row }">
+                <span :title="`实测带宽区间：${row.bwRange}`">{{ row.bandwidth }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="codeRate" label="典型码速率" width="108" align="center" class-name="mono" />
+            <el-table-column prop="count" label="截获频次" width="90" align="center" class-name="mono" />
           </el-table>
         </ChartPanel>
 
@@ -236,12 +280,16 @@ const props = defineProps({
 const radarGranularity = ref('hour')
 const radarEventMode = ref('both')
 const showRadarFlow = ref(false)
+const commBwScope = ref('single')
+const commModScope = ref('known')
 const commSubMode = ref('signal')
 
 watch(() => props.task?.id, () => {
   radarGranularity.value = 'hour'
   radarEventMode.value = 'both'
   showRadarFlow.value = false
+  commBwScope.value = 'single'
+  commModScope.value = 'known'
   commSubMode.value = 'signal'
 })
 
@@ -463,61 +511,168 @@ const rfTypeOption = computed(() => ({
   ],
 }))
 
-// 通信工作频率/频段使用规律（对应文档 3.3.2 工作频率使用规律）
-const COMM_FREQ_BAND_STATS = [
-  { band: 'VHF低\n30–88MHz', count: 96, avgBwKhz: 25 },
-  { band: 'VHF航空\n118–137MHz', count: 142, avgBwKhz: 8.33 },
-  { band: 'UHF战术\n225–400MHz', count: 218, avgBwKhz: 37.5 },
-  { band: 'L波段\n960–1215MHz', count: 284, avgBwKhz: 1500 },
-  { band: 'C波段\n4.4–5.0GHz', count: 64, avgBwKhz: 4000 },
-  { band: 'Ku/Ka\n卫通频段', count: 52, avgBwKhz: 6000 },
+function fmtBandwidthKhz(khz) {
+  if (khz >= 1000) {
+    const mhz = +(khz / 1000).toFixed(2)
+    return `${khz.toLocaleString('zh-CN')} kHz (${mhz} MHz)`
+  }
+  return `${khz} kHz`
+}
+
+// 通信工作频率/频段使用规律（按 dpparams.frequency_value 动态划段，避免依赖全 0 的 frequencyBand；区分单信道全量与仅定频口径）
+const COMM_FREQ_BAND_STATS = {
+  single: [
+    { band: 'HF短波\n3–30M', fullBand: 'HF 短波 (3 ~ 30 MHz)', count: 138, avgBwKhz: 7.5, bwRange: '5 ~ 10 kHz' },
+    { band: 'VHF低\n30–88M', fullBand: 'VHF 低频段 (30 ~ 88 MHz)', count: 96, avgBwKhz: 25, bwRange: '12.5 ~ 25 kHz' },
+    { band: 'VHF航空\n118–137M', fullBand: 'VHF 航空频段 (118 ~ 137 MHz)', count: 124, avgBwKhz: 8.33, bwRange: '8.33 ~ 25 kHz' },
+    {
+      band: 'UHF战术\n225–512M',
+      fullBand: 'UHF 战术频段 (225 ~ 512 MHz)',
+      count: 248,
+      avgBwKhz: 65,
+      bwRange: '5 ~ 125 kHz',
+      hopNote: '跳频按单跳信道统计（225.05–235.75 MHz 总跨度 10.7 MHz 单独口径）',
+    },
+    { band: 'L波段\n960–1400M', fullBand: 'L 波段 (960 ~ 1400 MHz)', count: 286, avgBwKhz: 1500, bwRange: '10 kHz ~ 3.0 MHz' },
+    { band: 'C波段\n4.4–5.0G', fullBand: 'C 波段 (4.4 ~ 5.0 GHz)', count: 54, avgBwKhz: 3000, bwRange: '1.5 ~ 3.0 MHz' },
+  ],
+  fixed: [
+    { band: 'HF短波\n3–30M', fullBand: 'HF 短波 (3 ~ 30 MHz)', count: 92, avgBwKhz: 7.5, bwRange: '5 ~ 10 kHz' },
+    { band: 'VHF低\n30–88M', fullBand: 'VHF 低频段 (30 ~ 88 MHz)', count: 84, avgBwKhz: 25, bwRange: '12.5 ~ 25 kHz' },
+    { band: 'VHF航空\n118–137M', fullBand: 'VHF 航空频段 (118 ~ 137 MHz)', count: 124, avgBwKhz: 8.33, bwRange: '8.33 ~ 25 kHz' },
+    { band: 'UHF战术\n225–512M', fullBand: 'UHF 战术频段 (225 ~ 512 MHz)', count: 168, avgBwKhz: 72.5, bwRange: '5 ~ 125 kHz' },
+    { band: 'L波段\n960–1400M', fullBand: 'L 波段 (960 ~ 1400 MHz)', count: 112, avgBwKhz: 1250, bwRange: '10 kHz ~ 3.0 MHz' },
+    { band: 'C波段\n4.4–5.0G', fullBand: 'C 波段 (4.4 ~ 5.0 GHz)', count: 42, avgBwKhz: 3000, bwRange: '1.5 ~ 3.0 MHz' },
+  ],
+}
+
+const commFreqNote = computed(() =>
+  commBwScope.value === 'fixed'
+    ? '按工作频率值区间划段 · 仅统计定频信号平均信道带宽（排除跳频）'
+    : '按工作频率值区间划段 · 单信道平均带宽（跳频按单跳信道统计，Hz→kHz）'
+)
+
+const commFreqDistOption = computed(() => {
+  const rows = COMM_FREQ_BAND_STATS[commBwScope.value] || COMM_FREQ_BAND_STATS.single
+  return {
+    tooltip: {
+      ...TOOLTIP,
+      formatter(params) {
+        if (!Array.isArray(params) || !params.length) return ''
+        const item = rows[params[0].dataIndex]
+        if (!item) return ''
+        const lines = params.map((p) => {
+          const valText = p.seriesIndex === 1 ? fmtBandwidthKhz(Number(p.value)) : `${p.value} 次`
+          return (
+            `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;line-height:22px">` +
+            `<span>${p.marker}${p.seriesName}</span>` +
+            `<b style="font-variant-numeric:tabular-nums">${valText}</b>` +
+            `</div>`
+          )
+        })
+        const extra =
+          `<div style="margin-top:4px;padding-top:4px;border-top:1px solid #1f3652;font-size:13px;color:#9ec5ea;line-height:20px">` +
+          `<div>带宽分布区间：${item.bwRange}</div>` +
+          (item.hopNote ? `<div style="color:#f4ce6a">${item.hopNote}</div>` : '') +
+          `</div>`
+        return (
+          `<div style="min-width:210px">` +
+          `<div style="margin-bottom:4px;font-weight:600;color:#ebf4fe">${item.fullBand}</div>` +
+          lines.join('') +
+          extra +
+          `</div>`
+        )
+      },
+    },
+    legend: legend({ top: 4, left: 'center', right: 'auto' }),
+    grid: { ...GRID, left: 50, right: 64, bottom: 52, top: 46 },
+    xAxis: catAxis(
+      rows.map((b) => b.band),
+      { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0, lineHeight: 16 } }
+    ),
+    yAxis: [
+      valAxis('截获频次'),
+      { ...valAxis('均值带宽(kHz)'), type: 'log', min: 1, max: 10000, splitLine: { show: false } },
+    ],
+    series: [
+      barSeries('频段截获频次', rows.map((b) => b.count), '#17c7bb', { barMaxWidth: 26 }),
+      lineSeries('平均信道带宽(kHz)', rows.map((b) => b.avgBwKhz), '#aa87f5', { yAxisIndex: 1, symbolSize: 6 }),
+    ],
+  }
+})
+
+// 通信调制样式、工作频率与带宽明细（严格对齐 qbcl 字典表 s_comm_modulate_style，并支持展示 communication_signal_style IS NULL 样本）
+const COMM_MOD_BW_ALL_ROWS = [
+  { code: '4', shortName: 'AM', modulation: '幅度调制 (AM)', freqBand: '118 ~ 137 MHz (VHF航空)', bwKhz: 8.33, bandwidth: '8.33 kHz', bwRange: '8.33 ~ 25 kHz', codeRate: '—', count: 118 },
+  { code: '5', shortName: 'NBFM', modulation: '窄带频率调制 (NBFM)', freqBand: '30 ~ 88 MHz (VHF低)', bwKhz: 25, bandwidth: '25 kHz', bwRange: '12.5 ~ 25 kHz', codeRate: '—', count: 96 },
+  { code: '8', shortName: 'FSK', modulation: '移频键控 (FSK)', freqBand: '225 ~ 512 MHz (UHF)', bwKhz: 125, bandwidth: '125 kHz', bwRange: '25 ~ 125 kHz', codeRate: '100 kbps', count: 146 },
+  { code: '11', shortName: 'BPSK', modulation: '二相键控 (BPSK)', freqBand: '225 ~ 400 MHz (UHF)', bwKhz: 5, bandwidth: '5 kHz', bwRange: '5 ~ 50 kHz', codeRate: '3 kbps', count: 128 },
+  { code: '10', shortName: 'MSK', modulation: '最小频移键控 (MSK)', freqBand: '960 ~ 1215 MHz (L)', bwKhz: 1500, bandwidth: '1.5 MHz', bwRange: '0.5 ~ 3.0 MHz', codeRate: '1.0 Mbps', count: 64 },
+  { code: '12', shortName: 'QPSK', modulation: '四相键控 (QPSK)', freqBand: '960 ~ 1400 MHz (L)', bwKhz: 3000, bandwidth: '3.0 MHz', bwRange: '1.5 ~ 3.0 MHz', codeRate: '2.048 Mbps', count: 82 },
+  { code: 'NULL', shortName: '未识别', modulation: '未识别样式 (NULL)', freqBand: '5 ~ 1358 MHz (HF/L)', bwKhz: 10, bandwidth: '10 kHz', bwRange: '5 ~ 10 kHz', codeRate: '10 kbps', count: 192, isUnknown: true },
 ]
 
-const commFreqDistOption = computed(() => ({
-  tooltip: { ...TOOLTIP },
-  legend: legend({ top: 4, left: 'center', right: 'auto' }),
-  grid: { ...GRID, left: 50, right: 62, bottom: 52, top: 46 },
-  xAxis: catAxis(
-    COMM_FREQ_BAND_STATS.map((b) => b.band),
-    { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0, lineHeight: 16 } }
-  ),
-  yAxis: [
-    valAxis('截获频次'),
-    { ...valAxis('均值带宽(kHz)'), type: 'log', min: 5, max: 10000, splitLine: { show: false } },
-  ],
-  series: [
-    barSeries('频段截获频次', COMM_FREQ_BAND_STATS.map((b) => b.count), '#17c7bb', { barMaxWidth: 26 }),
-    lineSeries('平均信道带宽(kHz)', COMM_FREQ_BAND_STATS.map((b) => b.avgBwKhz), '#aa87f5', { yAxisIndex: 1, symbolSize: 6 }),
-  ],
-}))
+const activeModBwRows = computed(() =>
+  commModScope.value === 'all'
+    ? COMM_MOD_BW_ALL_ROWS
+    : COMM_MOD_BW_ALL_ROWS.filter((r) => !r.isUnknown)
+)
 
-// 通信调制样式、工作频率与带宽明细
-const commModBwRows = [
-  { modulation: 'AM 调幅', freqBand: '118 ~ 137 MHz (VHF)', bandwidth: '8.33 kHz', codeRate: '—', count: 118 },
-  { modulation: 'FM 调频', freqBand: '30 ~ 88 MHz (VHF低)', bandwidth: '25 kHz', codeRate: '—', count: 96 },
-  { modulation: 'FSK 频移键控', freqBand: '225 ~ 400 MHz (UHF)', bandwidth: '25 kHz', codeRate: '16 kbps', count: 84 },
-  { modulation: 'BPSK 二相相移', freqBand: '225 ~ 400 MHz (UHF)', bandwidth: '50 kHz', codeRate: '32 kbps', count: 62 },
-  { modulation: 'QPSK 四相相移', freqBand: '960 ~ 1215 MHz (L)', bandwidth: '1.5 MHz', codeRate: '2.048 Mbps', count: 48 },
-  { modulation: '8PSK 八相相移', freqBand: '4.4 ~ 5.0 GHz (C)', bandwidth: '4.0 MHz', codeRate: '8.448 Mbps', count: 34 },
-]
-
-const commModBwOption = computed(() => ({
-  tooltip: { ...TOOLTIP },
-  legend: legend({ top: 4, left: 'center', right: 'auto' }),
-  grid: { ...GRID, left: 50, right: 62, bottom: 44, top: 46 },
-  xAxis: catAxis(
-    ['AM', 'FM', 'FSK', 'BPSK', 'QPSK', '8PSK'],
-    { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
-  ),
-  yAxis: [
-    valAxis('截获频次'),
-    { ...valAxis('带宽(kHz)'), type: 'log', min: 5, max: 10000, splitLine: { show: false } },
-  ],
-  series: [
-    barSeries('调制样式截获频次', commModBwRows.map((r) => r.count), '#64b8ff', { barMaxWidth: 26 }),
-    lineSeries('典型带宽(kHz)', [8.33, 25, 25, 50, 1500, 4000], '#e6b01d', { yAxisIndex: 1, symbolSize: 6 }),
-  ],
-}))
+const commModBwOption = computed(() => {
+  const rows = activeModBwRows.value
+  return {
+    tooltip: {
+      ...TOOLTIP,
+      formatter(params) {
+        if (!Array.isArray(params) || !params.length) return ''
+        const item = rows[params[0].dataIndex]
+        if (!item) return ''
+        const dictTag = item.isUnknown ? '空值样本 (style IS NULL)' : `字典内码 ${item.code}`
+        const lines = params.map((p) => {
+          const valText = p.seriesIndex === 1 ? fmtBandwidthKhz(Number(p.value)) : `${p.value} 次`
+          return (
+            `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;line-height:22px">` +
+            `<span>${p.marker}${p.seriesName}</span>` +
+            `<b style="font-variant-numeric:tabular-nums">${valText}</b>` +
+            `</div>`
+          )
+        })
+        return (
+          `<div style="min-width:210px">` +
+          `<div style="margin-bottom:4px;font-weight:600;color:#ebf4fe">${item.modulation} <span style="font-weight:400;color:#8b9cb0;font-size:13px">· ${dictTag}</span></div>` +
+          lines.join('') +
+          `<div style="margin-top:4px;padding-top:4px;border-top:1px solid #1f3652;font-size:13px;color:#9ec5ea;line-height:20px">` +
+          `<div>带宽分布区间：${item.bwRange}</div>` +
+          `<div>典型码速率：${item.codeRate}</div>` +
+          `</div>` +
+          `</div>`
+        )
+      },
+    },
+    legend: legend({ top: 4, left: 'center', right: 'auto' }),
+    grid: { ...GRID, left: 50, right: 64, bottom: 44, top: 46 },
+    xAxis: catAxis(
+      rows.map((r) => r.shortName),
+      { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
+    ),
+    yAxis: [
+      valAxis('截获频次'),
+      { ...valAxis('带宽(kHz)'), type: 'log', min: 1, max: 10000, splitLine: { show: false } },
+    ],
+    series: [
+      barSeries(
+        '调制样式截获频次',
+        rows.map((r) => ({
+          value: r.count,
+          itemStyle: { color: r.isUnknown ? '#7b93ad' : '#64b8ff', borderRadius: [2, 2, 0, 0] },
+        })),
+        '#64b8ff',
+        { barMaxWidth: 26 }
+      ),
+      lineSeries('典型带宽(P50/kHz)', rows.map((r) => r.bwKhz), '#e6b01d', { yAxisIndex: 1, symbolSize: 6 }),
+    ],
+  }
+})
 
 const COMM_SIGNAL_SUBTABLES = [
   { label: '定频', count: 266 },
@@ -587,5 +742,8 @@ const fixedHopOption = computed(() => ({
   border-color: rgba(239, 119, 119, 0.72);
   background: rgba(239, 119, 119, 0.18);
   color: #ffb0b0;
+}
+.em-muted-cell {
+  color: #8b9cb0;
 }
 </style>

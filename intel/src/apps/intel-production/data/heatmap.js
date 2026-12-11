@@ -145,61 +145,6 @@ export const HEATMAP_SEARCH_FIELDS = [
   { key: 'cluster', label: '活动空域', type: 'text', placeholder: '如 乌季达 / 直布罗陀' },
 ]
 
-// 常用复合检索预设（在通用条件弹窗内可一键载入，也可自由增删改）
-export const HEATMAP_FILTER_PRESETS = [
-  {
-    label: '高空高速战斗机',
-    rules: {
-      id: 'preset-high-fighter',
-      logic: 'and',
-      children: [
-        { id: 'pf-1', field: 'type', operator: 'eq', value: '战斗机' },
-        { id: 'pf-2', field: 'altitude', operator: 'gte', value: 9000 },
-      ],
-    },
-  },
-  {
-    label: '无人机或低空反潜',
-    rules: {
-      id: 'preset-uav-asw',
-      logic: 'or',
-      children: [
-        { id: 'pu-1', field: 'type', operator: 'eq', value: '无人机' },
-        {
-          id: 'pu-g',
-          logic: 'and',
-          children: [
-            { id: 'pu-2', field: 'type', operator: 'eq', value: '反潜机' },
-            { id: 'pu-3', field: 'altitude', operator: 'lte', value: 2200 },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    label: 'Link16 / 电子压制编队',
-    rules: {
-      id: 'preset-ew-link16',
-      logic: 'and',
-      children: [
-        { id: 'pe-1', field: 'type', operator: 'in', value: ['战斗机', '电子战飞机', '预警机'] },
-        { id: 'pe-2', field: 'commSignal', operator: 'eq', value: 'Link16' },
-      ],
-    },
-  },
-  {
-    label: '东部边境（突尼斯/乌季达）',
-    rules: {
-      id: 'preset-east',
-      logic: 'or',
-      children: [
-        { id: 'pt-1', field: 'country', operator: 'eq', value: '突尼斯' },
-        { id: 'pt-2', field: 'base', operator: 'contains', value: '乌季达' },
-      ],
-    },
-  },
-]
-
 // 预生成全部轨迹热力样本点（约 1 800+ 点，每个点具备完整多维属性，支持任意字段组合检索）
 function buildAllHeatSamples() {
   const rand = mulberry32(20261208)

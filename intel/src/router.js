@@ -12,7 +12,7 @@ const routes = [
     meta: { title: '分析任务' },
   },
   { path: '/intel/areas', redirect: '/intel/tasks' },
-  // 兼容其他子系统（如战场态势研判）的旧路径直达链接
+  // 兼容其他子系统的旧路径直达链接
   { path: '/intel/area', redirect: (to) => ({ path: '/intel/tasks', query: { ...to.query, type: 'area' } }) },
   { path: '/intel/time', redirect: (to) => ({ path: '/intel/tasks', query: { ...to.query, type: 'time' } }) },
   { path: '/intel/route', redirect: (to) => ({ path: '/intel/tasks', query: { ...to.query, type: 'route' } }) },

@@ -29,91 +29,148 @@
         is-chart
         :accent="ACCENT"
       >
-        <EChart :option="chartOption" :height="310" />
+        <div class="ap-freq-bar-head">
+          <button
+            v-if="activeAirport"
+            type="button"
+            class="ap-selected-pill"
+            title="点击恢复查看全部基地"
+            @click="selectedAirportName = ''"
+          >
+            <span>已选：{{ shortBaseName(activeAirport.name) }}</span>
+            <span class="ap-pill-close" aria-hidden="true">×</span>
+          </button>
+          <span v-else class="ap-freq-tip">点击柱条可联动下方查看单基地</span>
+          <div class="ap-freq-legend" role="group" aria-label="起降频次图例筛选">
+            <button
+              type="button"
+              class="ap-leg-btn"
+              :class="{ 'is-active': freqViewMode === 'all' }"
+              @click="freqViewMode = 'all'"
+            >
+              <i class="ap-leg-swatch is-dual"></i>
+              全部
+            </button>
+            <button
+              type="button"
+              class="ap-leg-btn"
+              :class="{
+                'is-active': freqViewMode === 'takeoff',
+                'is-lit': freqViewMode === 'all',
+                'is-dim': freqViewMode === 'landing',
+              }"
+              @click="freqViewMode = freqViewMode === 'takeoff' ? 'all' : 'takeoff'"
+            >
+              <i class="ap-leg-swatch is-takeoff"></i>
+              起飞架次
+            </button>
+            <button
+              type="button"
+              class="ap-leg-btn"
+              :class="{
+                'is-active': freqViewMode === 'landing',
+                'is-lit': freqViewMode === 'all',
+                'is-dim': freqViewMode === 'takeoff',
+              }"
+              @click="freqViewMode = freqViewMode === 'landing' ? 'all' : 'landing'"
+            >
+              <i class="ap-leg-swatch is-landing"></i>
+              降落架次
+            </button>
+          </div>
+        </div>
+        <EChart :option="chartOption" :height="280" @ready="onFreqChartReady" />
       </ChartPanel>
     </div>
 
-    <!-- 第二行：基地起降潮汐分布（按时/按天/按周/按月） + 进近空域统计 -->
-    <div class="ip-charts cols-2 ip-result-row">
+    <!-- 第二行：基地起降潮汐分布（按时/按天/按周/按月，支持单基地筛选，全宽） -->
+    <div class="ip-result-row">
       <ChartPanel title="基地起降潮汐分布" :note="tideNote" is-chart :accent="ACCENT">
         <template #extra>
-          <div class="ip-gran-switch" role="group" aria-label="起降潮汐时间粒度">
-            <button
-              v-for="opt in TIDE_GRANULARITIES"
-              :key="opt.value"
-              type="button"
-              :class="{ 'is-active': tideGranularity === opt.value }"
-              @click="tideGranularity = opt.value"
+          <div class="ap-panel-controls">
+            <el-select
+              v-model="selectedAirportName"
+              size="small"
+              clearable
+              value-on-clear=""
+              placeholder="全部基地"
+              style="width: 198px"
             >
-              {{ opt.label }}
-            </button>
+              <el-option :label="`全部基地 (${scopedAirports.length}座)`" value="" />
+              <el-option
+                v-for="ap in scopedAirports"
+                :key="ap.icao"
+                :label="`${ap.name} (${ap.icao})`"
+                :value="ap.name"
+              />
+            </el-select>
+            <div class="ip-gran-switch" role="group" aria-label="起降潮汐时间粒度">
+              <button
+                v-for="opt in TIDE_GRANULARITIES"
+                :key="opt.value"
+                type="button"
+                :class="{ 'is-active': tideGranularity === opt.value }"
+                @click="tideGranularity = opt.value"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
           </div>
         </template>
         <EChart :option="tideOption" :height="265" />
       </ChartPanel>
-
-      <ChartPanel
-        :title="`各空军基地进近空域统计 (${scopedAirports.length})`"
-        note="日均 ≥ 14 架次标为高强度，人工确认后实时更新"
-        :accent="ACCENT"
-      >
-        <el-table :data="airportTableRows" size="small" height="265">
-          <el-table-column prop="name" label="基地名称" min-width="148" show-overflow-tooltip />
-          <el-table-column prop="icao" label="ICAO" width="80" class-name="mono" />
-          <el-table-column prop="sector" label="主进近空域扇区" min-width="148" show-overflow-tooltip />
-          <el-table-column label="日均架次" width="118" align="center" class-name="mono">
-            <template #default="{ row }">
-              <span>{{ row.effectiveDaily }}</span>
-              <span v-if="row.manualDelta > 0" class="ap-delta-tag" :title="`含 ${row.manualDelta} 次人工确认`">
-                +{{ row.manualDelta }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column label="运行强度" width="104" align="center">
-            <template #default="{ row }">
-              <el-tag size="small" effect="plain" :type="row.effectiveDaily >= 14 ? 'danger' : 'success'">
-                {{ row.effectiveDaily >= 14 ? '高强度' : '常态' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-        </el-table>
-      </ChartPanel>
     </div>
 
-    <!-- 第三行：典型起降架次明细与人工确认（全宽表格） -->
+    <!-- 第三行：典型起降架次明细与人工确认（支持单基地筛选，全宽表格） -->
     <div class="ip-result-row">
       <ChartPanel
-        :title="`典型起降架次明细 (${filteredSorties.length} / ${evaluatedSorties.length})`"
-        :note="pendingCount > 0 ? `${pendingCount} 个架次的起飞或降落同时落入多个机场范围，需手工确认` : '全部起降架次已确认'"
-        :accent="pendingCount > 0 ? '#e6b01d' : ACCENT"
+        :title="`典型起降架次明细 (${filteredSorties.length} / ${scopedSortiesByAirport.length})`"
+        :note="sortiePanelNote"
+        :accent="airportPendingCount > 0 ? '#e6b01d' : ACCENT"
       >
         <template #extra>
           <div class="ap-table-tools">
+            <el-select
+              v-model="selectedAirportName"
+              size="small"
+              clearable
+              value-on-clear=""
+              placeholder="全部基地"
+              style="width: 198px"
+            >
+              <el-option :label="`全部基地 (${scopedAirports.length}座)`" value="" />
+              <el-option
+                v-for="ap in scopedAirports"
+                :key="ap.icao"
+                :label="`${ap.name} (${ap.icao})`"
+                :value="ap.name"
+              />
+            </el-select>
             <div class="ip-gran-switch" role="group" aria-label="架次确认状态筛选">
               <button
                 type="button"
                 :class="{ 'is-active': confirmFilter === 'all' }"
                 @click="confirmFilter = 'all'"
               >
-                全部 ({{ evaluatedSorties.length }})
+                全部 ({{ scopedSortiesByAirport.length }})
               </button>
               <button
                 type="button"
-                :class="{ 'is-active': confirmFilter === 'pending', 'is-warn': pendingCount > 0 }"
+                :class="{ 'is-active': confirmFilter === 'pending', 'is-warn': airportPendingCount > 0 }"
                 @click="confirmFilter = 'pending'"
               >
-                待确认 ({{ pendingCount }})
+                待确认 ({{ airportPendingCount }})
               </button>
               <button
                 type="button"
                 :class="{ 'is-active': confirmFilter === 'confirmed' }"
                 @click="confirmFilter = 'confirmed'"
               >
-                已确认 ({{ evaluatedSorties.length - pendingCount }})
+                已确认 ({{ scopedSortiesByAirport.length - airportPendingCount }})
               </button>
             </div>
             <el-button
-              v-if="pendingCount > 0"
+              v-if="airportPendingCount > 0"
               size="small"
               type="warning"
               plain
@@ -134,6 +191,9 @@
         </template>
 
         <el-table :data="filteredSorties" size="small" max-height="290" :row-class-name="sortieRowClass">
+          <template #empty>
+            <span class="ap-empty-text">当前筛选条件下暂无起降架次</span>
+          </template>
           <el-table-column prop="name" label="目标编队 / 机型" min-width="180" show-overflow-tooltip />
 
           <el-table-column label="起飞机场" min-width="200">
@@ -361,6 +421,8 @@ const props = defineProps({
 })
 
 const highlightedSortieId = ref('')
+const selectedAirportName = ref('')
+const freqViewMode = ref('all')
 const tideGranularity = ref('hour')
 const confirmFilter = ref('all')
 const confirmDialogVisible = ref(false)
@@ -392,6 +454,8 @@ function persistConfirmations() {
 
 watch(() => props.task?.id, () => {
   highlightedSortieId.value = ''
+  selectedAirportName.value = ''
+  freqViewMode.value = 'all'
   tideGranularity.value = 'hour'
   confirmFilter.value = 'all'
   confirmDialogVisible.value = false
@@ -481,6 +545,30 @@ const SORTIE_ROWS = [
     landingTime: '2026-11-28 12:05',
     // 起飞首点在拉巴特-萨莱(54.1km)与卡萨布兰卡(54.3km)重叠区
     path: [[-7.18, 33.72], [-8.8, 33.8], [-9.2, 32.6], [-7.59, 33.37]],
+  },
+  {
+    id: 's-9',
+    name: 'F-16V 巡逻编队 #009',
+    targetType: '战斗机',
+    takeoffTime: '2026-11-28 11:05',
+    landingTime: '2026-11-28 13:18',
+    path: [[-7.59, 33.37], [-9.1, 33.6], [-9.5, 32.5], [-7.59, 33.37]],
+  },
+  {
+    id: 's-10',
+    name: '苍鹭 TP 侦察无人机 #010',
+    targetType: '无人机',
+    takeoffTime: '2026-11-28 07:30',
+    landingTime: '2026-11-28 11:50',
+    path: [[-9.41, 30.32], [-10.2, 29.4], [-9.8, 28.6], [-9.41, 30.32]],
+  },
+  {
+    id: 's-11',
+    name: 'F-5E 虎II 转场编队 #011',
+    targetType: '战斗机',
+    takeoffTime: '2026-11-27 14:40',
+    landingTime: '2026-11-27 16:05',
+    path: [[-8.04, 31.61], [-6.8, 31.9], [-7.1, 32.4], [-7.91, 32.13]],
   },
 ]
 
@@ -577,21 +665,19 @@ const evaluatedSorties = computed(() => {
 const pendingCount = computed(() => evaluatedSorties.value.filter((s) => s.hasPending).length)
 const manualConfirmedCount = computed(() => evaluatedSorties.value.filter((s) => s.isManuallyConfirmed).length)
 
-const filteredSorties = computed(() => {
-  if (confirmFilter.value === 'pending') return evaluatedSorties.value.filter((s) => s.hasPending)
-  if (confirmFilter.value === 'confirmed') return evaluatedSorties.value.filter((s) => !s.hasPending)
-  return evaluatedSorties.value
-})
-
 const manualAirportDelta = computed(() => {
   const counts = {}
+  const ensure = (name) => {
+    if (!counts[name]) counts[name] = { takeoff: 0, landing: 0 }
+    return counts[name]
+  }
   for (const s of evaluatedSorties.value) {
     if (!s.confirmRecord) continue
     if (s.takeoffEval.needsManual && s.confirmRecord.takeoffAirport && s.confirmRecord.takeoffAirport !== UNKNOWN_AIRPORT) {
-      counts[s.confirmRecord.takeoffAirport] = (counts[s.confirmRecord.takeoffAirport] || 0) + 1
+      ensure(s.confirmRecord.takeoffAirport).takeoff += 1
     }
     if (s.landingEval.needsManual && s.confirmRecord.landingAirport && s.confirmRecord.landingAirport !== UNKNOWN_AIRPORT) {
-      counts[s.confirmRecord.landingAirport] = (counts[s.confirmRecord.landingAirport] || 0) + 1
+      ensure(s.confirmRecord.landingAirport).landing += 1
     }
   }
   return counts
@@ -599,19 +685,76 @@ const manualAirportDelta = computed(() => {
 
 const airportTableRows = computed(() =>
   scopedAirports.value.map((ap) => {
-    const baseDaily = Math.round(ap.dailySorties * (radiusKm.value / 100))
-    const manualDelta = manualAirportDelta.value[ap.name] || 0
+    const scale = radiusKm.value / 100
+    const baseTakeoff = Math.max(1, Math.round((ap.dailyTakeoffs ?? Math.ceil(ap.dailySorties / 2)) * scale))
+    const baseLanding = Math.max(1, Math.round((ap.dailyLandings ?? Math.floor(ap.dailySorties / 2)) * scale))
+    const delta = manualAirportDelta.value[ap.name] || { takeoff: 0, landing: 0 }
+    const effectiveTakeoff = baseTakeoff + delta.takeoff
+    const effectiveLanding = baseLanding + delta.landing
     return {
       ...ap,
-      baseDaily,
-      manualDelta,
-      effectiveDaily: baseDaily + manualDelta,
+      baseTakeoff,
+      baseLanding,
+      baseDaily: baseTakeoff + baseLanding,
+      manualTakeoffDelta: delta.takeoff,
+      manualLandingDelta: delta.landing,
+      manualDelta: delta.takeoff + delta.landing,
+      effectiveTakeoff,
+      effectiveLanding,
+      effectiveDaily: effectiveTakeoff + effectiveLanding,
     }
   })
 )
 
+const activeAirport = computed(() =>
+  selectedAirportName.value
+    ? airportTableRows.value.find((a) => a.name === selectedAirportName.value) || null
+    : null
+)
+const activeAirportName = computed(() => activeAirport.value?.name || '')
+
+function matchesAirport(sortie, apName) {
+  if (!apName) return true
+  if (sortie.resolvedTakeoff === apName || sortie.resolvedLanding === apName) return true
+  if (sortie.takeoffPending && sortie.takeoffEval.candidates.some((c) => c.name === apName)) return true
+  if (sortie.landingPending && sortie.landingEval.candidates.some((c) => c.name === apName)) return true
+  return false
+}
+
+const scopedSortiesByAirport = computed(() => {
+  const apName = activeAirportName.value
+  return apName ? evaluatedSorties.value.filter((s) => matchesAirport(s, apName)) : evaluatedSorties.value
+})
+
+const airportPendingCount = computed(() => scopedSortiesByAirport.value.filter((s) => s.hasPending).length)
+
+const sortiePanelNote = computed(() => {
+  const ap = activeAirport.value
+  const pending = airportPendingCount.value
+  if (ap) {
+    return pending > 0
+      ? `当前基地：${ap.name} (${ap.icao}) · ${pending} 个架次待手工确认`
+      : `当前基地：${ap.name} (${ap.icao}) · 相关起降架次已全部确认`
+  }
+  return pending > 0 ? `${pending} 个架次的起飞或降落同时落入多个机场范围，需手工确认` : '全部起降架次已确认'
+})
+
+const filteredSorties = computed(() => {
+  if (confirmFilter.value === 'pending') return scopedSortiesByAirport.value.filter((s) => s.hasPending)
+  if (confirmFilter.value === 'confirmed') return scopedSortiesByAirport.value.filter((s) => !s.hasPending)
+  return scopedSortiesByAirport.value
+})
+
+watch(activeAirportName, () => {
+  if (highlightedSortieId.value && !scopedSortiesByAirport.value.some((s) => s.id === highlightedSortieId.value)) {
+    highlightedSortieId.value = ''
+  }
+})
+
 const kpis = computed(() => {
-  const dailyTotal = airportTableRows.value.reduce((s, a) => s + a.effectiveDaily, 0)
+  const takeoffTotal = airportTableRows.value.reduce((s, a) => s + a.effectiveTakeoff, 0)
+  const landingTotal = airportTableRows.value.reduce((s, a) => s + a.effectiveLanding, 0)
+  const dailyTotal = takeoffTotal + landingTotal
   const highFreqCount = airportTableRows.value.filter((a) => a.effectiveDaily >= 14).length
   const confirmedTotal = evaluatedSorties.value.length - pendingCount.value
   return [
@@ -624,7 +767,7 @@ const kpis = computed(() => {
     {
       label: '日均起降架次',
       value: `${dailyTotal} 架次`,
-      note: `辐射半径 ${radiusKm.value} km 统计口径`,
+      note: `起飞 ${takeoffTotal} · 降落 ${landingTotal}（半径 ${radiusKm.value} km）`,
       color: '#64b8ff',
     },
     {
@@ -669,14 +812,18 @@ const highlightedSortie = computed(
 
 const gisPoints = computed(() => {
   const seen = new Set(scopedAirports.value.map((ap) => ap.name))
-  const basePts = scopedAirports.value.map((ap) => ({
-    name: `${shortBaseName(ap.name)} (${ap.icao})`,
-    lon: ap.lon,
-    lat: ap.lat,
-    kind: 'airport',
-    color: '#64b8ff',
-    size: 9,
-  }))
+  const selName = activeAirportName.value
+  const basePts = scopedAirports.value.map((ap) => {
+    const isSel = Boolean(selName) && ap.name === selName
+    return {
+      name: `${shortBaseName(ap.name)} (${ap.icao})`,
+      lon: ap.lon,
+      lat: ap.lat,
+      kind: 'airport',
+      color: isSel ? '#f4ce6a' : '#64b8ff',
+      size: isSel ? 12 : 9,
+    }
+  })
   const hs = highlightedSortie.value
   if (!hs) return basePts
   const extra = []
@@ -723,7 +870,7 @@ const candidateLinks = computed(() => {
 })
 
 const sortieTracks = computed(() =>
-  evaluatedSorties.value.map((r) => {
+  scopedSortiesByAirport.value.map((r) => {
     const isHl = highlightedSortieId.value === r.id
     return {
       name: r.name,
@@ -736,90 +883,221 @@ const sortieTracks = computed(() =>
   })
 )
 
-const chartOption = computed(() => ({
-  tooltip: { ...TOOLTIP },
-  grid: { left: 118, right: 20, top: 12, bottom: 26 },
-  xAxis: { type: 'value', axisLabel: { color: '#8b9cb0', fontSize: 14 }, splitLine: { lineStyle: { color: '#16273d' } } },
-  yAxis: {
-    type: 'category',
-    data: airportTableRows.value.map((a) => a.name.replace(/空军基地/, '基地')).reverse(),
-    axisLabel: { color: '#c5d4e4', fontSize: 14 },
-    axisLine: { lineStyle: { color: '#243b57' } },
-    axisTick: { show: false },
-  },
-  series: [
-    {
-      name: '日均起降架次',
+function onFreqChartReady(chart) {
+  chart.on('click', (params) => {
+    const reversed = [...airportTableRows.value].reverse()
+    const row = reversed[params.dataIndex]
+    if (!row) return
+    selectedAirportName.value = selectedAirportName.value === row.name ? '' : row.name
+  })
+}
+
+const chartOption = computed(() => {
+  const reversedRows = [...airportTableRows.value].reverse()
+  const mode = freqViewMode.value
+  const selName = activeAirportName.value
+  const series = []
+  if (mode === 'all' || mode === 'takeoff') {
+    series.push({
+      name: '起飞架次',
       type: 'bar',
-      data: airportTableRows.value.map((a) => a.effectiveDaily).reverse(),
+      stack: 'sorties',
+      cursor: 'pointer',
+      data: reversedRows.map((a) => ({
+        value: a.effectiveTakeoff,
+        itemStyle: selName && a.name !== selName ? { opacity: 0.34 } : { opacity: 1 },
+      })),
       barMaxWidth: 16,
-      itemStyle: { color: '#64b8ff', borderRadius: [0, 3, 3, 0] },
+      itemStyle: {
+        color: '#38bdf8',
+        borderRadius: mode === 'all' ? [0, 0, 0, 0] : [0, 3, 3, 0],
+      },
+    })
+  }
+  if (mode === 'all' || mode === 'landing') {
+    series.push({
+      name: '降落架次',
+      type: 'bar',
+      stack: 'sorties',
+      cursor: 'pointer',
+      data: reversedRows.map((a) => ({
+        value: a.effectiveLanding,
+        itemStyle: selName && a.name !== selName ? { opacity: 0.34 } : { opacity: 1 },
+      })),
+      barMaxWidth: 16,
+      itemStyle: {
+        color: '#17c7bb',
+        borderRadius: [0, 3, 3, 0],
+      },
+    })
+  }
+  return {
+    tooltip: {
+      ...TOOLTIP,
+      axisPointer: { type: 'shadow' },
+      formatter(params) {
+        if (!Array.isArray(params) || !params.length) return ''
+        const title = params[0].axisValueLabel || params[0].name || ''
+        const row = reversedRows[params[0].dataIndex]
+        const total = params.reduce((sum, p) => sum + Number(p.value || 0), 0)
+        const rows = params
+          .map((p) => {
+            const delta = p.seriesName === '起飞架次' ? row?.manualTakeoffDelta : row?.manualLandingDelta
+            const deltaTag = delta > 0 ? `<span style="color:#5fe3a1;margin-left:6px">(+${delta} 人工)</span>` : ''
+            return (
+              `<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;line-height:22px">` +
+              `<span>${p.marker}${p.seriesName}</span>` +
+              `<b style="font-variant-numeric:tabular-nums">${p.value} 架次${deltaTag}</b>` +
+              `</div>`
+            )
+          })
+          .join('')
+        const totalRow =
+          params.length > 1
+            ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid #1f3652;display:flex;justify-content:space-between;gap:18px;color:#9ec5ea">` +
+              `<span>日均合计</span><b style="color:#ebf4fe;font-variant-numeric:tabular-nums">${total} 架次</b>` +
+              `</div>`
+            : ''
+        return (
+          `<div style="min-width:168px">` +
+          `<div style="margin-bottom:4px;font-weight:600;color:#ebf4fe">${title}</div>` +
+          rows +
+          totalRow +
+          `</div>`
+        )
+      },
     },
-  ],
-}))
+    grid: { left: 12, right: 28, top: 8, bottom: 18, containLabel: true },
+    xAxis: {
+      type: 'value',
+      minInterval: 1,
+      axisLabel: { color: '#8b9cb0', fontSize: 14 },
+      splitLine: { lineStyle: { color: '#16273d' } },
+    },
+    yAxis: {
+      type: 'category',
+      data: reversedRows.map((a) => a.name.replace(/空军基地/, '基地')),
+      axisLabel: { color: '#c5d4e4', fontSize: 14 },
+      axisLine: { lineStyle: { color: '#243b57' } },
+      axisTick: { show: false },
+    },
+    series,
+  }
+})
+
+// 各基地典型作业时段特征，用于生成单基地起降潮汐分布并支持多基地精确汇总
+const BASE_TIDE_PROFILE = {
+  GMFM: { p1: 8.0, p2: 14.0, retLag: 2.2, seed: 101 },
+  GMME: { p1: 7.5, p2: 13.5, retLag: 3.2, seed: 202 },
+  GMFM2: { p1: 8.5, p2: 14.5, retLag: 2.0, seed: 303 },
+  GMSL: { p1: 9.0, p2: 15.0, retLag: 1.8, seed: 404 },
+  GMFO: { p1: 6.8, p2: 13.0, retLag: 4.0, seed: 505 },
+  GMMY: { p1: 7.8, p2: 14.2, retLag: 2.8, seed: 606 },
+  GMMX: { p1: 9.2, p2: 15.2, retLag: 1.6, seed: 707 },
+  GMMN: { p1: 8.8, p2: 14.8, retLag: 2.6, seed: 808 },
+  GMAD: { p1: 7.2, p2: 13.8, retLag: 2.4, seed: 909 },
+}
+
+function buildAirportTideSeries(ap) {
+  const prof = BASE_TIDE_PROFILE[ap.icao] || { p1: 8.0, p2: 14.0, retLag: 2.3, seed: 777 }
+  const rand = mulberry32(20261130 + prof.seed)
+  const depDaily = Math.max(1, ap.effectiveTakeoff)
+  const arrDaily = Math.max(1, ap.effectiveLanding)
+
+  const rawHourDep = HOURS.map((h) => {
+    const hr = Number(h)
+    const w1 = Math.exp(-((hr - prof.p1) ** 2) / 4.8) * 1.0
+    const w2 = Math.exp(-((hr - prof.p2) ** 2) / 6.2) * 0.68
+    return w1 + w2 + 0.04 + rand() * 0.08
+  })
+  const rawHourDepSum = rawHourDep.reduce((s, v) => s + v, 0)
+  const hourDepTotal = Math.round(depDaily * 4.2)
+  const hourDep = rawHourDep.map((v) => Math.max(0, Math.round((v / rawHourDepSum) * hourDepTotal)))
+
+  const rawHourArr = HOURS.map((h) => {
+    const hr = Number(h)
+    const a1 = prof.p1 + prof.retLag
+    const a2 = Math.min(21.5, prof.p2 + prof.retLag)
+    const w1 = Math.exp(-((hr - a1) ** 2) / 5.4) * 0.72
+    const w2 = Math.exp(-((hr - a2) ** 2) / 6.0) * 1.0
+    return w1 + w2 + 0.04 + rand() * 0.08
+  })
+  const rawHourArrSum = rawHourArr.reduce((s, v) => s + v, 0)
+  const hourArrTotal = Math.round(arrDaily * 4.2)
+  const hourArr = rawHourArr.map((v) => Math.max(0, Math.round((v / rawHourArrSum) * hourArrTotal)))
+
+  const dayDep = Array.from({ length: 30 }, (_, i) => {
+    const wk = (i + 1) % 7 === 5 || (i + 1) % 7 === 6 ? 0.68 : 1.08
+    return Math.max(1, Math.round(depDaily * wk * (0.82 + rand() * 0.36)))
+  })
+  const dayArr = Array.from({ length: 30 }, (_, i) => {
+    const wk = (i + 1) % 7 === 5 || (i + 1) % 7 === 6 ? 0.68 : 1.08
+    return Math.max(1, Math.round(arrDaily * wk * (0.82 + rand() * 0.36)))
+  })
+
+  const weekDep = Array.from({ length: 12 }, (_, i) => {
+    const wave = 1 + Math.sin(i * 0.55 + prof.seed * 0.01) * 0.16
+    return Math.max(4, Math.round(depDaily * 6.2 * wave * (0.9 + rand() * 0.2)))
+  })
+  const weekArr = Array.from({ length: 12 }, (_, i) => {
+    const wave = 1 + Math.sin(i * 0.55 + prof.seed * 0.01) * 0.16
+    return Math.max(4, Math.round(arrDaily * 6.2 * wave * (0.9 + rand() * 0.2)))
+  })
+
+  const monthTrend = [0.82, 0.94, 0.89, 1.0, 1.06, 1.13]
+  const monthDep = monthTrend.map((f) => Math.max(15, Math.round(depDaily * 20 * f * (0.93 + rand() * 0.14))))
+  const monthArr = monthTrend.map((f) => Math.max(15, Math.round(arrDaily * 20 * f * (0.93 + rand() * 0.14))))
+
+  return { hourDep, hourArr, dayDep, dayArr, weekDep, weekArr, monthDep, monthArr }
+}
 
 const tideBundle = computed(() => {
-  const rand = mulberry32(20261130)
   const pad = (n) => String(n).padStart(2, '0')
-  const baseScale = Math.max(0.35, (scopedAirports.value.length / AIRPORT_BASES.length) * (radiusKm.value / 100))
-
-  const hourDep = HOURS.map((h) => {
-    const hr = Number(h)
-    const p1 = Math.exp(-((hr - 8) ** 2) / 5) * 32
-    const p2 = Math.exp(-((hr - 14) ** 2) / 7) * 20
-    return Math.max(1, Math.round((p1 + p2 + rand() * 4) * baseScale))
-  })
-  const hourArr = HOURS.map((h) => {
-    const hr = Number(h)
-    const p1 = Math.exp(-((hr - 10.5) ** 2) / 6) * 22
-    const p2 = Math.exp(-((hr - 16) ** 2) / 6.5) * 30
-    return Math.max(1, Math.round((p1 + p2 + rand() * 4) * baseScale))
-  })
+  const targets = activeAirport.value ? [activeAirport.value] : airportTableRows.value
+  const sumSeries = (len, getter) => {
+    const out = Array(len).fill(0)
+    for (const item of perBase) {
+      const arr = getter(item)
+      for (let i = 0; i < len; i++) out[i] += arr[i] || 0
+    }
+    return out
+  }
+  const perBase = targets.map((ap) => buildAirportTideSeries(ap))
 
   const dayLabels = Array.from({ length: 30 }, (_, i) => `11-${pad(i + 1)}`)
-  const dayDep = dayLabels.map((_, i) => {
-    const wk = (i + 1) % 7 === 5 || (i + 1) % 7 === 6 ? 0.65 : 1.05
-    return Math.max(4, Math.round((46 + rand() * 26) * wk * baseScale))
-  })
-  const dayArr = dayDep.map((v) => Math.max(3, Math.round(v * (0.9 + rand() * 0.16))))
-
   const weekLabels = Array.from({ length: 12 }, (_, i) => `第${i + 1}周`)
-  const weekDep = weekLabels.map((_, i) => Math.max(24, Math.round((290 + rand() * 88) * (1 + Math.sin(i * 0.5) * 0.16) * baseScale)))
-  const weekArr = weekDep.map((v) => Math.max(22, Math.round(v * (0.92 + rand() * 0.1))))
-
   const monthLabels = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']
-  const monthDep = [980, 1120, 1060, 1190, 1260, 1340].map((v) => Math.max(80, Math.round(v * baseScale)))
-  const monthArr = monthDep.map((v) => Math.max(75, Math.round(v * (0.94 + rand() * 0.08))))
 
   return {
-    hour: { labels: HOURS, dep: hourDep, arr: hourArr },
-    day: { labels: dayLabels, dep: dayDep, arr: dayArr },
-    week: { labels: weekLabels, dep: weekDep, arr: weekArr },
-    month: { labels: monthLabels, dep: monthDep, arr: monthArr },
+    hour: { labels: HOURS, dep: sumSeries(HOURS.length, (x) => x.hourDep), arr: sumSeries(HOURS.length, (x) => x.hourArr) },
+    day: { labels: dayLabels, dep: sumSeries(dayLabels.length, (x) => x.dayDep), arr: sumSeries(dayLabels.length, (x) => x.dayArr) },
+    week: { labels: weekLabels, dep: sumSeries(weekLabels.length, (x) => x.weekDep), arr: sumSeries(weekLabels.length, (x) => x.weekArr) },
+    month: { labels: monthLabels, dep: sumSeries(monthLabels.length, (x) => x.monthDep), arr: sumSeries(monthLabels.length, (x) => x.monthArr) },
   }
 })
 
 const tideNote = computed(() => {
-  if (tideGranularity.value === 'day') return '按自然日统计近 30 日基地起飞与降落架次'
-  if (tideGranularity.value === 'week') return '按自然周统计每周基地起飞与降落架次'
-  if (tideGranularity.value === 'month') return '按月统计各月基地起飞与降落架次'
-  return '按 00–23 时统计基地起飞与降落潮汐分布'
+  const scopePrefix = activeAirport.value
+    ? `${activeAirport.value.name} (${activeAirport.value.icao}) · `
+    : `全部 ${scopedAirports.value.length} 座基地 · `
+  if (tideGranularity.value === 'day') return `${scopePrefix}按自然日统计近 30 日起飞与降落架次`
+  if (tideGranularity.value === 'week') return `${scopePrefix}按自然周统计每周起飞与降落架次`
+  if (tideGranularity.value === 'month') return `${scopePrefix}按月统计各月起飞与降落架次`
+  return `${scopePrefix}按 00–23 时统计起飞与降落潮汐分布`
 })
 
 const tideOption = computed(() => {
   const g = tideGranularity.value
   const src = tideBundle.value[g] || tideBundle.value.hour
-  const axisOpt = g === 'hour'
+  const axisOpt = g === 'day'
     ? { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 1 } }
-    : g === 'day'
-      ? { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 3 } }
-      : { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
+    : { axisLabel: { color: '#8b9cb0', fontSize: 14, interval: 0 } }
   return {
     tooltip: { ...TOOLTIP },
     legend: legend(),
     grid: { ...GRID, left: 48 },
     xAxis: catAxis(src.labels, axisOpt),
-    yAxis: valAxis('架次'),
+    yAxis: valAxis('架次', { minInterval: 1 }),
     series: [
       barSeries('起飞架次', src.dep, '#38bdf8'),
       barSeries('降落架次', src.arr, '#17c7bb'),
@@ -880,11 +1158,12 @@ function submitConfirmation() {
 }
 
 async function batchAdoptNearest() {
-  const pendingList = evaluatedSorties.value.filter((s) => s.hasPending)
+  const pendingList = scopedSortiesByAirport.value.filter((s) => s.hasPending)
   if (!pendingList.length) return
+  const scopeDesc = activeAirport.value ? `「${activeAirport.value.name}」相关的 ` : '当前 '
   try {
     await ElMessageBox.confirm(
-      `确认将当前 ${pendingList.length} 个待确认架次按最近候选机场批量确认吗？`,
+      `确认将${scopeDesc}${pendingList.length} 个待确认架次按最近候选机场批量确认吗？`,
       '批量确认',
       { confirmButtonText: '确认', cancelButtonText: '取消', type: 'warning' }
     )
@@ -930,13 +1209,108 @@ function focusSortie(row) {
 .ap-gis-box {
   min-height: 350px;
 }
-.ap-delta-tag {
-  margin-left: 5px;
-  padding: 0 5px;
-  border-radius: 3px;
-  background: rgba(95, 227, 161, 0.16);
-  color: #5fe3a1;
+.ap-freq-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 8px 4px;
+}
+.ap-freq-tip {
   font-size: 14px;
+  color: #6e859e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ap-selected-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid rgba(244, 206, 106, 0.55);
+  border-radius: 4px;
+  background: rgba(244, 206, 106, 0.14);
+  color: #f4ce6a;
+  font-size: 14px;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.ap-selected-pill:hover {
+  background: rgba(244, 206, 106, 0.24);
+  border-color: rgba(244, 206, 106, 0.8);
+}
+.ap-pill-close {
+  font-size: 15px;
+  line-height: 1;
+}
+.ap-freq-legend {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ap-panel-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ap-empty-text {
+  color: #7d96ae;
+  font-size: 14px;
+}
+.ap-leg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #9cb2c9;
+  font-size: 14px;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+.ap-leg-btn:hover {
+  color: #e6f2ff;
+  background: rgba(100, 184, 255, 0.08);
+}
+.ap-leg-btn.is-lit {
+  color: #cfe0f2;
+}
+.ap-leg-btn.is-active {
+  color: #ebf4fe;
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.52);
+  font-weight: 500;
+}
+.ap-leg-btn.is-dim {
+  opacity: 0.42;
+}
+.ap-leg-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.ap-leg-swatch.is-takeoff {
+  background: #38bdf8;
+}
+.ap-leg-swatch.is-landing {
+  background: #17c7bb;
+}
+.ap-leg-swatch.is-dual {
+  background: linear-gradient(90deg, #38bdf8 0 50%, #17c7bb 50% 100%);
 }
 .ap-table-tools {
   display: inline-flex;
