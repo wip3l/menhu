@@ -955,7 +955,6 @@
         featureFilter: '',
         visibleAreaIds: new Set(dataset.relatedAreas.map(a => a.id)),
         visibleAirportIds: new Set(dataset.relatedAirports.map(a => a.airport.id)),
-        profileMode: 'kinematics',
         usageGran: 'hour',
         memberPage: 1,
       }
@@ -1923,7 +1922,7 @@
       renderPagedFooter('rt-member-page', safePage, dataset.memberRows.length, pageSize)
   }
   function renderRouteProfessional() {
-    const { dataset, drawerTab, profileMode, usageGran } = routeView
+    const { dataset, drawerTab, usageGran } = routeView
     const controlRows = dataset.controlPoints.map(c => [
       esc(c.name), esc(c.category), `#${c.pointIndex}`,
       `${c.point.lon.toFixed(4)}° / ${c.point.lat.toFixed(4)}°`,
@@ -1954,13 +1953,9 @@
       <div class="pro-profile-grid">
         <div class="pro-subcard">
           <div class="pro-subhead">
-            <div><h4>沿程航速与高度剖面（1–50 融合点）</h4><span class="ua-context">${profileMode === 'deviation' ? '展示各融合采样点的横向偏离均值 / P95 包络与高度对应关系' : '航速已统一修正为千米/时（km/h），高度单位为米（m）'}</span></div>
-            <div class="pro-gran-switch" role="group" aria-label="剖面图模式">
-              <button type="button" class="ua-quiet" data-action="rt-profile-mode" data-value="kinematics" aria-pressed="${profileMode === 'kinematics'}">航速 &amp; 高度</button>
-              <button type="button" class="ua-quiet" data-action="rt-profile-mode" data-value="deviation" aria-pressed="${profileMode === 'deviation'}">横偏包络</button>
-            </div>
+            <div><h4>沿程航速与高度剖面（1–50 融合点）</h4><span class="ua-context">航速已统一修正为千米/时（km/h），高度单位为米（m）</span></div>
           </div>
-          <div data-rt-profile-chart>${chart(C.routeProfileDualChart(dataset, profileMode === 'deviation'), '主航线50点融合剖面图', 430)}</div>
+          <div data-rt-profile-chart>${chart(C.routeProfileDualChart(dataset), '主航线50点融合剖面图', 430)}</div>
         </div>
         <div class="pro-stack-2">
           <div class="pro-subcard">
@@ -4595,13 +4590,6 @@
           if (routeView.visibleAirportIds.has(value)) routeView.visibleAirportIds.delete(value)
           else routeView.visibleAirportIds.add(value)
           refreshRouteMapOnly()
-          return
-        }
-        if (action === 'rt-profile-mode') {
-          routeView.profileMode = value
-          target.parentElement.querySelectorAll('[data-action="rt-profile-mode"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)))
-          const host = content.querySelector('[data-rt-profile-chart]')
-          if (host) replaceCharts(host, () => chart(C.routeProfileDualChart(routeView.dataset, value === 'deviation'), '主航线50点融合剖面图', 340))
           return
         }
         if (action === 'rt-usage-gran') {

@@ -2815,7 +2815,7 @@
     }
   }
 
-  function routeProfileDualChart(dataset, showDeviation = false) {
+  function routeProfileDualChart(dataset) {
     const pts = dataset.points
     if (!pts.length) return empty('当前窗口暂无融合航线剖面样本')
     const option = base()
@@ -2831,21 +2831,6 @@
       axisLabel: { color: muted, fontSize: 14 },
       axisLine: { lineStyle: { color: line } },
       axisTick: { show: false },
-    }
-    if (showDeviation) {
-      return {
-        ...option,
-        animation: false,
-        grid: { left: 16, right: 22, top: 62, bottom: 38, containLabel: true },
-        legend: { ...option.legend, top: 4, left: 'center', right: 'auto' },
-        xAxis: xAxisConfig,
-        yAxis: [{ ...axis('横向偏离（m）'), nameGap: 14 }, { ...axis('高度（m）'), nameGap: 14, splitLine: { show: false } }],
-        series: [
-          { name: 'P95 横偏（m）', type: 'line', smooth: 0.25, showSymbol: false, lineStyle: { color: '#e8bb51', width: 2, type: 'dashed' }, itemStyle: { color: '#e8bb51' }, areaStyle: { color: 'rgba(232, 187, 81, 0.12)' }, data: pts.map(p => p.p95Dev) },
-          { name: '平均横偏（m）', type: 'line', smooth: 0.25, showSymbol: false, lineStyle: { color: '#64b8ff', width: 2.2 }, itemStyle: { color: '#64b8ff' }, areaStyle: { color: 'rgba(100, 184, 255, 0.15)' }, data: pts.map(p => p.avgDev) },
-          { name: '融合高度（m）', type: 'line', yAxisIndex: 1, smooth: 0.25, showSymbol: false, lineStyle: { color: '#20c9b4', width: 2 }, itemStyle: { color: '#20c9b4' }, data: pts.map(p => p.height) },
-        ],
-      }
     }
     return {
       ...option,

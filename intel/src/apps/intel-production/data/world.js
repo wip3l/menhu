@@ -36,7 +36,7 @@ export const MODELS = {
   运输机: ['C-295M 运输机', 'C-130H'],
 }
 
-export const COUNTRIES = ['摩洛哥', '突尼斯']
+export const COUNTRIES = ['摩洛哥', '突尼斯', '利比亚', '尼日尔', '马里', '毛里塔尼亚', '西撒哈拉', '西班牙', '法国', '意大利']
 
 export const TYPE_COLORS = {
   战斗机: '#ef7777',

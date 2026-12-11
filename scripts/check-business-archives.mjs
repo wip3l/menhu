@@ -289,7 +289,7 @@ app.openEntity(window.KnowledgeArchiveData.routes[1], false)
 window.document.querySelector('.ua-nav [data-view="route-map"]').click()
 const routePro = window.document.querySelector('.rt-pro-root')
 assert.ok(routePro)
-assert.doesNotMatch(routePro.textContent, /特殊标注|活跃天数/)
+assert.doesNotMatch(routePro.textContent, /特殊标注|活跃天数|横偏包络/)
 assert.equal(routePro.querySelectorAll('.pro-kpi-card').length, 4)
 routePro.querySelector('[data-action="rt-altitude-mode"]').click()
 assert.ok(routePro.querySelector('.pro-alt-legend'))
@@ -297,9 +297,8 @@ ssr(app.chartOptions.get(routePro.querySelector('[data-rt-map-stage] [data-chart
 for (const tab of ['features', 'areas', 'airports', 'controls']) {
   routePro.querySelector(`[data-action="rt-drawer-tab"][data-value="${tab}"]`).click()
 }
-routePro.querySelector('[data-action="rt-profile-mode"][data-value="deviation"]').click()
+assert.equal(routePro.querySelector('[data-action="rt-profile-mode"]'), null)
 ssr(app.chartOptions.get(routePro.querySelector('[data-rt-profile-chart] [data-chart]').id))
-routePro.querySelector('[data-action="rt-profile-mode"][data-value="kinematics"]').click()
 for (const gran of ['day', 'week', 'month', 'hour']) {
   routePro.querySelector(`[data-action="rt-usage-gran"][data-value="${gran}"]`).click()
   ssr(app.chartOptions.get(routePro.querySelector('[data-rt-usage-chart] [data-chart]').id))

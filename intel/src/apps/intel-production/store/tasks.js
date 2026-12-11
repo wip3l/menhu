@@ -136,6 +136,7 @@ export function defaultParamsForType(type) {
     // 衍生结构化字段（由通用筛选条件自动同步，供结果视图消费）
     targetTypes: [],
     targetModels: [],
+    targetCountries: [],
     areaIds: [],
     areas: [],
     // 主要航线专项参数
@@ -442,6 +443,7 @@ function normalizeTaskParams(rawParams, type) {
   const derived = extractDerivedFilterFields(type, p.objectKeyword, p.objectRules)
   p.targetTypes = derived.targetTypes
   p.targetModels = derived.targetModels
+  p.targetCountries = derived.targetCountries
   p.airportNames = derived.airportNames
   p.commSignals = derived.commSignals
   p.fixHop = derived.fixHop

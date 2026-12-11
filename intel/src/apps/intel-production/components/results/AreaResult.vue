@@ -57,28 +57,98 @@
 
       <div class="area-side-stack">
         <ChartPanel title="空域活动概要指标" :accent="ACCENT">
-          <div class="ip-kv">
+          <div class="ip-kv area-overview-kv">
             <div class="kv-item"><span class="kv-label">监测区域</span><span class="kv-value is-strong">{{ activeArea.name }}</span></div>
             <div class="kv-item"><span class="kv-label">区域性质</span><span class="kv-value">{{ activeArea.kind === 'task' ? `任务区域 · ${activeArea.taskKind || '巡逻'}` : '普通区域' }}</span></div>
             <div class="kv-item"><span class="kv-label">高频通行区间</span><span class="kv-value">{{ data.overview.hotRange }}</span></div>
             <div class="kv-item"><span class="kv-label">高频停留区间</span><span class="kv-value">{{ hotStay }}</span></div>
             <div class="kv-item"><span class="kv-label">进入 / 离开</span><span class="kv-value mono">{{ data.overview.enterCount }} / {{ data.overview.leaveCount }} 次</span></div>
             <div class="kv-item"><span class="kv-label">支撑轨迹样本</span><span class="kv-value mono">{{ data.enterLeave.length * 12 }} 条</span></div>
+            <div class="kv-item"><span class="kv-label">主力机型</span><span class="kv-value">{{ overviewMainModelText }}</span></div>
+            <div class="kv-item"><span class="kv-label">涉及国家/地区</span><span class="kv-value">{{ overviewCountryText }}</span></div>
           </div>
         </ChartPanel>
 
         <ChartPanel title="核心高密空域栅格统计" :accent="ACCENT">
           <el-table :data="hotSectorRows" size="small" height="196">
-            <el-table-column prop="sector" label="高密空域栅格" min-width="132" show-overflow-tooltip />
-            <el-table-column prop="coord" label="核心坐标" min-width="136" class-name="mono" />
-            <el-table-column prop="density" label="热力密度" width="102" align="center" class-name="mono" />
+            <el-table-column prop="sector" label="高密空域栅格" min-width="136" show-overflow-tooltip />
+            <el-table-column prop="coord" label="核心坐标" min-width="134" class-name="mono" />
+            <el-table-column prop="density" label="热力密度" width="90" align="center" class-name="mono" />
             <el-table-column prop="dominant" label="高频机型" min-width="132" show-overflow-tooltip />
+            <el-table-column prop="country" label="国家/地区" width="98" align="center" show-overflow-tooltip />
           </el-table>
         </ChartPanel>
       </div>
     </div>
 
-    <!-- 第二行：区域空间热力密度分布 + 区域进出频次分布（支持按时/按天/按周/按月） -->
+    <!-- 第二行：区域内机型统计 + 区域内国家/地区分布 -->
+    <div class="ip-charts cols-2 area-row">
+      <ChartPanel title="区域内机型统计" :note="modelStatNote" :is-chart="modelViewMode !== 'table'" :accent="ACCENT">
+        <template #extra>
+          <div class="area-gran-switch" role="group" aria-label="区域机型统计视图">
+            <button
+              v-for="opt in MODEL_VIEW_MODES"
+              :key="opt.value"
+              type="button"
+              :class="{ 'is-active': modelViewMode === opt.value }"
+              @click="modelViewMode = opt.value"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </template>
+        <EChart v-if="modelViewMode === 'model'" :option="modelBarOption" :height="270" />
+        <EChart v-else-if="modelViewMode === 'type'" :option="typeBarOption" :height="270" />
+        <el-table v-else :data="areaModelStats" size="small" height="270">
+          <el-table-column prop="model" label="机型型号" min-width="156" show-overflow-tooltip />
+          <el-table-column label="类型" width="108" align="center">
+            <template #default="{ row }">
+              <span class="area-type-cell">
+                <i class="area-dot" :style="{ background: row.color }"></i>
+                {{ row.type }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="countryText" label="国家/地区" min-width="112" show-overflow-tooltip />
+          <el-table-column prop="targetsText" label="活跃目标" width="90" align="center" class-name="mono" />
+          <el-table-column prop="sortiesText" label="活动航次" width="90" align="center" class-name="mono" />
+          <el-table-column prop="shareText" label="占比" width="84" align="center" class-name="mono" />
+        </el-table>
+      </ChartPanel>
+
+      <ChartPanel title="区域内国家/地区分布" :note="countryStatNote" :is-chart="countryViewMode !== 'table'" accent="#64b8ff">
+        <template #extra>
+          <div class="area-gran-switch" role="group" aria-label="区域国家地区统计视图">
+            <button
+              v-for="opt in COUNTRY_VIEW_MODES"
+              :key="opt.value"
+              type="button"
+              :class="{ 'is-active': countryViewMode === opt.value }"
+              @click="countryViewMode = opt.value"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </template>
+        <EChart v-if="countryViewMode === 'pie'" :option="countryPieOption" :height="270" />
+        <el-table v-else :data="areaCountryStats" size="small" height="270">
+          <el-table-column label="国家/地区" min-width="116" show-overflow-tooltip>
+            <template #default="{ row }">
+              <span class="area-type-cell">
+                <i class="area-dot" :style="{ background: row.color }"></i>
+                {{ row.country }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="targetsText" label="活跃目标" width="96" align="center" class-name="mono" />
+          <el-table-column prop="sortiesText" label="活动航次" width="96" align="center" class-name="mono" />
+          <el-table-column prop="shareText" label="航次占比" width="96" align="center" class-name="mono" />
+          <el-table-column prop="mainModels" label="主力机型" min-width="180" show-overflow-tooltip />
+        </el-table>
+      </ChartPanel>
+    </div>
+
+    <!-- 第三行：区域空间热力密度分布 + 区域进出频次分布（支持按时/按天/按周/按月） -->
     <div class="ip-charts cols-2 area-row">
       <ChartPanel title="区域空间热力密度分布" :note="`${activeArea.name} · 经纬度栅格航次密度`" is-chart :accent="ACCENT">
         <EChart :option="heatOption" :height="270" />
@@ -101,7 +171,7 @@
       </ChartPanel>
     </div>
 
-    <!-- 第三行：任务区域典型轨迹形态统计 + 区域活动强度变化（支持按天/按周/按月） -->
+    <!-- 第四行：任务区域典型轨迹形态统计 + 区域活动强度变化（支持按天/按周/按月） -->
     <div v-if="data.isTask" class="ip-charts cols-2 area-row">
       <ChartPanel title="任务区域轨迹几何形态统计" note="按区域内航迹曲率与转弯频次归类统计" :accent="ACCENT">
         <el-table :data="patternStatRows" size="small" height="240">
@@ -160,12 +230,22 @@ import AMapGis from '../AMapGis.vue'
 import { areaActivityData, areaSampleTracks } from '../../data/analyses.js'
 import { queryTrajectoryHeatmap } from '../../data/heatmap.js'
 import { computeObjectFilterScale } from '../../data/taskFilterSchema.js'
-import { AREAS, HOURS, mulberry32 } from '../../data/world.js'
+import { AREAS, COUNTRIES, HOURS, MODELS, TARGET_TYPES, TYPE_COLORS, mulberry32 } from '../../data/world.js'
 import { getTaskAreas } from '../../store/tasks.js'
-import { TOOLTIP, GRID, legend, catAxis, valAxis, barSeries, lineSeries, heatVisualMap } from '../../utils/chart.js'
+import { TOOLTIP, TOOLTIP_ITEM, GRID, legend, catAxis, valAxis, barSeries, lineSeries, heatVisualMap } from '../../utils/chart.js'
 import { fmtCoord } from '../../utils/geo.js'
 
 const ACCENT = '#17c7bb'
+const COUNTRY_PALETTE = ['#17c7bb', '#64b8ff', '#e6b01d', '#aa87f5', '#ef7777', '#35c3e6', '#9ae65c', '#f39c3d', '#7e5cf3', '#9ba8b8']
+const MODEL_VIEW_MODES = [
+  { value: 'model', label: '按型号' },
+  { value: 'type', label: '按类型' },
+  { value: 'table', label: '明细表' },
+]
+const COUNTRY_VIEW_MODES = [
+  { value: 'pie', label: '占比分布' },
+  { value: 'table', label: '明细表' },
+]
 const IN_OUT_GRANULARITIES = [
   { value: 'hour', label: '按时' },
   { value: 'day', label: '按天' },
@@ -178,10 +258,175 @@ const TREND_GRANULARITIES = [
   { value: 'month', label: '按月' },
 ]
 
+// 机型属性元数据（类型、典型留空时长，对齐 world.js 机型字典）
+const MODEL_META = {
+  'F-16V Block 70/72': { type: '战斗机', avgStay: '1.8 小时' },
+  'F-16CJ Blk 52': { type: '战斗机', avgStay: '1.6 小时' },
+  'F-5E 虎II': { type: '战斗机', avgStay: '1.4 小时' },
+  '幻影 F1CH': { type: '战斗机', avgStay: '1.5 小时' },
+  '20F-ECM 电子干扰机': { type: '电子战飞机', avgStay: '2.4 小时' },
+  '湾流 G550 预警机': { type: '预警机', avgStay: '3.2 小时' },
+  '苍鹭 TP 无人机': { type: '无人机', avgStay: '4.1 小时' },
+  'RQ-1 捕食者 XP': { type: '无人机', avgStay: '3.8 小时' },
+  'CN-235MPA 巡逻机': { type: '侦察机', avgStay: '2.9 小时' },
+  '超级空中国王 200T': { type: '侦察机', avgStay: '2.5 小时' },
+  'BN-2T 巡逻机': { type: '反潜机', avgStay: '2.3 小时' },
+  'KC-130H': { type: '加油机', avgStay: '2.6 小时' },
+  'C-295M 运输机': { type: '运输机', avgStay: '1.7 小时' },
+  'C-130H': { type: '运输机', avgStay: '1.9 小时' },
+}
+
+// 各预置监测空域的机型 × 国家/地区联合分布权重（兼顾空域任务性质与地理周边国家/地区口径）
+const AREA_COMPOSITION_PROFILES = {
+  'TA-A1': [
+    { model: 'F-16V Block 70/72', country: '摩洛哥', weight: 24 },
+    { model: 'F-5E 虎II', country: '摩洛哥', weight: 15 },
+    { model: '20F-ECM 电子干扰机', country: '摩洛哥', weight: 12 },
+    { model: '苍鹭 TP 无人机', country: '摩洛哥', weight: 10 },
+    { model: 'CN-235MPA 巡逻机', country: '西班牙', weight: 12 },
+    { model: '湾流 G550 预警机', country: '摩洛哥', weight: 8 },
+    { model: '苍鹭 TP 无人机', country: '西撒哈拉', weight: 7 },
+    { model: '超级空中国王 200T', country: '毛里塔尼亚', weight: 7 },
+    { model: 'C-295M 运输机', country: '法国', weight: 6 },
+    { model: '幻影 F1CH', country: '突尼斯', weight: 5 },
+  ],
+  'TA-A2': [
+    { model: '超级空中国王 200T', country: '摩洛哥', weight: 22 },
+    { model: 'CN-235MPA 巡逻机', country: '摩洛哥', weight: 16 },
+    { model: '苍鹭 TP 无人机', country: '西撒哈拉', weight: 14 },
+    { model: '20F-ECM 电子干扰机', country: '摩洛哥', weight: 12 },
+    { model: 'F-16V Block 70/72', country: '摩洛哥', weight: 11 },
+    { model: 'RQ-1 捕食者 XP', country: '毛里塔尼亚', weight: 9 },
+    { model: 'C-295M 运输机', country: '马里', weight: 7 },
+    { model: '湾流 G550 预警机', country: '西班牙', weight: 6 },
+  ],
+  'TA-B1': [
+    { model: 'F-16V Block 70/72', country: '摩洛哥', weight: 26 },
+    { model: '湾流 G550 预警机', country: '摩洛哥', weight: 18 },
+    { model: 'F-16CJ Blk 52', country: '摩洛哥', weight: 14 },
+    { model: '20F-ECM 电子干扰机', country: '摩洛哥', weight: 12 },
+    { model: 'CN-235MPA 巡逻机', country: '西班牙', weight: 11 },
+    { model: '幻影 F1CH', country: '法国', weight: 8 },
+    { model: 'KC-130H', country: '突尼斯', weight: 6 },
+    { model: 'C-130H', country: '意大利', weight: 5 },
+  ],
+  'TA-B2': [
+    { model: '苍鹭 TP 无人机', country: '摩洛哥', weight: 25 },
+    { model: 'RQ-1 捕食者 XP', country: '摩洛哥', weight: 17 },
+    { model: 'F-16V Block 70/72', country: '摩洛哥', weight: 14 },
+    { model: 'F-5E 虎II', country: '突尼斯', weight: 10 },
+    { model: '超级空中国王 200T', country: '马里', weight: 9 },
+    { model: 'C-295M 运输机', country: '尼日尔', weight: 8 },
+    { model: '20F-ECM 电子干扰机', country: '利比亚', weight: 6 },
+  ],
+  'NA-S1': [
+    { model: 'CN-235MPA 巡逻机', country: '西班牙', weight: 22 },
+    { model: 'F-16V Block 70/72', country: '摩洛哥', weight: 19 },
+    { model: '超级空中国王 200T', country: '摩洛哥', weight: 14 },
+    { model: 'C-295M 运输机', country: '法国', weight: 12 },
+    { model: '湾流 G550 预警机', country: '意大利', weight: 10 },
+    { model: 'BN-2T 巡逻机', country: '突尼斯', weight: 8 },
+    { model: 'KC-130H', country: '西班牙', weight: 6 },
+  ],
+  'NA-S2': [
+    { model: 'F-5E 虎II', country: '摩洛哥', weight: 24 },
+    { model: 'F-16CJ Blk 52', country: '摩洛哥', weight: 20 },
+    { model: '幻影 F1CH', country: '摩洛哥', weight: 15 },
+    { model: 'C-295M 运输机', country: '西班牙', weight: 11 },
+    { model: 'C-130H', country: '法国', weight: 9 },
+    { model: 'KC-130H', country: '突尼斯', weight: 7 },
+    { model: 'CN-235MPA 巡逻机', country: '意大利', weight: 6 },
+  ],
+  'TA-C1': [
+    { model: 'CN-235MPA 巡逻机', country: '摩洛哥', weight: 26 },
+    { model: 'BN-2T 巡逻机', country: '摩洛哥', weight: 19 },
+    { model: 'CN-235MPA 巡逻机', country: '西班牙', weight: 15 },
+    { model: '苍鹭 TP 无人机', country: '摩洛哥', weight: 13 },
+    { model: 'C-295M 运输机', country: '法国', weight: 9 },
+    { model: '湾流 G550 预警机', country: '意大利', weight: 7 },
+  ],
+  'TA-D1': [
+    { model: 'F-16V Block 70/72', country: '突尼斯', weight: 20 },
+    { model: 'CN-235MPA 巡逻机', country: '西班牙', weight: 18 },
+    { model: '湾流 G550 预警机', country: '意大利', weight: 16 },
+    { model: '幻影 F1CH', country: '法国', weight: 14 },
+    { model: '20F-ECM 电子干扰机', country: '利比亚', weight: 11 },
+    { model: '苍鹭 TP 无人机', country: '摩洛哥', weight: 10 },
+    { model: 'C-130H', country: '突尼斯', weight: 7 },
+  ],
+}
+
+// 最大余数法按权重分配整数，确保各维度细分之和严格等于总计且无矛盾
+function allocateIntegers(total, weights) {
+  const n = weights.length
+  if (!n) return []
+  const safeTotal = Math.max(0, Math.round(total))
+  if (safeTotal === 0) return weights.map(() => 0)
+  const sumW = weights.reduce((s, w) => s + Math.max(0.01, w), 0) || 1
+  const baseMin = safeTotal >= n ? 1 : 0
+  const remainTotal = safeTotal - baseMin * n
+  const raw = weights.map((w) => (Math.max(0.01, w) / sumW) * remainTotal)
+  const floors = raw.map((v) => baseMin + Math.floor(v))
+  const diff = safeTotal - floors.reduce((s, v) => s + v, 0)
+  const order = raw
+    .map((v, i) => ({ i, frac: v - Math.floor(v), w: weights[i] }))
+    .sort((a, b) => b.frac - a.frac || b.w - a.w)
+  for (let k = 0; k < diff; k++) {
+    floors[order[k % n].i] += 1
+  }
+  return floors
+}
+
+function resolveModelType(model) {
+  if (MODEL_META[model]?.type) return MODEL_META[model].type
+  for (const tp of TARGET_TYPES) {
+    if ((MODELS[tp] || []).includes(model)) return tp
+  }
+  return '战斗机'
+}
+
+// 为任务内自绘自定义多边形按坐标与名称确定性生成区域机型×国家/地区画像
+function buildCustomAreaProfile(area) {
+  const key = `${area?.id || 'custom'}-${area?.name || ''}`
+  let seed = 20261111
+  for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0
+  const rand = mulberry32(seed)
+  const lon = Array.isArray(area?.center) ? area.center[0] : -7.5
+  const lat = Array.isArray(area?.center) ? area.center[1] : 31.0
+
+  // 按经纬度象限选择符合地理态势的周边国家/地区池
+  let countryPool
+  if (lat >= 34.0) {
+    countryPool = ['摩洛哥', '西班牙', '法国', '意大利', '突尼斯', '利比亚']
+  } else if (lon >= -3.5) {
+    countryPool = ['突尼斯', '摩洛哥', '利比亚', '法国', '尼日尔', '马里']
+  } else if (lat <= 28.5) {
+    countryPool = ['摩洛哥', '西撒哈拉', '毛里塔尼亚', '西班牙', '马里', '法国']
+  } else {
+    countryPool = ['摩洛哥', '西班牙', '突尼斯', '法国', '毛里塔尼亚', '西撒哈拉']
+  }
+
+  const allModels = Object.keys(MODEL_META)
+  const pickedModels = []
+  const poolCopy = [...allModels]
+  for (let i = 0; i < 7 && poolCopy.length; i++) {
+    const idx = Math.floor(rand() * poolCopy.length)
+    pickedModels.push(poolCopy.splice(idx, 1)[0])
+  }
+
+  return pickedModels.map((model, idx) => ({
+    model,
+    country: idx < 3 ? countryPool[0] : countryPool[1 + ((idx - 3) % (countryPool.length - 1))],
+    weight: Math.max(5, Math.round((24 - idx * 2.5) * (0.8 + rand() * 0.4))),
+  }))
+}
+
 const props = defineProps({
   task: { type: Object, required: true },
 })
 
+const modelViewMode = ref('model')
+const countryViewMode = ref('pie')
 const inOutGranularity = ref('hour')
 const trendGranularity = ref('month')
 const showGisHeatmap = ref(true)
@@ -197,6 +442,8 @@ watch(
   () => props.task?.id,
   () => {
     activeAreaId.value = selectedAreas.value[0].id
+    modelViewMode.value = 'model'
+    countryViewMode.value = 'pie'
   }
 )
 watch(selectedAreas, (list) => {
@@ -244,9 +491,239 @@ const filterScale = computed(() => computeObjectFilterScale(props.task))
 const scaledTargetCount = computed(() => Math.max(3, Math.round(data.value.overview.targetCount * filterScale.value)))
 const scaledRecords = computed(() => Math.max(18, Math.round(data.value.overview.records * filterScale.value)))
 
+// 区域内机型 × 国家/地区统一事实明细（支持任务参数中的类型、型号、国家/地区联动筛选，并与 KPI 严格对齐）
+const areaJointRows = computed(() => {
+  const area = activeArea.value
+  const baseProfile = AREA_COMPOSITION_PROFILES[area?.id] || buildCustomAreaProfile(area)
+  const p = props.task?.params || {}
+  const fTypes = Array.isArray(p.targetTypes) ? p.targetTypes.filter(Boolean) : []
+  const fModels = Array.isArray(p.targetModels) ? p.targetModels.filter(Boolean) : []
+  const fCountries = Array.isArray(p.targetCountries) ? p.targetCountries.filter(Boolean) : []
+
+  let candidates = baseProfile.map((item) => ({
+    ...item,
+    type: resolveModelType(item.model),
+  }))
+
+  if (fTypes.length) {
+    const matched = candidates.filter((c) => fTypes.includes(c.type))
+    if (matched.length) candidates = matched
+    else {
+      const fallbackCountries = fCountries.length ? fCountries : ['摩洛哥', '西班牙', '突尼斯']
+      candidates = fTypes.flatMap((tp, ti) =>
+        (MODELS[tp] || []).slice(0, 2).map((model, mi) => ({
+          model,
+          type: tp,
+          country: fallbackCountries[(ti + mi) % fallbackCountries.length],
+          weight: Math.max(6, 20 - ti * 3 - mi * 4),
+        }))
+      )
+    }
+  }
+
+  if (fModels.length) {
+    const matched = candidates.filter((c) => fModels.includes(c.model))
+    if (matched.length) candidates = matched
+    else {
+      const fallbackCountries = fCountries.length ? fCountries : ['摩洛哥', '西班牙', '突尼斯']
+      candidates = fModels.map((model, idx) => ({
+        model,
+        type: resolveModelType(model),
+        country: fallbackCountries[idx % fallbackCountries.length],
+        weight: Math.max(6, 22 - idx * 3),
+      }))
+    }
+  }
+
+  if (fCountries.length) {
+    const matched = candidates.filter((c) => fCountries.includes(c.country))
+    if (matched.length) candidates = matched
+    else {
+      const baseModels = candidates.length ? candidates.slice(0, Math.max(3, fCountries.length)) : baseProfile.slice(0, 4)
+      candidates = fCountries.flatMap((country, ci) =>
+        baseModels.slice(0, 2).map((m, mi) => ({
+          model: m.model,
+          type: resolveModelType(m.model),
+          country,
+          weight: Math.max(6, 20 - ci * 3 - mi * 4),
+        }))
+      )
+    }
+  }
+
+  // 若过滤后条目过多超出活跃目标数，按权重截取 Top N，避免出现「航次 > 0 但目标数 = 0」
+  const sorted = [...candidates].sort((a, b) => b.weight - a.weight)
+  const capped = sorted.slice(0, Math.max(1, Math.min(sorted.length, scaledTargetCount.value)))
+  const weights = capped.map((c) => c.weight)
+  const sortieAlloc = allocateIntegers(scaledRecords.value, weights)
+  const targetAlloc = allocateIntegers(scaledTargetCount.value, weights)
+
+  return capped.map((c, idx) => ({
+    model: c.model,
+    type: c.type,
+    country: c.country,
+    avgStay: MODEL_META[c.model]?.avgStay || '2.0 小时',
+    sorties: sortieAlloc[idx],
+    targets: targetAlloc[idx],
+  }))
+})
+
+// 1. 区域内机型统计（按型号聚合）
+const areaModelStats = computed(() => {
+  const map = new Map()
+  for (const row of areaJointRows.value) {
+    if (!map.has(row.model)) {
+      map.set(row.model, {
+        model: row.model,
+        type: row.type,
+        color: TYPE_COLORS[row.type] || ACCENT,
+        avgStay: row.avgStay,
+        targets: 0,
+        sorties: 0,
+        countryWeights: new Map(),
+      })
+    }
+    const item = map.get(row.model)
+    item.targets += row.targets
+    item.sorties += row.sorties
+    item.countryWeights.set(row.country, (item.countryWeights.get(row.country) || 0) + row.sorties)
+  }
+  const total = scaledRecords.value || 1
+  return [...map.values()]
+    .sort((a, b) => b.sorties - a.sorties || b.targets - a.targets)
+    .map((item) => {
+      const sortedCountries = [...item.countryWeights.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([c]) => c)
+      const sharePct = (item.sorties / total) * 100
+      return {
+        model: item.model,
+        type: item.type,
+        color: item.color,
+        avgStay: item.avgStay,
+        targets: item.targets,
+        sorties: item.sorties,
+        share: +sharePct.toFixed(1),
+        shareText: `${sharePct.toFixed(1)}%`,
+        targetsText: `${item.targets} 架`,
+        sortiesText: `${item.sorties} 次`,
+        primaryCountry: sortedCountries[0] || COUNTRIES[0],
+        countryText: sortedCountries.join(' / '),
+      }
+    })
+})
+
+// 2. 区域内目标类型统计（按类型聚合，与按型号口径严格一致）
+const areaTypeStats = computed(() => {
+  const map = new Map()
+  for (const row of areaModelStats.value) {
+    if (!map.has(row.type)) {
+      map.set(row.type, {
+        type: row.type,
+        color: TYPE_COLORS[row.type] || ACCENT,
+        targets: 0,
+        sorties: 0,
+        models: [],
+      })
+    }
+    const item = map.get(row.type)
+    item.targets += row.targets
+    item.sorties += row.sorties
+    item.models.push(row.model)
+  }
+  const total = scaledRecords.value || 1
+  return [...map.values()]
+    .sort((a, b) => b.sorties - a.sorties)
+    .map((item) => {
+      const sharePct = (item.sorties / total) * 100
+      return {
+        type: item.type,
+        color: item.color,
+        targets: item.targets,
+        sorties: item.sorties,
+        share: +sharePct.toFixed(1),
+        shareText: `${sharePct.toFixed(1)}%`,
+        modelCount: item.models.length,
+        mainModels: item.models.slice(0, 2).join('、'),
+      }
+    })
+})
+
+// 3. 区域内国家/地区分布统计（与机型统计同源）
+const areaCountryStats = computed(() => {
+  const map = new Map()
+  for (const row of areaJointRows.value) {
+    if (!map.has(row.country)) {
+      map.set(row.country, {
+        country: row.country,
+        targets: 0,
+        sorties: 0,
+        modelWeights: new Map(),
+      })
+    }
+    const item = map.get(row.country)
+    item.targets += row.targets
+    item.sorties += row.sorties
+    item.modelWeights.set(row.model, (item.modelWeights.get(row.model) || 0) + row.sorties)
+  }
+  const total = scaledRecords.value || 1
+  return [...map.values()]
+    .sort((a, b) => b.sorties - a.sorties || b.targets - a.targets)
+    .map((item, idx) => {
+      const sortedModels = [...item.modelWeights.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([m]) => m)
+      const sharePct = (item.sorties / total) * 100
+      return {
+        country: item.country,
+        color: COUNTRY_PALETTE[idx % COUNTRY_PALETTE.length],
+        targets: item.targets,
+        sorties: item.sorties,
+        share: +sharePct.toFixed(1),
+        shareText: `${sharePct.toFixed(1)}%`,
+        targetsText: `${item.targets} 架`,
+        sortiesText: `${item.sorties} 次`,
+        modelCount: sortedModels.length,
+        mainModels: sortedModels.slice(0, 2).join('、'),
+      }
+    })
+})
+
+const overviewMainModelText = computed(() => {
+  const list = areaModelStats.value
+  if (!list.length) return '—'
+  if (list.length === 1) return `${list[0].model} (${list[0].shareText})`
+  return `${list[0].model} 等 ${list.length} 型`
+})
+
+const overviewCountryText = computed(() => {
+  const list = areaCountryStats.value
+  if (!list.length) return '—'
+  if (list.length <= 2) return list.map((c) => c.country).join('、')
+  return `${list[0].country}、${list[1].country} 等 ${list.length} 个`
+})
+
+const modelStatNote = computed(() => {
+  const list = areaModelStats.value
+  if (!list.length) return '暂无机型统计'
+  const top = list[0]
+  if (modelViewMode.value === 'type') {
+    const topType = areaTypeStats.value[0]
+    return `共 ${areaTypeStats.value.length} 类 · 主力 ${topType?.type || '—'} (${topType?.shareText || '0%'})`
+  }
+  return `共 ${list.length} 型 · 主力 ${top.model} (${top.shareText})`
+})
+
+const countryStatNote = computed(() => {
+  const list = areaCountryStats.value
+  if (!list.length) return '暂无国家/地区统计'
+  const top = list[0]
+  return `共 ${list.length} 个国家/地区 · 首位 ${top.country} (${top.shareText})`
+})
+
 const mainTypesText = computed(() => {
-  const types = props.task?.params?.targetTypes
-  return types?.length ? types.join(' / ') : data.value.overview.mainTypes
+  const topTypes = areaTypeStats.value.slice(0, 3).map((x) => x.type)
+  return topTypes.length ? topTypes.join(' / ') : data.value.overview.mainTypes
 })
 
 const kpis = computed(() => [
@@ -292,15 +769,237 @@ const hotStay = computed(() => `${fmtCoord(activeArea.value.center[0] - 0.1, act
 const hotSectorRows = computed(() => {
   const d = data.value.heat
   const top = [...d.data].sort((a, b) => b[2] - a[2]).slice(0, 6)
-  const models = props.task?.params?.targetModels?.length
-    ? props.task.params.targetModels
-    : ['F-16V Block 70/72', '20F-ECM 电子干扰机', 'F-5E 虎II', '苍鹭 TP 无人机', '湾流 G550 预警机']
-  return top.map((cell, idx) => ({
-    sector: `${activeArea.value.id}-G${idx + 1} 核心栅格`,
-    coord: fmtCoord(d.lonBins[cell[0]], d.latBins[cell[1]], 2),
-    density: `${Math.max(2, Math.round(cell[2] * filterScale.value))} 航次`,
-    dominant: models[idx % models.length],
-  }))
+  const modelList = areaModelStats.value.length
+    ? areaModelStats.value
+    : [
+        { model: 'F-16V Block 70/72', primaryCountry: '摩洛哥' },
+        { model: '20F-ECM 电子干扰机', primaryCountry: '摩洛哥' },
+        { model: 'F-5E 虎II', primaryCountry: '摩洛哥' },
+        { model: '苍鹭 TP 无人机', primaryCountry: '西撒哈拉' },
+        { model: '湾流 G550 预警机', primaryCountry: '西班牙' },
+      ]
+  return top.map((cell, idx) => {
+    const picked = modelList[idx % modelList.length]
+    return {
+      sector: `${activeArea.value.id}-G${idx + 1} 核心栅格`,
+      coord: fmtCoord(d.lonBins[cell[0]], d.latBins[cell[1]], 2),
+      density: `${Math.max(2, Math.round(cell[2] * filterScale.value))} 航次`,
+      dominant: picked.model,
+      country: picked.primaryCountry,
+    }
+  })
+})
+
+const modelBarOption = computed(() => {
+  const rows = areaModelStats.value.slice(0, 8)
+  return {
+    tooltip: {
+      ...TOOLTIP,
+      axisPointer: { type: 'shadow' },
+      formatter(params) {
+        const p = Array.isArray(params) ? params[0] : params
+        const row = rows[p?.dataIndex]
+        if (!row) return ''
+        return (
+          `<div style="min-width:210px">` +
+          `<div style="margin-bottom:4px;font-weight:600;color:#ebf4fe">${row.model}</div>` +
+          `<div style="line-height:22px">目标类型：<b style="color:${row.color}">${row.type}</b></div>` +
+          `<div style="line-height:22px">国家/地区：<b>${row.countryText}</b></div>` +
+          `<div style="line-height:22px">活动航次：<b>${row.sorties} 次</b>（占比 ${row.shareText}）</div>` +
+          `<div style="line-height:22px">活跃目标：<b>${row.targets} 架</b> · 平均留空 ${row.avgStay}</div>` +
+          `</div>`
+        )
+      },
+    },
+    grid: { left: 10, right: 112, top: 10, bottom: 24, containLabel: true },
+    xAxis: {
+      ...valAxis(),
+      splitNumber: 4,
+    },
+    yAxis: {
+      type: 'category',
+      inverse: true,
+      data: rows.map((r) => r.model),
+      axisLine: { lineStyle: { color: '#243b57' } },
+      axisTick: { show: false },
+      axisLabel: {
+        color: '#d6e4f2',
+        fontSize: 14,
+        width: 158,
+        overflow: 'truncate',
+      },
+    },
+    series: [
+      {
+        name: '活动航次',
+        type: 'bar',
+        barMaxWidth: 16,
+        data: rows.map((r) => ({
+          value: r.sorties,
+          itemStyle: { color: r.color, borderRadius: [0, 3, 3, 0] },
+        })),
+        label: {
+          show: true,
+          position: 'right',
+          distance: 8,
+          color: '#cfe0f0',
+          fontSize: 14,
+          fontFamily: 'Consolas, monospace',
+          formatter: (p) => {
+            const row = rows[p.dataIndex]
+            return row ? `${row.sorties}次 (${row.shareText})` : ''
+          },
+        },
+      },
+    ],
+  }
+})
+
+const typeBarOption = computed(() => {
+  const rows = areaTypeStats.value
+  return {
+    tooltip: {
+      ...TOOLTIP,
+      axisPointer: { type: 'shadow' },
+      formatter(params) {
+        const p = Array.isArray(params) ? params[0] : params
+        const row = rows[p?.dataIndex]
+        if (!row) return ''
+        return (
+          `<div style="min-width:200px">` +
+          `<div style="margin-bottom:4px;font-weight:600;color:${row.color}">${row.type}</div>` +
+          `<div style="line-height:22px">活动航次：<b>${row.sorties} 次</b>（占比 ${row.shareText}）</div>` +
+          `<div style="line-height:22px">活跃目标：<b>${row.targets} 架</b> · 涉及 ${row.modelCount} 种机型</div>` +
+          `<div style="line-height:22px;color:#9ec5ea">主力机型：${row.mainModels}</div>` +
+          `</div>`
+        )
+      },
+    },
+    grid: { left: 10, right: 112, top: 10, bottom: 24, containLabel: true },
+    xAxis: {
+      ...valAxis(),
+      splitNumber: 4,
+    },
+    yAxis: {
+      type: 'category',
+      inverse: true,
+      data: rows.map((r) => r.type),
+      axisLine: { lineStyle: { color: '#243b57' } },
+      axisTick: { show: false },
+      axisLabel: { color: '#d6e4f2', fontSize: 14 },
+    },
+    series: [
+      {
+        name: '活动航次',
+        type: 'bar',
+        barMaxWidth: 18,
+        data: rows.map((r) => ({
+          value: r.sorties,
+          itemStyle: { color: r.color, borderRadius: [0, 3, 3, 0] },
+        })),
+        label: {
+          show: true,
+          position: 'right',
+          distance: 8,
+          color: '#cfe0f0',
+          fontSize: 14,
+          fontFamily: 'Consolas, monospace',
+          formatter: (p) => {
+            const row = rows[p.dataIndex]
+            return row ? `${row.sorties}次 (${row.shareText})` : ''
+          },
+        },
+      },
+    ],
+  }
+})
+
+const countryPieOption = computed(() => {
+  const rows = areaCountryStats.value
+  return {
+    tooltip: {
+      ...TOOLTIP_ITEM,
+      formatter(p) {
+        const row = rows[p?.dataIndex]
+        if (!row) return ''
+        return (
+          `<div style="min-width:210px">` +
+          `<div style="margin-bottom:4px;font-weight:600;color:#ebf4fe">${row.country}</div>` +
+          `<div style="line-height:22px">活动航次：<b>${row.sorties} 次</b>（占比 ${row.shareText}）</div>` +
+          `<div style="line-height:22px">活跃目标：<b>${row.targets} 架</b> · 涉及 ${row.modelCount} 种机型</div>` +
+          `<div style="line-height:22px;color:#9ec5ea">主力机型：${row.mainModels}</div>` +
+          `</div>`
+        )
+      },
+    },
+    title: {
+      text: `${scaledRecords.value} 次`,
+      subtext: `${rows.length} 个国家/地区`,
+      left: '29.5%',
+      top: '42.5%',
+      padding: 0,
+      textAlign: 'center',
+      itemGap: 4,
+      textStyle: {
+        color: '#ebf4fe',
+        fontSize: 20,
+        fontWeight: 600,
+        fontFamily: 'Consolas, monospace',
+      },
+      subtextStyle: {
+        color: '#8b9cb0',
+        fontSize: 14,
+      },
+    },
+    legend: {
+      type: 'scroll',
+      orient: 'vertical',
+      left: '54%',
+      top: 'middle',
+      itemWidth: 10,
+      itemHeight: 10,
+      itemGap: 12,
+      icon: 'roundRect',
+      pageTextStyle: { color: '#8b9cb0', fontSize: 14 },
+      formatter: (name) => {
+        const row = rows.find((r) => r.country === name)
+        if (!row) return name
+        return `{name|${name}}{val|${row.sorties}次}{pct|${row.shareText}}`
+      },
+      textStyle: {
+        rich: {
+          name: { width: 76, color: '#d6e4f2', fontSize: 14, padding: [0, 4, 0, 2] },
+          val: { width: 58, align: 'right', color: '#e2ecf5', fontSize: 14, fontFamily: 'Consolas, monospace', fontWeight: 600 },
+          pct: { width: 56, align: 'right', color: '#8b9cb0', fontSize: 14, fontFamily: 'Consolas, monospace' },
+        },
+      },
+    },
+    series: [
+      {
+        name: '国家/地区分布',
+        type: 'pie',
+        radius: ['46%', '72%'],
+        center: ['30%', '50%'],
+        avoidLabelOverlap: true,
+        label: { show: false },
+        labelLine: { show: false },
+        itemStyle: {
+          borderColor: '#0b1726',
+          borderWidth: 2,
+          borderRadius: 3,
+        },
+        emphasis: {
+          scale: true,
+          scaleSize: 5,
+        },
+        data: rows.map((r) => ({
+          name: r.country,
+          value: r.sorties,
+          itemStyle: { color: r.color },
+        })),
+      },
+    ],
+  }
 })
 
 const heatOption = computed(() => {
@@ -450,7 +1149,21 @@ const monthlyOption = computed(() => {
   flex-shrink: 0;
 }
 .area-row--gis {
-  grid-template-columns: 1.45fr 1fr;
+  grid-template-columns: 1.28fr 1fr;
+}
+.area-overview-kv {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.area-type-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.area-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 .area-gis-box {
   min-height: 365px;

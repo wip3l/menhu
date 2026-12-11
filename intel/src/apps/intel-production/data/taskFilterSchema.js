@@ -223,6 +223,7 @@ export function extractDerivedFilterFields(type, objectKeyword = '', objectRules
 
   const targetTypes = pull('type')
   const targetModels = pull('model')
+  const targetCountries = pull('country')
   const airportNames = pull('airportName')
   const commSignals = pull('commSignal')
   const fixHops = pull('fixHop')
@@ -230,13 +231,16 @@ export function extractDerivedFilterFields(type, objectKeyword = '', objectRules
   const freqBands = pull('freqBand')
   const commTargetIds = pull('commTargetId')
 
-  // 若用户在关键词输入框直接键入了某机型/类型/通信网/基地名称，也补充到衍生列表以增强结果响应
+  // 若用户在关键词输入框直接键入了某机型/类型/国家地区/通信网/基地名称，也补充到衍生列表以增强结果响应
   if (kw) {
     for (const tp of TARGET_TYPES) {
       if (kw.includes(tp.toLowerCase()) && !targetTypes.includes(tp)) targetTypes.push(tp)
     }
     for (const m of ALL_TARGET_MODELS) {
       if (m.toLowerCase().includes(kw) && kw.length >= 2 && !targetModels.includes(m)) targetModels.push(m)
+    }
+    for (const c of COUNTRIES) {
+      if (kw.includes(c.toLowerCase()) && !targetCountries.includes(c)) targetCountries.push(c)
     }
     if (type === 'airport') {
       for (const ap of AIRPORT_NAMES) {
@@ -258,6 +262,7 @@ export function extractDerivedFilterFields(type, objectKeyword = '', objectRules
   return {
     targetTypes,
     targetModels,
+    targetCountries,
     airportNames,
     commSignals,
     fixHop: fixHops[0] || '',
@@ -373,6 +378,7 @@ export function computeObjectFilterScale(task) {
   } else {
     if (p.targetTypes?.length && p.targetTypes.length < 5) s *= 0.45 + p.targetTypes.length * 0.13
     if (p.targetModels?.length) s *= 0.72
+    if (p.targetCountries?.length) s *= 0.72
   }
   return Math.max(0.32, Math.min(1, s))
 }
