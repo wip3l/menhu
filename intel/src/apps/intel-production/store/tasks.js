@@ -175,6 +175,23 @@ function nowText() {
 function createSeedTasks() {
   return [
     {
+      id: 'T-AR-04',
+      type: 'area',
+      name: '10月任务区域A1 演训密度与轨迹形态复核',
+      status: '已完成',
+      hasResult: true,
+      creator: '分析师A',
+      createdAt: '2026-10-27 14:10',
+      lastRunAt: '2026-10-29 10:15',
+      params: {
+        ...defaultParamsForType('area'),
+        timeRange: ['2026-10-01', '2026-10-29'],
+        areaIds: ['TA-A1'],
+        targetTypes: ['战斗机', '预警机'],
+        targetModels: ['F-16V Block 70/72'],
+      },
+    },
+    {
       id: 'T-AR-01',
       type: 'area',
       name: '任务区域A1 半年空域热力与行为规律分析',
@@ -205,6 +222,23 @@ function createSeedTasks() {
         areaIds: ['TA-B1'],
         targetTypes: ['战斗机', '预警机'],
         targetModels: ['F-16V Block 70/72', '湾流 G550 预警机'],
+      },
+    },
+    {
+      id: 'T-TM-03',
+      type: 'time',
+      name: '任务区域A1 编队昼夜出动与周期时段规律',
+      status: '已完成',
+      hasResult: true,
+      creator: '分析师A',
+      createdAt: '2026-10-26 11:05',
+      lastRunAt: '2026-10-28 16:10',
+      params: {
+        ...defaultParamsForType('time'),
+        timeRange: ['2026-06-01', '2026-10-29'],
+        targetTypes: ['战斗机', '电子战飞机'],
+        targetModels: ['F-16V Block 70/72', '20F-ECM 电子干扰机'],
+        areaIds: ['TA-A1'],
       },
     },
     {
@@ -239,6 +273,25 @@ function createSeedTasks() {
         targetTypes: ['无人机'],
         targetModels: ['苍鹭 TP 无人机', 'RQ-1 捕食者 XP'],
         areaIds: ['TA-B2'],
+      },
+    },
+    {
+      id: 'T-RT-03',
+      type: 'route',
+      name: '10月高频演训走廊复核聚类分析',
+      status: '已完成',
+      hasResult: true,
+      creator: '分析师A',
+      createdAt: '2026-10-28 16:40',
+      lastRunAt: '2026-10-29 14:20',
+      params: {
+        ...defaultParamsForType('route'),
+        timeRange: ['2026-10-01', '2026-10-29'],
+        targetTypes: ['战斗机'],
+        targetModels: ['F-16V Block 70/72'],
+        areaIds: ['TA-A1', 'TA-B1'],
+        routeCategories: ['入航线', '任务航线', '出航线'],
+        minSorties: 12,
       },
     },
     {
@@ -418,10 +471,11 @@ function normalizeTaskParams(rawParams, type) {
   if (Array.isArray(p.commSignals)) {
     p.commSignals = p.commSignals.filter((s) => s !== '卫星通信')
   }
-  if (Array.isArray(rawParams?.areas)) {
-    p.areas = rawParams.areas
-      .filter((a) => a && Array.isArray(a.coords) && a.coords.length >= 3)
-      .map((a) => cloneArea(a))
+  const rawAreas = Array.isArray(rawParams?.areas)
+    ? rawParams.areas.filter((a) => a && Array.isArray(a.coords) && a.coords.length >= 3).map((a) => cloneArea(a))
+    : []
+  if (rawAreas.length) {
+    p.areas = rawAreas
   } else if (Array.isArray(p.areaIds) && p.areaIds.length) {
     p.areas = p.areaIds
       .map((id) => legacyAreaPool.get(id))
@@ -481,17 +535,64 @@ function sanitizeTaskParams(task) {
   return { ...task, name, params: p }
 }
 
+const LINKED_SEED_FLAG = 'ew_intel_linked_tasks_seeded_v2'
+const AREA_REPAIR_FLAG = 'ew_intel_area_ids_repaired_v1'
+const LINKED_SEED_IDS = ['T-AR-04', 'T-TM-03', 'T-RT-03']
+
 function loadTasks() {
   try {
     const raw = localStorage.getItem(TASK_STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length) return parsed.map(sanitizeTaskParams)
+      if (Array.isArray(parsed) && parsed.length) {
+        const list = parsed.map(sanitizeTaskParams)
+        const seedMap = new Map(createSeedTasks().map((t) => [t.id, t]))
+        let mutated = false
+        if (!localStorage.getItem(LINKED_SEED_FLAG)) {
+          for (const id of LINKED_SEED_IDS) {
+            if (!list.some((t) => t.id === id) && seedMap.has(id)) {
+              const seed = sanitizeTaskParams(seedMap.get(id))
+              const firstSameType = list.findIndex((t) => t.type === seed.type)
+              if (firstSameType >= 0) list.splice(firstSameType, 0, seed)
+              else list.unshift(seed)
+              mutated = true
+            }
+          }
+        }
+        if (!localStorage.getItem(AREA_REPAIR_FLAG)) {
+          for (let i = 0; i < list.length; i++) {
+            const t = list[i]
+            const seed = seedMap.get(t.id)
+            if (seed?.params?.areaIds?.length && !t.params?.areas?.length && !t.params?.areaIds?.length) {
+              list[i] = sanitizeTaskParams({
+                ...t,
+                params: { ...t.params, areaIds: [...seed.params.areaIds], areas: [] },
+              })
+              mutated = true
+            }
+          }
+        }
+        try {
+          if (mutated) localStorage.setItem(TASK_STORAGE_KEY, JSON.stringify(list))
+          localStorage.setItem(LINKED_SEED_FLAG, '1')
+          localStorage.setItem(AREA_REPAIR_FLAG, '1')
+        } catch {
+          /* ignore */
+        }
+        return list
+      }
     }
   } catch {
     /* ignore */
   }
-  return createSeedTasks().map(sanitizeTaskParams)
+  const seeded = createSeedTasks().map(sanitizeTaskParams)
+  try {
+    localStorage.setItem(LINKED_SEED_FLAG, '1')
+    localStorage.setItem(AREA_REPAIR_FLAG, '1')
+  } catch {
+    /* ignore */
+  }
+  return seeded
 }
 
 export const taskStore = reactive({

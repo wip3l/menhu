@@ -2664,6 +2664,168 @@
     }
   }
 
+  function areaTimeDistChart(dataset, granularity = 'hour') {
+    const src = dataset.dist?.[granularity] || dataset.dist?.hour
+    if (!src || !src.labels.length || src.a.every(v => v === 0)) return empty('当前口径暂无分时出动样本')
+    const option = base()
+    const isHour = granularity === 'hour'
+    return {
+      ...option,
+      animation: false,
+      grid: { left: 16, right: 16, top: 32, bottom: 20, containLabel: true },
+      tooltip: { ...option.tooltip, trigger: 'axis', axisPointer: { type: 'shadow' } },
+      legend: { show: false },
+      xAxis: {
+        type: 'category',
+        data: src.labels,
+        axisLine: { lineStyle: { color: line } },
+        axisTick: { show: false },
+        axisLabel: { color: muted, fontSize: 14, interval: isHour ? 1 : 'auto', hideOverlap: true },
+      },
+      yAxis: { ...axis('出动频次'), minInterval: 1 },
+      series: [{
+        name: '出动频次',
+        type: 'bar',
+        barMaxWidth: 20,
+        itemStyle: { color: '#64b8ff', borderRadius: [3, 3, 0, 0] },
+        data: src.a,
+      }],
+    }
+  }
+
+  function areaWeekdayHourHeatmap(dataset) {
+    const heat = dataset.weekdayHeat
+    if (!heat || !heat.cells.some(c => c[2] > 0)) return empty('当前口径暂无星期 × 小时热力样本')
+    const option = base()
+    return {
+      ...option,
+      animation: false,
+      grid: { left: 16, right: 16, top: 14, bottom: 54, containLabel: true },
+      legend: { show: false },
+      tooltip: {
+        ...option.tooltip,
+        trigger: 'item',
+        confine: true,
+        formatter: p => {
+          const [hIdx, dIdx, val] = p.value || [0, 0, 0]
+          return `${heat.days[dIdx]} ${heat.hours[hIdx]}:00 UTC\n出动频次：${val} 次`
+        },
+      },
+      xAxis: {
+        type: 'category',
+        data: heat.hours,
+        axisLine: { lineStyle: { color: line } },
+        axisTick: { show: false },
+        axisLabel: { color: muted, fontSize: 14, interval: 1 },
+      },
+      yAxis: {
+        type: 'category',
+        data: heat.days,
+        axisLine: { lineStyle: { color: line } },
+        axisTick: { show: false },
+        axisLabel: { color: muted, fontSize: 14 },
+      },
+      visualMap: {
+        min: 0,
+        max: heat.max,
+        calculable: false,
+        orient: 'horizontal',
+        left: 'center',
+        bottom: 2,
+        itemWidth: 12,
+        itemHeight: 110,
+        textStyle: { color: muted, fontSize: 14 },
+        inRange: { color: ['#0d1e33', '#1a4a78', '#2095b4', '#e8bb51', '#ef6c6c'] },
+      },
+      series: [{
+        name: '出动频次',
+        type: 'heatmap',
+        data: heat.cells,
+        itemStyle: { borderColor: '#0a1626', borderWidth: 1.5 },
+        emphasis: { itemStyle: { borderColor: '#ffffff', borderWidth: 1.5 } },
+      }],
+    }
+  }
+
+  function areaTimeIntensityTrendChart(dataset, granularity = 'month') {
+    const src = dataset.trend?.[granularity] || dataset.trend?.month
+    if (!src || !src.labels.length || src.values.every(v => v === 0)) return empty('当前口径暂无阶段趋势样本')
+    const option = base()
+    const seriesLabel = granularity === 'day' ? '日出动频次' : granularity === 'week' ? '周出动频次' : '月出动频次'
+    return {
+      ...option,
+      animation: false,
+      grid: { left: 16, right: 20, top: 46, bottom: 20, containLabel: true },
+      tooltip: { ...option.tooltip, trigger: 'axis' },
+      legend: { ...option.legend, top: 4, left: 'center', right: 'auto' },
+      xAxis: {
+        type: 'category',
+        boundaryGap: false,
+        data: src.labels,
+        axisLine: { lineStyle: { color: line } },
+        axisTick: { show: false },
+        axisLabel: { color: muted, fontSize: 14, hideOverlap: true },
+      },
+      yAxis: [
+        { ...axis(seriesLabel), minInterval: 1 },
+        { ...axis('增减幅 %'), splitLine: { show: false } },
+      ],
+      series: [
+        {
+          name: seriesLabel,
+          type: 'line',
+          smooth: 0.25,
+          symbolSize: 5,
+          showSymbol: src.labels.length <= 16,
+          lineStyle: { color: '#7e5cf3', width: 2.2 },
+          itemStyle: { color: '#7e5cf3' },
+          areaStyle: { color: 'rgba(126, 92, 243, 0.16)' },
+          data: src.values,
+        },
+        {
+          name: '较上期变化率(%)',
+          type: 'line',
+          yAxisIndex: 1,
+          smooth: 0.25,
+          connectNulls: false,
+          symbolSize: 5,
+          showSymbol: src.labels.length <= 16,
+          lineStyle: { color: '#ef7777', width: 1.9, type: 'dashed' },
+          itemStyle: { color: '#ef7777' },
+          data: src.changePct,
+        },
+      ],
+    }
+  }
+
+  function areaStayDurationChart(dataset) {
+    const bins = dataset.durationBins || []
+    if (!bins.length || bins.every(b => b.value === 0)) return empty('当前口径暂无留空时长样本')
+    const option = base()
+    return {
+      ...option,
+      animation: false,
+      grid: { left: 16, right: 16, top: 32, bottom: 20, containLabel: true },
+      tooltip: { ...option.tooltip, trigger: 'axis', axisPointer: { type: 'shadow' } },
+      legend: { show: false },
+      xAxis: {
+        type: 'category',
+        data: bins.map(b => b.name),
+        axisLine: { lineStyle: { color: line } },
+        axisTick: { show: false },
+        axisLabel: { color: muted, fontSize: 14, interval: 0 },
+      },
+      yAxis: { ...axis('出动频次'), minInterval: 1 },
+      series: [{
+        name: '出动频次',
+        type: 'bar',
+        barMaxWidth: 32,
+        itemStyle: { color: '#20c9b4', borderRadius: [3, 3, 0, 0] },
+        data: bins.map(b => b.value),
+      }],
+    }
+  }
+
   function routeSituationMap(dataset, options = {}) {
     const option = base()
     const {
@@ -2875,5 +3037,5 @@
     }
   }
 
-  global.KnowledgeArchiveCharts = { base, empty, trend, donut, bars, dual, status, graph, geo, profileTimeline, profileShare, profileFrequency, profileMotion, profileMap, profileTrackLayers, profileFlightLayers, profileTrackTimeline, profileTaskAreas, communicationSignal, aircraftRoutes, aircraftHistory, aircraftTrackMap, aircraftTrackHeading, aircraftTimeHeatmap, aircraftAirportCompare, aircraftRouteDonut, aircraftCallsignBars, aircraftDurationHistogram, radarMapState, radarTrackMap, radarParamChart, commMapState, commTrackMap, commSignalTimeline, commNetTopologyState, commNetTopology, commNetPhysicalTopologyState, commNetPhysicalTopology, fusedInterpolatePoint, fusedMapState, fusedTrackMap, fusedAirportsMap, fusedAirportBars, fusedActivityHourly, fusedActivityDaily, fusedActivityPeriods, fusedActivityDuration, airportSituationMap, airportTideChart, areaSituationMap, areaSpatialHeatmap, areaEnterLeaveChart, areaIntensityTrendChart, routeSituationMap, routeProfileDualChart, routeUsageChart, colors }
+  global.KnowledgeArchiveCharts = { base, empty, trend, donut, bars, dual, status, graph, geo, profileTimeline, profileShare, profileFrequency, profileMotion, profileMap, profileTrackLayers, profileFlightLayers, profileTrackTimeline, profileTaskAreas, communicationSignal, aircraftRoutes, aircraftHistory, aircraftTrackMap, aircraftTrackHeading, aircraftTimeHeatmap, aircraftAirportCompare, aircraftRouteDonut, aircraftCallsignBars, aircraftDurationHistogram, radarMapState, radarTrackMap, radarParamChart, commMapState, commTrackMap, commSignalTimeline, commNetTopologyState, commNetTopology, commNetPhysicalTopologyState, commNetPhysicalTopology, fusedInterpolatePoint, fusedMapState, fusedTrackMap, fusedAirportsMap, fusedAirportBars, fusedActivityHourly, fusedActivityDaily, fusedActivityPeriods, fusedActivityDuration, airportSituationMap, airportTideChart, areaSituationMap, areaSpatialHeatmap, areaEnterLeaveChart, areaIntensityTrendChart, areaTimeDistChart, areaWeekdayHourHeatmap, areaTimeIntensityTrendChart, areaStayDurationChart, routeSituationMap, routeProfileDualChart, routeUsageChart, colors }
 })(globalThis)

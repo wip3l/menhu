@@ -69,8 +69,9 @@
     ],
     active_area: [
       ['area-map', '区域态势与热力', 'pin'],
-      ['area-activity', '进出与行为规律', 'trend'],
+      ['area-activity', '进出与轨迹形态', 'route'],
       ['area-targets', '目标构成与驻空', 'target'],
+      ['area-time', '时间规律分析', 'clock'],
     ],
     main_route: [
       ['route-map', '航线态势与控制点', 'pin'],
@@ -146,7 +147,7 @@
     const item = { type, src: element.getAttribute('src'), title: element.dataset.title, alt: element.getAttribute('alt'), poster: element.getAttribute('poster'), credits: element.dataset.credits, attribution: element.dataset.attribution }
     element.dataset.archives.split(' ').forEach(archive => media[archive]?.push(item))
   })
-  let state = { entity: D.airports[0], view: 'attributes', mediaType: 'image', days: 30, month: '', statusYear: D.statusYears[0], aggregation: 'day', mapLayer: '', relationCategory: 'entity', statusDim: 'observation', professionalStatusDim: 'observation', targetStatusDim: 'points', trackFilters: {}, recordRules: {}, pages: {}, photo: 0, payloadAttributes: [], airportRadiusKm: 50, airportConfirmations: {} }
+  let state = { entity: D.airports[0], view: 'attributes', mediaType: 'image', days: 30, month: '', statusYear: D.statusYears[0], aggregation: 'day', mapLayer: '', relationCategory: 'entity', statusDim: 'observation', professionalStatusDim: 'observation', targetStatusDim: 'points', trackFilters: {}, recordRules: {}, pages: {}, photo: 0, payloadAttributes: [], airportRadiusKm: 50, airportConfirmations: {}, airportTaskId: '', areaTaskId: '', areaTimeTaskId: '', routeTaskId: '' }
   const history = [], instances = new Map(), chartOptions = new Map()
   let chartCounter = 0, observer, resizeFrame = 0, playback, profile, trackAnalysis, taskAreaView, aircraftView, radarView, commView, fusedView, commNetView, airportView, areaView, routeView, matchedFlight
   E.registerMap('knowledge-region', global.KnowledgeArchiveGeography)
@@ -907,8 +908,16 @@
     } else if (state.entity.type === 'airport' && isCivilAirport()) {
       content.innerHTML = renderAirportProfessional(ctx)
     } else if (state.entity.type === 'airport') {
-      const confirmations = loadAirportConfirmations(state.entity.id)
+      const apTasks = D.airportAnalysisTasks(state.entity)
+      const resolvedApTask = state.airportTaskId === D.INTEL_REALTIME_ID
+        ? null
+        : (state.airportTaskId ? apTasks.find(t => t.id === state.airportTaskId) : null) || apTasks[0] || null
+      const effectiveApTaskId = resolvedApTask ? resolvedApTask.id : D.INTEL_REALTIME_ID
+      state.airportTaskId = effectiveApTaskId
+      const confirmKey = resolvedApTask ? `${state.entity.id}::${resolvedApTask.id}` : `${state.entity.id}::realtime`
+      const confirmations = loadAirportConfirmations(confirmKey)
       const dataset = D.airportProfessionalDataset(state.entity, {
+        taskId: effectiveApTaskId,
         days: state.days,
         month: state.month,
         radiusKm: state.airportRadiusKm,
@@ -928,9 +937,25 @@
       }
       content.innerHTML = renderMilitaryAirportProfessional()
     } else if (state.entity.type === 'active_area') {
-      const dataset = D.areaProfessionalDataset(state.entity, { days: state.days })
+      const dataset = D.areaProfessionalDataset(state.entity, {
+        taskId: state.areaTaskId,
+        days: state.days,
+      })
+      state.areaTaskId = dataset.activeTask ? dataset.activeTask.id : D.INTEL_REALTIME_ID
+      const followLabel = dataset.activeTask
+        ? `任务 ${dataset.activeTask.id}「${dataset.activeTask.name}」（${dataset.activeTask.timeRangeText}）`
+        : `近 ${state.days} 天实时滚动统计（截至 ${D.asOf}）`
+      const timeDataset = D.areaTimeProfessionalDataset(state.entity, {
+        taskId: state.areaTimeTaskId,
+        days: state.days,
+        followRange: dataset.range,
+        followRows: dataset.rows,
+        followLabel,
+      })
+      state.areaTimeTaskId = timeDataset.activeTask ? timeDataset.activeTask.id : D.INTEL_FOLLOW_TOP_ID
       areaView = {
         dataset,
+        timeDataset,
         drawerTab: 'hotspots',
         showHeatmap: true,
         showTracks: true,
@@ -939,12 +964,15 @@
         selectedPatternId: '',
         selectedCellId: '',
         inOutGran: 'hour',
-        trendGran: 'day',
         rankingPage: 1,
+        distGran: 'hour',
+        trendGran: 'month',
+        statPanelMode: 'window',
       }
       content.innerHTML = renderAreaProfessional()
     } else if (state.entity.type === 'main_route') {
-      const dataset = D.routeProfessionalDataset(state.entity, { days: state.days })
+      const dataset = D.routeProfessionalDataset(state.entity, { taskId: state.routeTaskId })
+      state.routeTaskId = dataset.activeTask?.id || ''
       routeView = {
         dataset,
         drawerTab: 'controls',
@@ -1542,8 +1570,63 @@
       : '<div class="ua-empty">当前筛选条件下暂无起降架次记录。</div>'
     return `${toolbar}${rowsHtml}`
   }
+  function renderAirportTaskControls(dataset) {
+    const tasks = dataset.tasks || []
+    const activeTask = dataset.activeTask
+    const selectedVal = activeTask ? activeTask.id : D.INTEL_REALTIME_ID
+    const taskOpts = tasks.map(task => {
+      const prefix = task.isLatest ? '[最新] ' : ''
+      return `<option value="${esc(task.id)}"${selectedVal === task.id ? ' selected' : ''}>${esc(prefix + task.name)}</option>`
+    }).join('')
+    const selectBody = tasks.length
+      ? `<optgroup label="关联起降分析任务">${taskOpts}</optgroup><optgroup label="实时监测"><option value="${esc(D.INTEL_REALTIME_ID)}"${selectedVal === D.INTEL_REALTIME_ID ? ' selected' : ''}>实时滚动统计（自定义口径）</option></optgroup>`
+      : `<option value="${esc(D.INTEL_REALTIME_ID)}" selected>实时滚动统计（自定义口径）</option>`
+    const sourceLink = activeTask?.sourceUrl
+      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报综合与分析系统中查看「${esc(activeTask.name)}」起降分析结果">查看源分析任务 ↗</a>`
+      : ''
+    return `<div class="rt-task-controls">
+      <label class="rt-task-picker is-ap">
+        <span>分析口径</span>
+        <select data-airport-task aria-label="切换起降分析口径或关联任务">${selectBody}</select>
+      </label>
+      ${sourceLink}
+    </div>`
+  }
+  function renderAirportTaskMetaStrip(dataset) {
+    const task = dataset.activeTask
+    if (!task) {
+      return `<div class="ap-realtime-bar" aria-label="实时滚动统计口径">${periodControls()}</div>`
+    }
+    const filterChips = (task.objectFilters || []).map(chip =>
+      `<span class="rt-meta-chip${chip.tone === 'muted' ? ' is-muted' : ''}" title="${esc(chip.label)}：${esc(chip.value)}"><em>${esc(chip.label)}：</em>${esc(chip.value)}</span>`
+    ).join('')
+    return `<div class="rt-task-meta-strip is-ap" aria-label="当前起降分析任务参数口径">
+      <div class="rt-meta-item">
+        <span>时间范围</span>
+        <strong class="pro-mono">${esc(task.timeRangeText)}</strong>
+      </div>
+      <i class="rt-meta-sep" aria-hidden="true"></i>
+      <div class="rt-meta-item">
+        <span>对象筛选</span>
+        <div class="rt-meta-chips">${filterChips}</div>
+      </div>
+      <i class="rt-meta-sep" aria-hidden="true"></i>
+      <div class="rt-meta-item">
+        <span>纳入基地</span>
+        <strong title="${esc(task.baseScopeTitle)}">${esc(task.baseScopeText)}</strong>
+      </div>
+      <i class="rt-meta-sep" aria-hidden="true"></i>
+      <div class="rt-meta-item">
+        <span>辐射半径</span>
+        <strong class="pro-mono">${esc(task.radiusKm)} km</strong>
+      </div>
+      <span class="rt-meta-tail pro-mono" title="来源任务编号与最近分析时间">${esc(task.id)} · 分析于 ${esc(task.lastRunAt)}</span>
+    </div>`
+  }
   function renderMilitaryAirportProfessional() {
     const { dataset, drawerTab } = airportView
+    const activeTask = dataset.activeTask
+    const sourceBadge = activeTask ? `任务 ${esc(activeTask.id)} · 辐射半径 ${dataset.radiusKm} km` : `实时滚动统计 · 辐射半径 ${dataset.radiusKm} km`
     const mapSection = profileSection('airport-map', `
       <div class="pro-workbench">
         <div class="pro-map-col" data-ap-map-stage>${renderAirportMapStage()}</div>
@@ -1556,13 +1639,20 @@
           <div class="pro-drawer-body" data-ap-drawer-body>${renderAirportDrawerBody()}</div>
         </aside>
       </div>`,
-      `<div class="business-panel-actions"><span class="ua-context">来源：qbcl elec_object_track + 情报综合起降分析（半径 ${dataset.radiusKm} km）</span>${fullscreen()}</div>`)
+      `<div class="business-panel-actions"><span class="ua-context">${sourceBadge}</span>${fullscreen()}</div>`)
     const opsSection = profileSection('airport-ops', `<div data-ap-ops-body>${renderAirportOpsBody()}</div>`,
-      `<span class="ua-context">仅统计已确认起降航次 · 按辐射半径与人工确认结果实时聚合</span>`)
+      `<span class="ua-context">${activeTask ? `按任务「${esc(activeTask.name)}」已确认起降架次聚合` : '仅统计已确认起降航次 · 按辐射半径与人工确认结果实时聚合'}</span>`)
     const recordsSection = profileSection('airport-records', `<div data-ap-records-body>${renderAirportRecordsBody()}</div>`,
-      `<span class="ua-context" data-ap-records-meta>${dataset.pendingCount ? `${dataset.pendingCount} 架次落入多机场辐射重叠区，待人工确认` : '当前窗口全部起降架次已确认'}</span>`)
-    return `<div class="ua-content-head"><h3>专业视图</h3>${periodControls()}</div>
+      `<span class="ua-context" data-ap-records-meta>${dataset.pendingCount ? `${dataset.pendingCount} 架次落入多机场辐射重叠区，待人工确认` : (activeTask ? `任务 ${esc(activeTask.id)} 全部起降架次已确认` : '当前窗口全部起降架次已确认')}</span>`)
+    return `<div class="ua-content-head ap-pro-head">
+        <div class="pro-head-title">
+          <h3>专业视图</h3>
+          <span class="rt-task-count-pill is-ap">${dataset.tasks.length ? `关联 ${dataset.tasks.length} 项起降任务` : '实时滚动统计'}</span>
+        </div>
+        ${renderAirportTaskControls(dataset)}
+      </div>
       <div class="business-profile ap-pro-root" data-section-body="professional">
+        ${renderAirportTaskMetaStrip(dataset)}
         <div data-ap-kpi-strip>${renderProKpiStrip(dataset.kpis)}</div>
         ${mapSection}${opsSection}${recordsSection}
       </div>`
@@ -1576,8 +1666,10 @@
   }
   function refreshAirportAfterConfirm() {
     if (!airportView) return
-    const confirmations = loadAirportConfirmations(state.entity.id)
+    const confirmKey = airportView.dataset.confirmScopeKey || state.entity.id
+    const confirmations = loadAirportConfirmations(confirmKey)
     airportView.dataset = D.airportProfessionalDataset(state.entity, {
+      taskId: state.airportTaskId,
       days: state.days,
       month: state.month,
       radiusKm: state.airportRadiusKm,
@@ -1591,7 +1683,8 @@
     const recHost = content.querySelector('[data-ap-records-body]')
     if (recHost) recHost.innerHTML = renderAirportRecordsBody()
     const metaHost = content.querySelector('[data-ap-records-meta]')
-    if (metaHost) metaHost.textContent = airportView.dataset.pendingCount ? `${airportView.dataset.pendingCount} 架次落入多机场辐射重叠区，待人工确认` : '当前窗口全部起降架次已确认'
+    const activeTask = airportView.dataset.activeTask
+    if (metaHost) metaHost.textContent = airportView.dataset.pendingCount ? `${airportView.dataset.pendingCount} 架次落入多机场辐射重叠区，待人工确认` : (activeTask ? `任务 ${activeTask.id} 全部起降架次已确认` : '当前窗口全部起降架次已确认')
   }
   function toggleAirportHighlight(sortieId, scrollToMap = false) {
     if (!airportView) return
@@ -1645,9 +1738,10 @@
       const takeoffId = dlg.querySelector('input[name="takeoffId"]:checked')?.value || sortie.resolvedTakeoffId
       const landingId = dlg.querySelector('input[name="landingId"]:checked')?.value || sortie.resolvedLandingId
       const note = dlg.querySelector('input[name="note"]')?.value?.trim() || ''
-      const current = { ...loadAirportConfirmations(state.entity.id) }
+      const confirmKey = airportView.dataset.confirmScopeKey || state.entity.id
+      const current = { ...loadAirportConfirmations(confirmKey) }
       current[sortie.id] = { takeoffId, landingId, note }
-      saveAirportConfirmations(state.entity.id, current)
+      saveAirportConfirmations(confirmKey, current)
       dlg.close()
       refreshAirportAfterConfirm()
     })
@@ -1735,8 +1829,170 @@
     return table(['排名', '目标名称', '机型', '首次进入时间（UTC）', '累计驻空时长', '单次最长驻空', '观测次数', '驻空占比'], rows, 'pro-wide-table') +
       renderPagedFooter('area-ranking-page', safePage, dataset.ranking.length, pageSize)
   }
+  function renderAreaTaskControls(dataset) {
+    const tasks = dataset.tasks || []
+    const activeTask = dataset.activeTask
+    const selectedVal = activeTask ? activeTask.id : D.INTEL_REALTIME_ID
+    const taskOpts = tasks.map(task => {
+      const prefix = task.isLatest ? '[最新] ' : ''
+      return `<option value="${esc(task.id)}"${selectedVal === task.id ? ' selected' : ''}>${esc(prefix + task.name)}</option>`
+    }).join('')
+    const selectBody = tasks.length
+      ? `<optgroup label="关联区域活动分析任务">${taskOpts}</optgroup><optgroup label="实时监测"><option value="${esc(D.INTEL_REALTIME_ID)}"${selectedVal === D.INTEL_REALTIME_ID ? ' selected' : ''}>实时滚动统计（自定义口径）</option></optgroup>`
+      : `<option value="${esc(D.INTEL_REALTIME_ID)}" selected>实时滚动统计（自定义口径）</option>`
+    const sourceLink = activeTask?.sourceUrl
+      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报综合与分析系统中查看「${esc(activeTask.name)}」分析结果">查看源分析任务 ↗</a>`
+      : ''
+    return `<div class="rt-task-controls">
+      <label class="rt-task-picker is-area">
+        <span>分析口径</span>
+        <select data-area-task aria-label="切换区域活动分析口径或关联任务">${selectBody}</select>
+      </label>
+      ${sourceLink}
+    </div>`
+  }
+  function renderAreaTimeTaskControls(timeDataset) {
+    const tasks = timeDataset.tasks || []
+    const activeTask = timeDataset.activeTask
+    const selectedVal = activeTask ? activeTask.id : D.INTEL_FOLLOW_TOP_ID
+    const taskOpts = tasks.map(task => {
+      const prefix = task.isLatest ? '[最新] ' : ''
+      return `<option value="${esc(task.id)}"${selectedVal === task.id ? ' selected' : ''}>${esc(prefix + task.name)}</option>`
+    }).join('')
+    const selectBody = tasks.length
+      ? `<optgroup label="关联时间规律分析任务">${taskOpts}</optgroup><optgroup label="联动口径"><option value="${esc(D.INTEL_FOLLOW_TOP_ID)}"${selectedVal === D.INTEL_FOLLOW_TOP_ID ? ' selected' : ''}>跟随顶部区域口径（同步统计）</option></optgroup>`
+      : `<option value="${esc(D.INTEL_FOLLOW_TOP_ID)}" selected>跟随顶部区域口径（同步统计）</option>`
+    const sourceLink = activeTask?.sourceUrl
+      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报综合与分析系统中查看「${esc(activeTask.name)}」时间规律分析结果">查看源分析任务 ↗</a>`
+      : ''
+    return `<div class="rt-task-controls area-time-controls" data-area-time-controls>
+      <label class="rt-task-picker is-time">
+        <span>时间规律任务</span>
+        <select data-area-time-task aria-label="切换时间规律分析任务或跟随顶部口径">${selectBody}</select>
+      </label>
+      ${sourceLink}
+    </div>`
+  }
+  function renderAreaTaskMetaStrip(mode, activeTask, followLabel = '') {
+    if (!activeTask) {
+      if (mode === 'time') {
+        return `<div class="area-time-follow-note" role="status">当前与顶部区域口径同步统计：<strong>${esc(followLabel)}</strong></div>`
+      }
+      return `<div class="ap-realtime-bar" aria-label="实时滚动统计口径">${periodControls()}</div>`
+    }
+    const filterChips = (activeTask.objectFilters || []).map(chip =>
+      `<span class="rt-meta-chip${chip.tone === 'muted' ? ' is-muted' : ''}" title="${esc(chip.label)}：${esc(chip.value)}"><em>${esc(chip.label)}：</em>${esc(chip.value)}</span>`
+    ).join('')
+    const scopeTag = activeTask.scopeBadge
+      ? `<span class="area-scope-badge${activeTask.scopeBadge.includes('全战区') ? ' is-global' : ''}">${esc(activeTask.scopeBadge)}</span>`
+      : ''
+    return `<div class="rt-task-meta-strip ${mode === 'time' ? 'is-time' : 'is-area'}" aria-label="当前分析任务参数口径">
+      <div class="rt-meta-item">
+        <span>时间范围</span>
+        <strong class="pro-mono">${esc(activeTask.timeRangeText)}</strong>
+      </div>
+      <i class="rt-meta-sep" aria-hidden="true"></i>
+      <div class="rt-meta-item">
+        <span>对象筛选</span>
+        <div class="rt-meta-chips">${filterChips}</div>
+      </div>
+      <i class="rt-meta-sep" aria-hidden="true"></i>
+      <div class="rt-meta-item">
+        <span>分析区域</span>
+        <strong title="${esc(activeTask.areaTitle)}">${esc(activeTask.areaText)}</strong>
+        ${scopeTag}
+      </div>
+      <span class="rt-meta-tail pro-mono" title="来源任务编号与最近分析时间">${esc(activeTask.id)} · 分析于 ${esc(activeTask.lastRunAt)}</span>
+    </div>`
+  }
+  function renderAreaTimeStatCard() {
+    const { timeDataset, statPanelMode } = areaView
+    const isWindow = statPanelMode !== 'duration'
+    const rowsHtml = timeDataset.timeWindows.map(w => [
+      `<span class="pro-mono">${esc(w.label)}</span>`,
+      `<span class="pro-mono">${w.count} 次</span>`,
+      `<span class="pro-mono">${w.sharePct}%</span>`,
+      `<span class="pro-mono">${w.activeDays} 天</span>`,
+      `<span class="pro-mono">${w.avgStayMin} 分钟</span>`,
+      `<span class="pro-mono">${w.dayPeak} 次/日</span>`,
+    ])
+    const body = isWindow
+      ? table(['时段区间（UTC）', '出动频次', '全天占比', '覆盖日数', '平均留空', '单日峰值'], rowsHtml, 'pro-wide-table')
+      : chart(C.areaStayDurationChart(timeDataset), '任务区域单次留空时长分布直方图', 260)
+    return `<div class="pro-subhead">
+        <div>
+          <h4>${isWindow ? '分时段活动频次统计' : '单次留空时长分布'}</h4>
+          <span class="ua-context">${isWindow ? '按全天 6 个战备时段统计频次、占比、覆盖观测日与平均留空时长' : '按单次区域内连续活动时长分段统计出动架次分布'}</span>
+        </div>
+        ${renderGranSwitch('area-time-stat-mode', statPanelMode, [['window', '分时段统计'], ['duration', '留空时长']], '时段与留空时长切换')}
+      </div>
+      ${body}`
+  }
+  function renderAreaTimeSectionBody() {
+    const { timeDataset, distGran, trendGran } = areaView
+    const distNote = { hour: '分析时段内 00–23 时出动频次汇总（UTC）', day: '按自然日统计窗口内出动频次', week: '按自然周统计每周出动频次', month: '按自然月统计各月出动频次' }[distGran]
+    const trendNote = { day: '按日统计出动频次及较前日增减幅（%）', week: '按周统计出动频次及较上周增减幅（%）', month: '按月统计出动频次及较上月增减幅（%）' }[trendGran]
+    return `${renderAreaTaskMetaStrip('time', timeDataset.activeTask, timeDataset.followLabel)}
+      ${renderProKpiStrip(timeDataset.kpis)}
+      <div class="pro-grid-2">
+        <div class="pro-subcard">
+          <div class="pro-subhead">
+            <div><h4>分时出动频次分布</h4><span class="ua-context" data-area-time-dist-note>${distNote}</span></div>
+            ${renderGranSwitch('area-time-dist-gran', distGran, GRAN_LABELS, '分时出动频次粒度')}
+          </div>
+          <div data-area-time-dist-chart>${chart(C.areaTimeDistChart(timeDataset, distGran), '任务区域分时出动频次分布柱状图', 260)}</div>
+        </div>
+        <div class="pro-subcard">
+          <div class="pro-subhead">
+            <div><h4>星期 × 小时活动热力矩阵</h4><span class="ua-context">横向为 00–23 时（UTC），纵向为周一至周日</span></div>
+          </div>
+          ${chart(C.areaWeekdayHourHeatmap(timeDataset), '任务区域星期与小时活动热力矩阵', 260)}
+        </div>
+      </div>
+      <div class="pro-grid-2 pro-subcard--mt">
+        <div class="pro-subcard">
+          <div class="pro-subhead">
+            <div><h4>目标出动强度与阶段变化趋势</h4><span class="ua-context" data-area-time-trend-note>${trendNote}</span></div>
+            ${renderGranSwitch('area-time-trend-gran', trendGran, TREND_GRAN_LABELS, '出动强度趋势粒度')}
+          </div>
+          <div data-area-time-trend-chart>${chart(C.areaTimeIntensityTrendChart(timeDataset, trendGran), '任务区域出动强度与较上期变化率双轴趋势图', 260)}</div>
+        </div>
+        <div class="pro-subcard" data-area-time-stat-card>${renderAreaTimeStatCard()}</div>
+      </div>`
+  }
+  function refreshAreaTimeSectionOnly() {
+    if (!areaView) return
+    const { dataset } = areaView
+    const followLabel = dataset.activeTask
+      ? `任务 ${dataset.activeTask.id}「${dataset.activeTask.name}」（${dataset.activeTask.timeRangeText}）`
+      : `近 ${state.days} 天实时滚动统计（截至 ${D.asOf}）`
+    areaView.timeDataset = D.areaTimeProfessionalDataset(state.entity, {
+      taskId: state.areaTimeTaskId,
+      days: state.days,
+      followRange: dataset.range,
+      followRows: dataset.rows,
+      followLabel,
+    })
+    state.areaTimeTaskId = areaView.timeDataset.activeTask ? areaView.timeDataset.activeTask.id : D.INTEL_FOLLOW_TOP_ID
+    const ctrlHost = content.querySelector('[data-area-time-controls]')
+    if (ctrlHost) ctrlHost.outerHTML = renderAreaTimeTaskControls(areaView.timeDataset)
+    const bodyHost = content.querySelector('[data-area-time-body]')
+    if (bodyHost) replaceCharts(bodyHost, () => renderAreaTimeSectionBody())
+  }
   function renderAreaProfessional() {
-    const { dataset, drawerTab, inOutGran, trendGran } = areaView
+    const { dataset, timeDataset, drawerTab, inOutGran } = areaView
+    const activeTask = dataset.activeTask
+    const areaTaskCount = (dataset.tasks || []).length
+    const timeTaskCount = (timeDataset.tasks || []).length
+
+    const headHtml = `<div class="ua-content-head area-pro-head">
+        <div class="pro-head-title">
+          <h3>专业视图</h3>
+          <span class="rt-task-count-pill is-area">${areaTaskCount ? `关联 ${areaTaskCount} 项区域活动任务` : '实时滚动统计'}</span>
+        </div>
+        ${renderAreaTaskControls(dataset)}
+      </div>`
+
     const mapSection = profileSection('area-map', `
       <div class="pro-workbench">
         <div class="pro-map-col" data-area-map-stage>${renderAreaMapStage()}</div>
@@ -1752,7 +2008,7 @@
         <div class="pro-subhead"><div><h4>区域空间热力密度分布（经纬度栅格）</h4><span class="ua-context">基于区域多边形内轨迹采样点（qbcl elec_object_track）空间聚合</span></div></div>
         ${chart(C.areaSpatialHeatmap(dataset), '区域经纬度栅格轨迹密度热力图', 258)}
       </div>`,
-      `<div class="business-panel-actions"><span class="ua-context">来源：qbcl 航迹多边形空间检索 + 情报综合区域活动分析</span>${fullscreen()}</div>`)
+      `<div class="business-panel-actions"><span class="ua-context">${activeTask ? `任务 ${esc(activeTask.id)} · ${esc(activeTask.timeRangeText)}` : `实时滚动统计 · 近 ${state.days} 天`}</span>${fullscreen()}</div>`)
 
     const activitySection = profileSection('area-activity', `
       <div class="pro-grid-2">
@@ -1764,33 +2020,24 @@
           <div data-area-inout-chart>${chart(C.areaEnterLeaveChart(dataset, inOutGran), '区域进出频次柱状图', 260)}</div>
         </div>
         <div class="pro-subcard">
-          <div class="pro-subhead">
-            <div><h4>区域活动强度变化</h4><span class="ua-context">区域内观测航次与活跃目标数趋势</span></div>
-            ${renderGranSwitch('area-trend-gran', trendGran, TREND_GRAN_LABELS, '区域强度趋势粒度')}
-          </div>
-          <div data-area-trend-chart>${chart(C.areaIntensityTrendChart(dataset, trendGran), '区域活动强度趋势图', 260)}</div>
+          <div class="pro-subhead"><div><h4>区域内轨迹几何形态统计</h4><span class="ua-context">按曲率与转弯频次定量归类 · 点击形态联动地图高亮</span></div></div>
+          <div data-area-patterns>${renderAreaPatternsTable()}</div>
         </div>
       </div>
       <div class="pro-grid-2 pro-subcard--mt">
         <div class="pro-subcard">
-          <div class="pro-subhead"><div><h4>区域内轨迹几何形态统计</h4><span class="ua-context">按曲率与转弯频次定量归类 · 点击形态联动地图高亮</span></div></div>
-          <div data-area-patterns>${renderAreaPatternsTable()}</div>
+          <div class="pro-subhead"><div><h4>区域内目标高度分布（m）</h4><span class="ua-context">统计区域内采样点高度</span></div></div>
+          ${chart(C.bars(dataset.heights, '点'), '区域内目标高度分布直方图', 206)}
         </div>
-        <div class="pro-stack-2">
-          <div class="pro-subcard">
-            <div class="pro-subhead"><div><h4>区域内目标高度分布（m）</h4><span class="ua-context">统计区域内采样点高度</span></div></div>
-            ${chart(C.bars(dataset.heights, '点'), '区域内目标高度分布直方图', 196)}
-          </div>
-          <div class="pro-subcard">
-            <div class="pro-subhead"><div><h4>区域内目标速度分布（km/h）</h4><span class="ua-context">由相邻点位移推导地速</span></div></div>
-            ${chart(C.bars(dataset.speeds, '点'), '区域内目标速度分布直方图', 196)}
-          </div>
+        <div class="pro-subcard">
+          <div class="pro-subhead"><div><h4>区域内目标速度分布（km/h）</h4><span class="ua-context">由相邻点位移推导地速</span></div></div>
+          ${chart(C.bars(dataset.speeds, '点'), '区域内目标速度分布直方图', 206)}
         </div>
       </div>`)
 
     const airportListTable = (items, colLabel) => items.length
       ? table(['序号', '机场名称', colLabel], items.map((item, i) => [String(i + 1), link(item.airport), `${item.count} 架次`]))
-      : '<div class="ua-empty">当前窗口暂无已确认机场统计。</div>'
+      : '<div class="ua-empty">当前口径暂无已确认机场统计。</div>'
 
     const targetsSection = profileSection('area-targets', `
       <div class="pro-grid-2">
@@ -1808,10 +2055,22 @@
         <div class="pro-subcard"><div class="pro-subhead"><div><h4>关联降落机场统计</h4><span class="ua-context">仅统计端点已确认的航次，不推断缺失降落点</span></div></div>${airportListTable(dataset.destinations, '降落架次')}</div>
       </div>`)
 
-    return `<div class="ua-content-head"><h3>专业视图</h3>${periodControls()}</div>
+    const timeSection = `<section class="ua-panel business-profile-panel area-time-panel" aria-labelledby="${sectionId('area-time')}">
+      <header class="ua-panel-head area-time-head">
+        <div class="pro-head-title">
+          ${sectionHeading('area-time')}
+          <span class="rt-task-count-pill is-time">${timeTaskCount ? `关联 ${timeTaskCount} 项时间规律任务` : '跟随顶部口径'}</span>
+        </div>
+        ${renderAreaTimeTaskControls(timeDataset)}
+      </header>
+      <div data-area-time-body>${renderAreaTimeSectionBody()}</div>
+    </section>`
+
+    return `${headHtml}
       <div class="business-profile area-pro-root" data-section-body="professional">
+        ${renderAreaTaskMetaStrip('area', activeTask)}
         ${renderProKpiStrip(dataset.kpis)}
-        ${mapSection}${activitySection}${targetsSection}
+        ${mapSection}${activitySection}${targetsSection}${timeSection}
       </div>`
   }
   function refreshAreaMapOnly() {
@@ -1921,8 +2180,57 @@
     return table(['航迹编号', '目标名称', '机型', '起止时间（UTC）', '持续时长', '起飞机场', '降落机场', '平均横偏', '数据来源'], rows, 'pro-wide-table') +
       renderPagedFooter('rt-member-page', safePage, dataset.memberRows.length, pageSize)
   }
+  function renderRouteTaskControls(dataset) {
+    const tasks = dataset.tasks || []
+    const activeTask = dataset.activeTask
+    const optionsHtml = tasks.map(task => {
+      const prefix = task.isLatest ? '[最新] ' : ''
+      const label = `${prefix}${task.name}`
+      return `<option value="${esc(task.id)}"${task.id === activeTask?.id ? ' selected' : ''}>${esc(label)}</option>`
+    }).join('')
+    const sourceLink = activeTask?.sourceUrl
+      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报综合与分析系统中查看「${esc(activeTask.name)}」完整聚类分析结果">查看源分析任务 ↗</a>`
+      : ''
+    return `<div class="rt-task-controls">
+      <label class="rt-task-picker">
+        <span>关联分析任务</span>
+        <select data-route-task aria-label="切换关联分析任务">${optionsHtml}</select>
+      </label>
+      ${sourceLink}
+    </div>`
+  }
+  function renderRouteTaskMetaStrip(dataset) {
+    const task = dataset.activeTask
+    if (!task) return ''
+    const filterChips = (task.objectFilters || []).map(chip =>
+      `<span class="rt-meta-chip${chip.tone === 'muted' ? ' is-muted' : ''}" title="${esc(chip.label)}：${esc(chip.value)}"><em>${esc(chip.label)}：</em>${esc(chip.value)}</span>`
+    ).join('')
+    return `<div class="rt-task-meta-strip" aria-label="当前分析任务参数口径">
+      <div class="rt-meta-item">
+        <span>时间范围</span>
+        <strong class="pro-mono">${esc(task.timeRangeText)}</strong>
+      </div>
+      <i class="rt-meta-sep" aria-hidden="true"></i>
+      <div class="rt-meta-item">
+        <span>对象筛选</span>
+        <div class="rt-meta-chips">${filterChips}</div>
+      </div>
+      <i class="rt-meta-sep" aria-hidden="true"></i>
+      <div class="rt-meta-item">
+        <span>分析区域</span>
+        <strong title="${esc(task.areaTitle)}">${esc(task.areaText)}</strong>
+      </div>
+      <i class="rt-meta-sep" aria-hidden="true"></i>
+      <div class="rt-meta-item">
+        <span>聚类阈值</span>
+        <strong class="pro-mono">≥ ${esc(task.minSorties)} 航次</strong>
+      </div>
+      <span class="rt-meta-tail pro-mono" title="来源任务编号与最近分析时间">${esc(task.id)} · 分析于 ${esc(task.lastRunAt)}</span>
+    </div>`
+  }
   function renderRouteProfessional() {
     const { dataset, drawerTab, usageGran } = routeView
+    const activeTask = dataset.activeTask
     const controlRows = dataset.controlPoints.map(c => [
       esc(c.name), esc(c.category), `#${c.pointIndex}`,
       `${c.point.lon.toFixed(4)}° / ${c.point.lat.toFixed(4)}°`,
@@ -1944,10 +2252,10 @@
         </aside>
       </div>
       <div class="pro-subcard pro-subcard--mt">
-        <div class="pro-subhead"><div><h4>航线控制点明细</h4><span class="ua-context">基于区域边界求交、中心线曲率极值与 original_radar_mode 辐射起止时间对齐提取</span></div></div>
-        ${controlRows.length ? table(['控制点', '类别', '融合点位', '经度 / 纬度', '高度 / 航速', '关联区域', '判定依据'], controlRows, 'pro-wide-table pro-wrap-last') : '<div class="ua-empty">当前窗口暂无可提取控制点。</div>'}
+        <div class="pro-subhead"><div><h4>航线控制点明细</h4><span class="ua-context">基于当前任务融合中心线与区域边界求交、曲率极值及 original_radar_mode 辐射起止时间对齐提取</span></div></div>
+        ${controlRows.length ? table(['控制点', '类别', '融合点位', '经度 / 纬度', '高度 / 航速', '关联区域', '判定依据'], controlRows, 'pro-wide-table pro-wrap-last') : '<div class="ua-empty">当前分析任务暂无可提取控制点。</div>'}
       </div>`,
-      `<div class="business-panel-actions"><span class="ua-context">归口：${esc(dataset.category)} · 融合 ${dataset.rows.length} 条航迹 / ${dataset.points.length} 采样点</span>${fullscreen()}</div>`)
+      `<div class="business-panel-actions"><span class="ua-context">${activeTask ? `任务 ${esc(activeTask.id)} · ` : ''}归口：${esc(dataset.category)} · 融合 ${dataset.rows.length} 条航迹 / ${dataset.points.length} 采样点</span>${fullscreen()}</div>`)
 
     const profileSectionHtml = profileSection('route-profile', `
       <div class="pro-profile-grid">
@@ -1970,7 +2278,7 @@
       </div>
       <div class="pro-subcard pro-subcard--mt">
         <div class="pro-subhead">
-          <div><h4>航线启用频次分布</h4><span class="ua-context">依据参与融合的成员航迹截获时间按粒度聚合统计（UTC）</span></div>
+          <div><h4>航线启用频次分布</h4><span class="ua-context">按当前分析任务时间范围（${esc(activeTask?.timeRangeText || '')}）及成员航迹截获时间聚合统计（UTC）</span></div>
           ${renderGranSwitch('rt-usage-gran', usageGran, GRAN_LABELS, '航线启用频次粒度')}
         </div>
         <div data-rt-usage-chart>${chart(C.routeUsageChart(dataset, usageGran), '主航线启用频次分布柱状图', 240)}</div>
@@ -1978,7 +2286,7 @@
 
     const airportListTable = (items, colLabel) => items.length
       ? table(['序号', '机场名称', colLabel], items.map((item, i) => [String(i + 1), link(item.airport), `${item.count} 架次`]))
-      : '<div class="ua-empty">当前窗口暂无已确认机场统计。</div>'
+      : '<div class="ua-empty">当前任务窗口暂无已确认机场统计。</div>'
 
     const compSection = profileSection('route-composition', `
       <div class="pro-grid-2">
@@ -1992,12 +2300,20 @@
         <div class="pro-subcard"><div class="pro-subhead"><div><h4>降落机场统计</h4><span class="ua-context">仅统计降落端点完整航迹，不推断缺失端点</span></div></div>${airportListTable(dataset.destinations, '降落架次')}</div>
       </div>
       <div class="pro-subcard pro-subcard--mt">
-        <div class="pro-subhead"><div><h4>参与融合的成员航迹记录</h4><span class="ua-context">共 ${dataset.memberRows.length} 条参与本主航线聚类融合的观测轨迹</span></div></div>
+        <div class="pro-subhead"><div><h4>参与融合的成员航迹记录</h4><span class="ua-context">共 ${dataset.memberRows.length} 条参与任务「${esc(activeTask?.name || '')}」聚类融合的观测轨迹</span></div></div>
         <div data-rt-members-body>${renderRouteMembersBody()}</div>
       </div>`)
 
-    return `<div class="ua-content-head"><div class="pro-head-title"><h3>专业视图</h3><span class="pro-category-badge">${esc(dataset.category)}</span></div>${periodControls()}</div>
+    return `<div class="ua-content-head rt-pro-head">
+        <div class="pro-head-title">
+          <h3>专业视图</h3>
+          <span class="pro-category-badge">${esc(dataset.category)}</span>
+          <span class="rt-task-count-pill">关联 ${(dataset.tasks || []).length} 项分析任务</span>
+        </div>
+        ${renderRouteTaskControls(dataset)}
+      </div>
       <div class="business-profile rt-pro-root" data-section-body="professional">
+        ${renderRouteTaskMetaStrip(dataset)}
         ${renderProKpiStrip(dataset.kpis)}
         ${mapSection}${profileSectionHtml}${compSection}
       </div>`
@@ -4345,7 +4661,7 @@
   }
   function openEntity(selected, push = true) {
     if (push) history.push({ ...state })
-    state = { ...state, entity: selected, view: 'attributes', mediaType: 'image', mapLayer: '', pages: {}, photo: 0, relationCategory: 'entity', targetStatusDim: selected.type === 'comm_net' ? 'members' : 'points', trackFilters: {}, recordRules: {}, fusedTrackId: '', payloadAttributes: [] }
+    state = { ...state, entity: selected, view: 'attributes', mediaType: 'image', mapLayer: '', pages: {}, photo: 0, relationCategory: 'entity', targetStatusDim: selected.type === 'comm_net' ? 'members' : 'points', trackFilters: {}, recordRules: {}, fusedTrackId: '', airportTaskId: '', areaTaskId: '', areaTimeTaskId: '', routeTaskId: '', payloadAttributes: [] }
     render(); global.scrollTo({ top: 0 })
   }
   root.addEventListener('click', event => {
@@ -4361,7 +4677,12 @@
         nav.querySelector('[aria-current="location"]')?.removeAttribute('aria-current')
         anchor.setAttribute('aria-current', 'location')
       }
-      scrollToHeading(document.getElementById(sectionId(view)), true)
+      const topAnchor =
+        (state.entity?.type === 'main_route' && view === 'route-map' && content.querySelector('.rt-pro-head')) ||
+        (state.entity?.type === 'airport' && view === 'airport-map' && content.querySelector('.ap-pro-head')) ||
+        (state.entity?.type === 'active_area' && view === 'area-map' && content.querySelector('.area-pro-head'))
+      const scrollTarget = topAnchor || document.getElementById(sectionId(view))
+      scrollToHeading(scrollTarget, true)
       return
     }
     const target = event.target.closest('button')
@@ -4472,7 +4793,8 @@
           return
         }
         if (action === 'ap-batch-confirm') {
-          const current = { ...loadAirportConfirmations(state.entity.id) }
+          const confirmKey = airportView.dataset.confirmScopeKey || state.entity.id
+          const current = { ...loadAirportConfirmations(confirmKey) }
           for (const s of airportView.dataset.pendingSorties) {
             current[s.id] = {
               takeoffId: s.depPending ? (s.depEval.candidates[0]?.id || s.resolvedTakeoffId) : s.resolvedTakeoffId,
@@ -4480,17 +4802,46 @@
               note: '按最近候选机场批量确认',
             }
           }
-          saveAirportConfirmations(state.entity.id, current)
+          saveAirportConfirmations(confirmKey, current)
           refreshAirportAfterConfirm()
           return
         }
         if (action === 'ap-reset-confirm') {
-          saveAirportConfirmations(state.entity.id, {})
+          const confirmKey = airportView.dataset.confirmScopeKey || state.entity.id
+          saveAirportConfirmations(confirmKey, {})
           refreshAirportAfterConfirm()
           return
         }
       }
       if (areaView) {
+        if (action === 'area-time-dist-gran') {
+          areaView.distGran = value
+          target.parentElement.querySelectorAll('[data-action="area-time-dist-gran"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)))
+          const noteHost = content.querySelector('[data-area-time-dist-note]')
+          if (noteHost) {
+            noteHost.textContent = { hour: '分析时段内 00–23 时出动频次汇总（UTC）', day: '按自然日统计窗口内出动频次', week: '按自然周统计每周出动频次', month: '按自然月统计各月出动频次' }[value] || ''
+          }
+          const host = content.querySelector('[data-area-time-dist-chart]')
+          if (host) replaceCharts(host, () => chart(C.areaTimeDistChart(areaView.timeDataset, value), '任务区域分时出动频次分布柱状图', 260))
+          return
+        }
+        if (action === 'area-time-trend-gran') {
+          areaView.trendGran = value
+          target.parentElement.querySelectorAll('[data-action="area-time-trend-gran"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)))
+          const noteHost = content.querySelector('[data-area-time-trend-note]')
+          if (noteHost) {
+            noteHost.textContent = { day: '按日统计出动频次及较前日增减幅（%）', week: '按周统计出动频次及较上周增减幅（%）', month: '按月统计出动频次及较上月增减幅（%）' }[value] || ''
+          }
+          const host = content.querySelector('[data-area-time-trend-chart]')
+          if (host) replaceCharts(host, () => chart(C.areaTimeIntensityTrendChart(areaView.timeDataset, value), '任务区域出动强度与较上期变化率双轴趋势图', 260))
+          return
+        }
+        if (action === 'area-time-stat-mode') {
+          areaView.statPanelMode = value === 'duration' ? 'duration' : 'window'
+          const host = content.querySelector('[data-area-time-stat-card]')
+          if (host) replaceCharts(host, () => renderAreaTimeStatCard())
+          return
+        }
         if (action === 'area-drawer-tab') {
           areaView.drawerTab = value
           target.parentElement.querySelectorAll('[data-action="area-drawer-tab"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)))
@@ -5153,6 +5504,51 @@
       }
       return
     }
+    if (target.hasAttribute('data-airport-task')) {
+      const nextTaskId = String(target.value || '')
+      if (nextTaskId && nextTaskId !== state.airportTaskId) {
+        const prevScroll = content.scrollTop
+        state.airportTaskId = nextTaskId
+        state.pages = {}
+        renderContent()
+        content.scrollTop = prevScroll
+        content.querySelector('[data-airport-task]')?.focus({ preventScroll: true })
+      }
+      return
+    }
+    if (target.hasAttribute('data-area-task')) {
+      const nextTaskId = String(target.value || '')
+      if (nextTaskId && nextTaskId !== state.areaTaskId) {
+        const prevScroll = content.scrollTop
+        state.areaTaskId = nextTaskId
+        state.pages = {}
+        renderContent()
+        content.scrollTop = prevScroll
+        content.querySelector('[data-area-task]')?.focus({ preventScroll: true })
+      }
+      return
+    }
+    if (target.hasAttribute('data-area-time-task')) {
+      const nextTaskId = String(target.value || '')
+      if (nextTaskId && nextTaskId !== state.areaTimeTaskId) {
+        state.areaTimeTaskId = nextTaskId
+        refreshAreaTimeSectionOnly()
+        content.querySelector('[data-area-time-task]')?.focus({ preventScroll: true })
+      }
+      return
+    }
+    if (target.hasAttribute('data-route-task')) {
+      const nextTaskId = String(target.value || '')
+      if (nextTaskId && nextTaskId !== state.routeTaskId) {
+        const prevScroll = content.scrollTop
+        state.routeTaskId = nextTaskId
+        state.pages = {}
+        renderContent()
+        content.scrollTop = prevScroll
+        content.querySelector('[data-route-task]')?.focus({ preventScroll: true })
+      }
+      return
+    }
     if (target.hasAttribute('data-airport-radius')) {
       const nextRadius = Number(target.value)
       if ([30, 50, 100, 120].includes(nextRadius)) {
@@ -5195,8 +5591,13 @@
       icon: payload.ontology.icon,
     }
     history.length = 0
-    state = { ...state, entity: selected, view: 'attributes', mediaType: 'image', pages: {}, photo: 0, days: 30, month: '', statusYear: D.statusYears[0], mapLayer: '', relationCategory: 'entity', targetStatusDim: selected.type === 'comm_net' ? 'members' : 'points', trackFilters: {}, recordRules: {}, fusedTrackId: '', payloadAttributes: payload.attributes || [] }
+    state = { ...state, entity: selected, view: 'attributes', mediaType: 'image', pages: {}, photo: 0, days: 30, month: '', statusYear: D.statusYears[0], mapLayer: '', relationCategory: 'entity', targetStatusDim: selected.type === 'comm_net' ? 'members' : 'points', trackFilters: {}, recordRules: {}, fusedTrackId: '', airportTaskId: '', areaTaskId: '', areaTimeTaskId: '', routeTaskId: '', payloadAttributes: payload.attributes || [] }
     render()
   } })
+  global.addEventListener('storage', event => {
+    if (event.key === 'ew_intel_unified_tasks_v2' && (routeView || airportView || areaView)) {
+      renderContent()
+    }
+  })
   if (global.parent === global) render()
 })(window)

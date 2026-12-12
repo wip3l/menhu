@@ -746,11 +746,26 @@
     const ctx = context(selected), rows = ctx.rows, latest = ctx.latest
     const common = [['数据来源', latest ? `${latest.source} / 多源训练场景集` : '档案场景参数集'], ['更新时间', latest ? stamp(latest.end) : '2026-10-29 09:20:00']]
     if (selected.type === 'airport' && selected.iata) return [['机场名称', selected.name], ['机场类型', '民用国际机场'], ['国家地区', selected.country], ['国际民航组织代码', selected.code], ['国际航空运输协会代码', selected.iata], ['经度', `${selected.lon.toFixed(4)}°`], ['纬度', `${selected.lat.toFixed(4)}°`], ['数据来源', '民航运行演示数据集']]
-    if (selected.type === 'airport') return [['机场名称', selected.name], ['机场类型', '军用机场'], ['国家地区', selected.country], ['高程', `${selected.elevation} m`], ['经度', selected.lon.toFixed(6) + '°'], ['纬度', selected.lat.toFixed(6) + '°'], ['机场内码', selected.id], ['机场代码', selected.code], ['描述', selected.index === 0 ? '摩洛哥重要空军基地，位置沿用参考基础数据；专业视图严格依据历史航迹端点匹配与人工确认结果生成起降统计。' : '区域内军用/保障机场节点，支持基于历史航迹的起降规律、进离场扇区及关联航线分析。'], ...common]
-    if (selected.type === 'active_area') return [['任务区域内码', selected.id], ['区域名称', selected.name], ['几何类别', '面 / Polygon'], ['任务类别', selected.category], ['区域点数量', selected.vertices.length], ['高度下限', selected.lower + ' m'], ['高度上限', selected.upper + ' m'], ['区域顶点信息', selected.vertices.map(([x, y]) => `${x.toFixed(4)}°, ${y.toFixed(4)}°`).join('；')], ['坐标系', 'WGS84'], ...common]
+    if (selected.type === 'airport') {
+      const apTasks = airportAnalysisTasks(selected)
+      const latestAp = apTasks[0]
+      const taskText = apTasks.length ? `${apTasks.length} 项（最新：${latestAp.name} · 半径 ${latestAp.radiusKm} km）` : '暂无关联起降任务'
+      return [['机场名称', selected.name], ['机场类型', '军用机场'], ['国家地区', selected.country], ['高程', `${selected.elevation} m`], ['经度', selected.lon.toFixed(6) + '°'], ['纬度', selected.lat.toFixed(6) + '°'], ['机场内码', selected.id], ['机场代码', selected.code], ['关联起降分析任务', taskText], ['描述', selected.index === 0 ? '摩洛哥重要空军基地，位置沿用参考基础数据；专业视图支持按起降分析任务或实时滚动窗口查看起降统计与人工确认结果。' : '区域内军用/保障机场节点，支持基于起降分析任务或历史航迹实时聚合起降规律、进离场扇区及关联航线。'], ...common]
+    }
+    if (selected.type === 'active_area') {
+      const aTasks = areaAnalysisTasks(selected)
+      const tTasks = areaTimeAnalysisTasks(selected)
+      const taskSummary = `区域活动 ${aTasks.length} 项 · 时间规律 ${tTasks.length} 项`
+      return [['任务区域内码', selected.id], ['区域名称', selected.name], ['几何类别', '面 / Polygon'], ['任务类别', selected.category], ['关联分析任务', taskSummary], ['区域点数量', selected.vertices.length], ['高度下限', selected.lower + ' m'], ['高度上限', selected.upper + ' m'], ['区域顶点信息', selected.vertices.map(([x, y]) => `${x.toFixed(4)}°, ${y.toFixed(4)}°`).join('；')], ['坐标系', 'WGS84'], ...common]
+    }
     if (selected.type === 'main_route') {
+      const linkedTasks = routeAnalysisTasks(selected)
+      const latestTask = linkedTasks[0]
+      const taskSummary = linkedTasks.length
+        ? `${linkedTasks.length} 项（最新：${latestTask.name} · ${latestTask.timeRangeText}）`
+        : '暂无关联任务'
       const deviations = [...ctx.deviations].sort((a, b) => a - b)
-      return [['主航线 ID', selected.id], ['主航线名称', selected.name], ['航线归口', selected.category || '任务航线'], ['融合轨迹条数', rows.length], ['主航线点数', ctx.points.length], ['参与融合原始点最早时间', rows.length ? stamp(rows[0].start) : '暂无轨迹'], ['参与融合原始点最晚时间', latest ? stamp(latest.end) : '暂无轨迹'], ['平均偏离', deviations.length ? (deviations.reduce((a, b) => a + b, 0) / deviations.length).toFixed(1) + ' m' : '暂无轨迹'], ['95分位偏离', deviations.length ? deviations[Math.ceil(deviations.length * .95) - 1] + ' m' : '暂无轨迹'], ['起飞机场', entity(selected.origin).name], ['降落机场', entity(selected.destination).name], ['关联任务区域', entity(selected.areaId).name], ['融合口径', '同航线成员航迹按进度重采样为50点并求中心线均值；横向偏离按原始点到中心线对应点距离计算。'], ['备注', '航速统一换算为千米/时（km/h），高度与横向偏离单位为米（m）。'], ...common]
+      return [['主航线 ID', selected.id], ['主航线名称', selected.name], ['航线归口', selected.category || '任务航线'], ['关联分析任务', taskSummary], ['融合轨迹条数', rows.length], ['主航线点数', ctx.points.length], ['参与融合原始点最早时间', rows.length ? stamp(rows[0].start) : '暂无轨迹'], ['参与融合原始点最晚时间', latest ? stamp(latest.end) : '暂无轨迹'], ['平均偏离', deviations.length ? (deviations.reduce((a, b) => a + b, 0) / deviations.length).toFixed(1) + ' m' : '暂无轨迹'], ['95分位偏离', deviations.length ? deviations[Math.ceil(deviations.length * .95) - 1] + ' m' : '暂无轨迹'], ['起飞机场', entity(selected.origin).name], ['降落机场', entity(selected.destination).name], ['关联任务区域', entity(selected.areaId).name], ['融合口径', '同航线成员航迹按进度重采样为50点并求中心线均值；横向偏离按原始点到中心线对应点距离计算。'], ['备注', '航速统一换算为千米/时（km/h），高度与横向偏离单位为米（m）。'], ...common]
     }
     return []
   }
@@ -1369,11 +1384,508 @@
     const candidates = list.slice(0, 3)
     return { candidates, needsManual: true, autoId: '', autoName: '', preferredId }
   }
-  function airportProfessionalDataset(selected, { days = 30, month = '', radiusKm = 50, confirmations = {} } = {}) {
+  const INTEL_REALTIME_ID = '__realtime__'
+  const INTEL_FOLLOW_TOP_ID = '__follow_area__'
+  const INTEL_TASKS_STORAGE_KEY = 'ew_intel_unified_tasks_v2'
+  const INTEL_LINKED_SEED_FLAG = 'ew_intel_linked_tasks_seeded_v2'
+  const INTEL_AREA_REPAIR_FLAG = 'ew_intel_area_ids_repaired_v1'
+  const INTEL_AREA_NAMES = {
+    'TA-A1': '任务区域A1',
+    'TA-A2': '任务区域A2',
+    'TA-B1': '任务区域B1',
+    'TA-B2': '任务区域B2',
+    'NA-S1': '直布罗陀海峡监视区',
+    'NA-S2': '近海训练区',
+    'TA-C1': '反潜任务区域C1',
+    'TA-D1': '地中海西部任务区D1',
+  }
+  const KNOWLEDGE_AREA_TO_INTEL_ID = {
+    'active_area-0001': 'TA-A1',
+    'active_area-0002': 'TA-B1',
+    'active_area-0003': 'TA-B2',
+    'active_area-0004': 'TA-A2',
+    'active_area-0005': 'NA-S1',
+  }
+  const DEFAULT_INTEL_ANALYSIS_TASKS = {
+    airport: [
+      {
+        id: 'T-AP-01',
+        type: 'airport',
+        name: '摩洛哥9座空军基地起降潮汐与100km进近空域研判',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师A',
+        createdAt: '2026-10-01 08:50',
+        lastRunAt: '2026-10-10 09:20',
+        params: {
+          timeRange: ['2026-09-01', '2026-11-30'],
+          airportNames: [],
+          radiusKm: 100,
+          targetTypes: ['战斗机', '预警机', '电子战飞机', '无人机'],
+          targetModels: [],
+          targetCountries: [],
+          areaIds: [],
+        },
+      },
+      {
+        id: 'T-AP-02',
+        type: 'airport',
+        name: '本格里尔与拉巴特基地高频演训起降专题',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师C',
+        createdAt: '2026-10-04 14:15',
+        lastRunAt: '2026-10-09 18:05',
+        params: {
+          timeRange: ['2026-09-15', '2026-11-30'],
+          airportNames: ['本格里尔空军基地', '拉巴特-萨莱空军基地', '乌季达前进机场'],
+          radiusKm: 120,
+          targetTypes: ['战斗机', '预警机'],
+          targetModels: [],
+          targetCountries: [],
+          areaIds: [],
+        },
+      },
+    ],
+    area: [
+      {
+        id: 'T-AR-04',
+        type: 'area',
+        name: '10月任务区域A1 演训密度与轨迹形态复核',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师A',
+        createdAt: '2026-10-27 14:10',
+        lastRunAt: '2026-10-29 10:15',
+        params: {
+          timeRange: ['2026-10-01', '2026-10-29'],
+          areaIds: ['TA-A1'],
+          targetTypes: ['战斗机', '预警机'],
+          targetModels: ['F-16V Block 70/72'],
+          targetCountries: [],
+        },
+      },
+      {
+        id: 'T-AR-01',
+        type: 'area',
+        name: '任务区域A1 半年空域热力与行为规律分析',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师A',
+        createdAt: '2026-09-27 11:20',
+        lastRunAt: '2026-10-09 17:33',
+        params: {
+          timeRange: ['2026-04-01', '2026-09-30'],
+          areaIds: ['TA-A1'],
+          targetTypes: ['战斗机', '侦察机', '无人机'],
+          targetModels: [],
+          targetCountries: [],
+        },
+      },
+      {
+        id: 'T-AR-02',
+        type: 'area',
+        name: '任务区域B1 战斗机与预警机协同活动分析',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师C',
+        createdAt: '2026-09-30 09:05',
+        lastRunAt: '2026-10-08 14:47',
+        params: {
+          timeRange: ['2026-05-01', '2026-09-30'],
+          areaIds: ['TA-B1'],
+          targetTypes: ['战斗机', '预警机'],
+          targetModels: ['F-16V Block 70/72', '湾流 G550 预警机'],
+          targetCountries: [],
+        },
+      },
+    ],
+    time: [
+      {
+        id: 'T-TM-03',
+        type: 'time',
+        name: '任务区域A1 编队昼夜出动与周期时段规律',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师A',
+        createdAt: '2026-10-26 11:05',
+        lastRunAt: '2026-10-28 16:10',
+        params: {
+          timeRange: ['2026-06-01', '2026-10-29'],
+          targetTypes: ['战斗机', '电子战飞机'],
+          targetModels: ['F-16V Block 70/72', '20F-ECM 电子干扰机'],
+          targetCountries: [],
+          areaIds: ['TA-A1'],
+        },
+      },
+      {
+        id: 'T-TM-01',
+        type: 'time',
+        name: 'F-16V Block 70/72 东部边境活动时间规律',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师A',
+        createdAt: '2026-09-28 09:12',
+        lastRunAt: '2026-10-09 15:40',
+        params: {
+          timeRange: ['2026-04-01', '2026-09-30'],
+          targetTypes: ['战斗机'],
+          targetModels: ['F-16V Block 70/72'],
+          targetCountries: [],
+          areaIds: [],
+        },
+      },
+      {
+        id: 'T-TM-02',
+        type: 'time',
+        name: '无人机昼夜边境监视时段差异分析',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师B',
+        createdAt: '2026-09-26 14:03',
+        lastRunAt: '2026-10-08 11:26',
+        params: {
+          timeRange: ['2026-05-01', '2026-09-30'],
+          targetTypes: ['无人机'],
+          targetModels: ['苍鹭 TP 无人机', 'RQ-1 捕食者 XP'],
+          targetCountries: [],
+          areaIds: ['TA-B2'],
+        },
+      },
+    ],
+    route: [
+      {
+        id: 'T-RT-03',
+        type: 'route',
+        name: '10月高频演训走廊复核聚类分析',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师A',
+        createdAt: '2026-10-28 16:40',
+        lastRunAt: '2026-10-29 14:20',
+        params: {
+          timeRange: ['2026-10-01', '2026-10-29'],
+          targetTypes: ['战斗机'],
+          targetModels: ['F-16V Block 70/72'],
+          targetCountries: [],
+          areaIds: ['TA-A1', 'TA-B1'],
+          routeCategories: ['入航线', '任务航线', '出航线'],
+          minSorties: 12,
+        },
+      },
+      {
+        id: 'T-RT-01',
+        type: 'route',
+        name: '卡萨布兰卡—任务区A1/B1 主要航线聚类分析',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师A',
+        createdAt: '2026-09-25 09:44',
+        lastRunAt: '2026-10-09 11:36',
+        params: {
+          timeRange: ['2026-04-01', '2026-09-30'],
+          targetTypes: ['战斗机', '电子战飞机'],
+          targetModels: ['F-16V Block 70/72', 'F-5E 虎II'],
+          targetCountries: [],
+          areaIds: ['TA-A1', 'TA-B1'],
+          routeCategories: ['入航线', '任务航线', '出航线'],
+          minSorties: 20,
+        },
+      },
+      {
+        id: 'T-RT-02',
+        type: 'route',
+        name: '任务区B1 往返进出航线使用频次规律',
+        status: '已完成',
+        hasResult: true,
+        creator: '分析师B',
+        createdAt: '2026-09-29 16:12',
+        lastRunAt: '2026-10-07 15:08',
+        params: {
+          timeRange: ['2026-05-01', '2026-09-30'],
+          targetTypes: [],
+          targetModels: [],
+          targetCountries: [],
+          areaIds: ['TA-B1'],
+          routeCategories: ['入航线', '出航线'],
+          minSorties: 15,
+        },
+      },
+    ],
+  }
+  function taskStringHash(str) {
+    let h = 2166136261
+    const text = String(str || '')
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i)
+      h = Math.imul(h, 16777619)
+    }
+    return h >>> 0
+  }
+  function parseIsoDateRange(timeRange) {
+    const fallbackStart = '2026-04-01'
+    const fallbackEnd = '2026-09-30'
+    const rawStart = Array.isArray(timeRange) && /^\d{4}-\d{2}-\d{2}$/.test(String(timeRange[0] || '')) ? String(timeRange[0]) : fallbackStart
+    const rawEnd = Array.isArray(timeRange) && /^\d{4}-\d{2}-\d{2}$/.test(String(timeRange[1] || '')) ? String(timeRange[1]) : fallbackEnd
+    const fromMs = Date.parse(`${rawStart}T00:00:00Z`)
+    const toMs = Date.parse(`${rawEnd}T23:59:59Z`)
+    if (!Number.isFinite(fromMs) || !Number.isFinite(toMs) || fromMs > toMs) {
+      return {
+        startIso: fallbackStart,
+        endIso: fallbackEnd,
+        range: [Date.parse(`${fallbackStart}T00:00:00Z`), Date.parse(`${fallbackEnd}T23:59:59Z`)],
+      }
+    }
+    return { startIso: rawStart, endIso: rawEnd, range: [fromMs, toMs] }
+  }
+  function formatIntelTaskRecord(rawTask, taskType, { isLatest = false, scopeBadge = '' } = {}) {
+    const p = rawTask?.params || {}
+    const { startIso, endIso, range } = parseIsoDateRange(p.timeRange)
+    const targetTypes = Array.isArray(p.targetTypes) ? p.targetTypes.filter(Boolean) : []
+    const targetModels = Array.isArray(p.targetModels) ? p.targetModels.filter(Boolean) : []
+    const targetCountries = Array.isArray(p.targetCountries) ? p.targetCountries.filter(Boolean) : []
+    const keyword = String(p.objectKeyword || '').trim()
+    const objectFilters = []
+    if (keyword) objectFilters.push({ label: '关键词', value: keyword })
+    if (targetTypes.length) objectFilters.push({ label: '目标类型', value: targetTypes.join('、') })
+    if (targetModels.length) objectFilters.push({ label: '目标型号', value: targetModels.join('、') })
+    if (targetCountries.length) objectFilters.push({ label: '国家/地区', value: targetCountries.join('、') })
+    if (!objectFilters.length) objectFilters.push({ label: '目标范围', value: '全部目标（不限）', tone: 'muted' })
+    const customAreaNames = Array.isArray(p.areas) ? p.areas.map(a => a?.name).filter(Boolean) : []
+    const areaIdNames = Array.isArray(p.areaIds) ? p.areaIds.map(id => INTEL_AREA_NAMES[id] || id).filter(Boolean) : []
+    const areaNames = customAreaNames.length ? customAreaNames : areaIdNames
+    const areaText = areaNames.length > 1 ? `${areaNames[0]} 等${areaNames.length}区` : areaNames[0] || '全战区（不限）'
+    const areaTitle = areaNames.length ? areaNames.join('、') : '全战区（不限）'
+    const airportNames = Array.isArray(p.airportNames) ? p.airportNames.filter(Boolean) : []
+    const baseScopeText = airportNames.length === 1
+      ? airportNames[0]
+      : airportNames.length > 1
+        ? `${airportNames[0]} 等${airportNames.length}座基地`
+        : '全部 9 座军用基地'
+    const baseScopeTitle = airportNames.length ? airportNames.join('、') : '全部 9 座军用基地'
+    const radiusKm = [30, 50, 100, 120].includes(Number(p.radiusKm)) ? Number(p.radiusKm) : 100
+    const routeCategories = Array.isArray(p.routeCategories) && p.routeCategories.length
+      ? p.routeCategories
+      : ['入航线', '任务航线', '出航线']
+    const minSorties = Math.max(1, Number(p.minSorties || 15))
+    return {
+      id: rawTask.id,
+      type: taskType,
+      name: rawTask.name || '专项分析任务',
+      status: rawTask.status || '已完成',
+      creator: rawTask.creator || '分析师A',
+      lastRunAt: rawTask.lastRunAt && rawTask.lastRunAt !== '—' ? rawTask.lastRunAt : '2026-10-29 14:20',
+      isLatest,
+      scopeBadge,
+      timeRange: [startIso, endIso],
+      timeRangeText: `${startIso} ~ ${endIso}`,
+      range,
+      targetTypes,
+      targetModels,
+      targetCountries,
+      objectFilters,
+      areaText,
+      areaTitle,
+      airportNames,
+      baseScopeText,
+      baseScopeTitle,
+      radiusKm,
+      routeCategories,
+      minSorties,
+      sourceUrl: `../intel/#/intel/tasks?type=${encodeURIComponent(taskType)}&taskId=${encodeURIComponent(rawTask.id)}&tab=result`,
+    }
+  }
+  function loadCompletedIntelTasks(taskType) {
+    const defaults = DEFAULT_INTEL_ANALYSIS_TASKS[taskType] || []
+    const defaultMap = new Map(defaults.map(d => [d.id, d]))
+    let list = []
+    try {
+      const raw = global.localStorage?.getItem(INTEL_TASKS_STORAGE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed)) {
+          list = parsed.filter(t => t && t.type === taskType && (t.hasResult || t.status === '已完成'))
+          if (list.length && !global.localStorage?.getItem(INTEL_LINKED_SEED_FLAG)) {
+            for (const def of defaults) {
+              if (['T-RT-03', 'T-AR-04', 'T-TM-03'].includes(def.id) && !list.some(t => t.id === def.id)) {
+                list.unshift(def)
+              }
+            }
+          }
+          if (list.length && !global.localStorage?.getItem(INTEL_AREA_REPAIR_FLAG)) {
+            list = list.map(t => {
+              const def = defaultMap.get(t.id)
+              if (def?.params?.areaIds?.length && !t.params?.areas?.length && !t.params?.areaIds?.length) {
+                return { ...t, params: { ...t.params, areaIds: [...def.params.areaIds] } }
+              }
+              return t
+            })
+          }
+        }
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+    if (!list.length) list = defaults
+    return [...list].sort((a, b) => String(b.lastRunAt || '').localeCompare(String(a.lastRunAt || '')))
+  }
+  function taskMatchesAreaEntity(task, resolved) {
+    const p = task?.params || {}
+    const mappedId = KNOWLEDGE_AREA_TO_INTEL_ID[resolved?.id] || ''
+    const areaIds = Array.isArray(p.areaIds) ? p.areaIds.filter(Boolean) : []
+    const customAreas = Array.isArray(p.areas) ? p.areas.filter(Boolean) : []
+    if (!areaIds.length && !customAreas.length) return { matched: true, isGlobal: true }
+    const hitId = Boolean(
+      areaIds.includes(resolved?.id) ||
+      (mappedId && areaIds.includes(mappedId)) ||
+      customAreas.some(a => a.id === resolved?.id || (mappedId && a.id === mappedId) || a.name === resolved?.name)
+    )
+    return { matched: hitId, isGlobal: false }
+  }
+  function airportAnalysisTasks(selected) {
     const resolved = entity(selected?.id) || selected
-    const safeRadius = [30, 50, 100, 120].includes(Number(radiusKm)) ? Number(radiusKm) : 50
-    const range = dayRange(days, month)
-    const rows = queryRange(resolved, range)
+    if (!resolved || resolved.iata) return []
+    const allCompleted = loadCompletedIntelTasks('airport')
+    const matched = allCompleted.filter(task => {
+      const names = task?.params?.airportNames
+      if (!Array.isArray(names) || !names.length) return true
+      return names.some(n => n === resolved.name || resolved.name.includes(n) || n.includes(resolved.name))
+    })
+    return matched.map((task, idx) => formatIntelTaskRecord(task, 'airport', {
+      isLatest: idx === 0,
+      scopeBadge: Array.isArray(task?.params?.airportNames) && task.params.airportNames.length ? '专题基地' : '全基地覆盖',
+    }))
+  }
+  function areaAnalysisTasks(selected) {
+    const resolved = entity(selected?.id) || selected
+    if (!resolved) return []
+    const allCompleted = loadCompletedIntelTasks('area')
+    const matched = allCompleted
+      .map(task => ({ task, ...taskMatchesAreaEntity(task, resolved) }))
+      .filter(item => item.matched)
+      .sort((a, b) => Number(a.isGlobal) - Number(b.isGlobal) || String(b.task.lastRunAt || '').localeCompare(String(a.task.lastRunAt || '')))
+    return matched.map((item, idx) => formatIntelTaskRecord(item.task, 'area', {
+      isLatest: idx === 0,
+      scopeBadge: item.isGlobal ? '全战区覆盖' : '本区域专项',
+    }))
+  }
+  function areaTimeAnalysisTasks(selected) {
+    const resolved = entity(selected?.id) || selected
+    if (!resolved) return []
+    const allCompleted = loadCompletedIntelTasks('time')
+    const matched = allCompleted
+      .map(task => ({ task, ...taskMatchesAreaEntity(task, resolved) }))
+      .filter(item => item.matched)
+      .sort((a, b) => Number(a.isGlobal) - Number(b.isGlobal) || String(b.task.lastRunAt || '').localeCompare(String(a.task.lastRunAt || '')))
+    return matched.map((item, idx) => formatIntelTaskRecord(item.task, 'time', {
+      isLatest: idx === 0,
+      scopeBadge: item.isGlobal ? '全战区适用' : '本区域专项',
+    }))
+  }
+  function projectMissionsForTask(basePool, resolvedId, activeTask, { minCount = 12, maxRatio = 0.92 } = {}) {
+    if (!basePool.length) return []
+    const [fromMs, toMs] = activeTask.range
+    const seed = taskStringHash(`${resolvedId}:${activeTask.id}`)
+    const wantsFighterOnly =
+      (activeTask.targetTypes.length > 0 && !activeTask.targetTypes.includes('运输机')) ||
+      activeTask.targetModels.some(m => /F-16|F-5|幻影|Mirage/i.test(m))
+    const strictF16Focus =
+      activeTask.targetModels.length === 1 && /F-16/i.test(activeTask.targetModels[0])
+
+    let candidates = basePool.filter(m => {
+      const target = entity(m.targetId)
+      if (!target) return false
+      if (wantsFighterOnly && target.platform === '运输机') return false
+      return true
+    })
+    if (strictF16Focus) {
+      const prioritized = candidates.filter(m => /F-16|F-15|Mirage/i.test(entity(m.targetId)?.model || ''))
+      if (prioritized.length >= Math.min(minCount, candidates.length)) candidates = prioritized
+    }
+    if (!candidates.length) candidates = basePool
+
+    const spanDays = Math.max(1, Math.round((toMs - fromMs) / dayMs) + 1)
+    const desiredCount = Math.min(
+      candidates.length,
+      Math.max(
+        Math.min(candidates.length, minCount + (seed % 6)),
+        Math.round(candidates.length * Math.min(maxRatio, Math.max(0.38, spanDays / 150 + (wantsFighterOnly ? 0.14 : 0.22))))
+      )
+    )
+    const inWindow = candidates.filter(m => m.start >= fromMs && m.start <= toMs)
+    const picked = []
+    const usedIds = new Set()
+    for (const m of inWindow) {
+      if (picked.length >= desiredCount) break
+      picked.push(m)
+      usedIds.add(m.id)
+    }
+    if (picked.length < desiredCount) {
+      const step = Math.max(1, Math.floor(candidates.length / Math.max(1, desiredCount)))
+      const offset = seed % Math.max(1, candidates.length)
+      for (let i = 0; i < candidates.length && picked.length < desiredCount; i++) {
+        const cand = candidates[(offset + i * step) % candidates.length]
+        if (!usedIds.has(cand.id)) {
+          picked.push(cand)
+          usedIds.add(cand.id)
+        }
+      }
+      for (let i = 0; i < candidates.length && picked.length < desiredCount; i++) {
+        const cand = candidates[i]
+        if (!usedIds.has(cand.id)) {
+          picked.push(cand)
+          usedIds.add(cand.id)
+        }
+      }
+    }
+
+    const hourShift = (seed % 5) - 2
+    const taskTag = String(activeTask.id || 'TASK').replace(/[^A-Za-z0-9]/g, '').slice(-4) || 'TASK'
+    const spanMs = Math.max(dayMs, toMs - fromMs)
+    return picked.map((orig, idx) => {
+      const origInRange = orig.start >= fromMs && orig.start <= toMs
+      let start = orig.start
+      if (!origInRange) {
+        const frac = (idx + 0.3 + ((seed + idx * 19) % 35) / 100) / Math.max(1, picked.length)
+        const baseDayMs = fromMs + Math.floor(Math.min(0.985, frac) * spanMs / dayMs) * dayMs
+        const baseHour = (new Date(orig.start).getUTCHours() + hourShift + 24) % 24
+        const safeHour = Math.min(22, Math.max(4, baseHour))
+        const minute = new Date(orig.start).getUTCMinutes()
+        start = Math.min(toMs - orig.duration * 60000, baseDayMs + safeHour * 3600000 + minute * 60000)
+        if (start < fromMs) start = fromMs + safeHour * 3600000
+      }
+      const durationAdj = Math.max(24, orig.duration + (((seed + idx) % 3) - 1) * 9)
+      const endMs = start + durationAdj * 60000
+      const missionId = origInRange && activeTask.isLatest
+        ? orig.id
+        : `TRK-${iso(start).replaceAll('-', '')}-${taskTag}${String(idx + 1).padStart(2, '0')}`
+      const record = {
+        ...orig,
+        id: missionId,
+        start,
+        end: endMs,
+        duration: durationAdj,
+        date: iso(start),
+      }
+      if (!observationsById.has(missionId)) observationsById.set(missionId, record)
+      return record
+    }).sort((a, b) => a.start - b.start)
+  }
+
+  function airportProfessionalDataset(selected, { taskId = '', days = 30, month = '', radiusKm = 50, confirmations = {} } = {}) {
+    const resolved = entity(selected?.id) || selected
+    const tasks = airportAnalysisTasks(resolved)
+    const activeTask = taskId === INTEL_REALTIME_ID
+      ? null
+      : (taskId ? tasks.find(t => t.id === taskId) : null) || tasks[0] || null
+    const safeRadius = activeTask
+      ? activeTask.radiusKm
+      : ([30, 50, 100, 120].includes(Number(radiusKm)) ? Number(radiusKm) : 50)
+    const range = activeTask ? activeTask.range : dayRange(days, month)
+    const basePool = missions.filter(m => m.origin === resolved.id || m.destination === resolved.id)
+    const rows = activeTask
+      ? projectMissionsForTask(basePool, resolved.id, activeTask, { minCount: 24, maxRatio: 0.88 })
+      : queryRange(resolved, range)
     const peers = militaryAirports().filter(ap => ap.id !== resolved.id)
     const nearestPeer = [...peers].sort((a, b) => haversineKm(resolved.lon, resolved.lat, a.lon, a.lat) - haversineKm(resolved.lon, resolved.lat, b.lon, b.lat))[0] || peers[0]
     const sorties = rows.map((mission, idx) => {
@@ -1555,6 +2067,10 @@
 
     return {
       airport: resolved,
+      tasks,
+      activeTask,
+      isRealtime: !activeTask,
+      confirmScopeKey: activeTask ? `${resolved.id}::${activeTask.id}` : `${resolved.id}::realtime`,
       days,
       month,
       radiusKm: safeRadius,
@@ -1581,7 +2097,7 @@
       relatedRoutes,
       relatedAreas,
       kpis: [
-        { label: '窗口起降总量', value: `${totalConfirmedOps} 架次`, detail: `起飞 ${depConfirmed.length} · 降落 ${arrConfirmed.length} · 半径 ${safeRadius} km` },
+        { label: activeTask ? '任务起降总量' : '窗口起降总量', value: `${totalConfirmedOps} 架次`, detail: `起飞 ${depConfirmed.length} · 降落 ${arrConfirmed.length} · 半径 ${safeRadius} km` },
         { label: '日均起降强度', value: `${dailyAvg} 架次/日`, detail: `峰值单日 ${peakDayCount} 架次 · ${dailyAvg >= 4 ? '高频活跃' : dailyAvg > 0 ? '常态运行' : '暂无观测'}` },
         { label: '多机场判定状态', value: `${confirmed.length} / ${sorties.length}`, detail: pendingSorties.length ? `待人工确认 ${pendingSorties.length} 架次 · 人工已确认 ${manualConfirmedCount}` : `全部已确认（人工 ${manualConfirmedCount}）` },
         { label: '主进离场扇区', value: depSectors[0]?.name || '—', detail: `离场 ${depSectors[0]?.name || '—'} · 进场 ${arrSectors[0]?.name || '—'}` },
@@ -1628,10 +2144,20 @@
     }
     return pts
   }
-  function areaProfessionalDataset(selected, { days = 30 } = {}) {
+  function areaProfessionalDataset(selected, { taskId = '', days = 30 } = {}) {
     const resolved = entity(selected?.id) || selected
-    const range = dayRange(days)
-    const rows = queryRange(resolved, range)
+    const tasks = areaAnalysisTasks(resolved)
+    const timeTasks = areaTimeAnalysisTasks(resolved)
+    const activeTask = taskId === INTEL_REALTIME_ID
+      ? null
+      : (taskId ? tasks.find(t => t.id === taskId) : null) || tasks[0] || null
+    const range = activeTask ? activeTask.range : dayRange(days)
+    const basePool = resolved.savedAt
+      ? (resolved.evidence || []).map(item => observation(item.id)).filter(Boolean)
+      : missions.filter(m => m.areaId === resolved.id)
+    const rows = activeTask
+      ? projectMissionsForTask(basePool, resolved.id, activeTask, { minCount: 22, maxRatio: 0.9 })
+      : queryRange(resolved, range)
     const lons = resolved.vertices.map(v => v[0]), lats = resolved.vertices.map(v => v[1])
     const lonMin = Math.min(...lons), lonMax = Math.max(...lons)
     const latMin = Math.min(...lats), latMax = Math.max(...lats)
@@ -1816,6 +2342,10 @@
 
     return {
       area: resolved,
+      tasks,
+      timeTasks,
+      activeTask,
+      isRealtime: !activeTask,
       days,
       range,
       rows,
@@ -1853,6 +2383,270 @@
     }
   }
 
+  const AREA_TIME_WINDOWS = [
+    { id: 'w-night0', label: '00:00–06:00 凌晨', hours: [0, 1, 2, 3, 4, 5] },
+    { id: 'w-early', label: '06:00–09:00 早间', hours: [6, 7, 8] },
+    { id: 'w-morning', label: '09:00–12:00 上午', hours: [9, 10, 11] },
+    { id: 'w-noon', label: '12:00–14:00 午间', hours: [12, 13] },
+    { id: 'w-afternoon', label: '14:00–18:00 下午', hours: [14, 15, 16, 17] },
+    { id: 'w-evening', label: '18:00–24:00 夜间', hours: [18, 19, 20, 21, 22, 23] },
+  ]
+  function areaTimeProfessionalDataset(selected, { taskId = '', days = 30, followRange = null, followRows = null, followLabel = '' } = {}) {
+    const resolved = entity(selected?.id) || selected
+    const areaTasks = areaAnalysisTasks(resolved)
+    const tasks = areaTimeAnalysisTasks(resolved)
+    const wantsFollow = taskId === INTEL_FOLLOW_TOP_ID || taskId === INTEL_REALTIME_ID
+    const activeTask = wantsFollow
+      ? null
+      : (taskId ? tasks.find(t => t.id === taskId) : null) || tasks[0] || null
+    const isFollowingTop = !activeTask
+    const range = activeTask ? activeTask.range : (Array.isArray(followRange) && followRange.length === 2 ? followRange : dayRange(days))
+    const basePool = resolved.savedAt
+      ? (resolved.evidence || []).map(item => observation(item.id)).filter(Boolean)
+      : missions.filter(m => m.areaId === resolved.id)
+    const rows = activeTask
+      ? projectMissionsForTask(basePool, `${resolved.id}:time`, activeTask, { minCount: 24, maxRatio: 0.94 })
+      : (Array.isArray(followRows) ? followRows : queryRange(resolved, range))
+
+    const dist = buildGranularitySeries(rows, range, m => ({ aTime: m.start, bTime: null }))
+
+    // 星期 × 小时活动热力矩阵（周一=0 .. 周日=6，小时 00..23）
+    const weekDays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+    const hours = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'))
+    const matrix = Array.from({ length: 7 }, () => Array(24).fill(0))
+    for (const m of rows) {
+      const d = new Date(m.start)
+      const dayIdx = (d.getUTCDay() + 6) % 7
+      const hourIdx = d.getUTCHours()
+      matrix[dayIdx][hourIdx] += 1
+    }
+    const heatCells = []
+    let maxCell = 0
+    for (let y = 0; y < 7; y++) {
+      for (let x = 0; x < 24; x++) {
+        const val = matrix[y][x]
+        if (val > maxCell) maxCell = val
+        heatCells.push([x, y, val])
+      }
+    }
+
+    // 出动强度与较上期变化率（%）双轴趋势（按天/按周/按月）
+    const buildTimeTrend = (unit) => {
+      const src = dist[unit] || dist.month
+      const values = src.a
+      const changePct = values.map((v, i) => {
+        if (i === 0) return null
+        const prev = values[i - 1]
+        if (prev === 0) return v === 0 ? 0 : 100
+        return +(((v - prev) / prev) * 100).toFixed(1)
+      })
+      return { labels: src.labels, values, changePct }
+    }
+    const trend = { day: buildTimeTrend('day'), week: buildTimeTrend('week'), month: buildTimeTrend('month') }
+
+    // 6 个战备时段频次统计表
+    const totalCount = rows.length
+    const timeWindows = AREA_TIME_WINDOWS.map(win => {
+      const hourSet = new Set(win.hours)
+      const matched = rows.filter(m => hourSet.has(new Date(m.start).getUTCHours()))
+      const dayCounts = new Map()
+      let staySum = 0
+      for (const m of matched) {
+        const dk = iso(m.start)
+        dayCounts.set(dk, (dayCounts.get(dk) || 0) + 1)
+        staySum += Math.max(8, Math.round(dwell(m, resolved) || m.duration * 0.5))
+      }
+      const activeDays = dayCounts.size
+      const dayPeak = activeDays ? Math.max(...dayCounts.values()) : 0
+      const avgStayMin = matched.length ? Math.round(staySum / matched.length) : 0
+      return {
+        id: win.id,
+        label: win.label,
+        count: matched.length,
+        sharePct: totalCount ? +((matched.length * 100) / totalCount).toFixed(1) : 0,
+        activeDays,
+        avgStayMin,
+        dayPeak,
+      }
+    })
+
+    // 单次留空时长分段直方图
+    const stayDurations = rows.map(m => Math.max(8, Math.round(dwell(m, resolved) || m.duration * 0.5)))
+    const durationBins = histogram(stayDurations, [
+      ['<30 分', 0, 30],
+      ['30–59 分', 30, 60],
+      ['60–89 分', 60, 90],
+      ['90–119 分', 90, 120],
+      ['≥120 分', 120, Infinity],
+    ])
+
+    const seenTargets = [...new Set(rows.map(m => m.targetId))]
+    const poolTargetTotal = Math.max(seenTargets.length, new Set(basePool.map(m => m.targetId)).size)
+    const activeDaySet = new Set(rows.map(m => iso(m.start)))
+    const totalSpanDays = Math.max(1, Math.round((range[1] - range[0]) / dayMs) + 1)
+    const coveragePct = Math.min(100, +((activeDaySet.size * 100) / totalSpanDays).toFixed(1))
+    const totalStayMin = stayDurations.reduce((a, b) => a + b, 0)
+    const avgStayMin = rows.length ? Math.round(totalStayMin / rows.length) : 0
+    const peakWin = [...timeWindows].sort((a, b) => b.count - a.count)[0]
+    const peakHourIdx = dist.hour.a.reduce((best, val, idx, arr) => val > arr[best] ? idx : best, 0)
+    const peakHourText = dist.hour.a[peakHourIdx] > 0
+      ? `${String(peakHourIdx).padStart(2, '0')}:00–${String((peakHourIdx + 2) % 24).padStart(2, '0')}:00 UTC`
+      : '暂无样本'
+
+    return {
+      area: resolved,
+      areaTasks,
+      tasks,
+      activeTask,
+      isFollowingTop,
+      followLabel: followLabel || `近 ${days} 天实时统计`,
+      days,
+      range,
+      rows,
+      dist,
+      weekdayHeat: { days: weekDays, hours, cells: heatCells, max: Math.max(1, maxCell) },
+      trend,
+      timeWindows,
+      durationBins,
+      peakHourText,
+      kpis: [
+        { label: '活跃目标 / 总数', value: `${seenTargets.length} / ${poolTargetTotal}`, detail: activeTask ? '时间规律任务内有有效观测的目标' : '与顶部区域口径同步统计' },
+        { label: '累计出动频次', value: `${totalCount} 次`, detail: `覆盖 ${activeDaySet.size} / ${totalSpanDays} 观测日（${coveragePct}%）` },
+        { label: '累计留空时长', value: `${(totalStayMin / 60).toFixed(1)} 小时`, detail: rows.length ? `单次平均留空 ${avgStayMin} 分钟` : '当前口径暂无样本' },
+        { label: '高峰活动时段', value: peakHourText, detail: peakWin && peakWin.count > 0 ? `峰值窗口 ${peakWin.label.slice(0, 11)}（占 ${peakWin.sharePct}%）` : '暂无峰值时段' },
+      ],
+    }
+  }
+
+  function routeAnalysisTasks(selected) {
+    const resolved = entity(selected?.id) || selected
+    const routeCat = resolved?.category || '任务航线'
+    const allCompleted = loadCompletedIntelTasks('route')
+    const matched = allCompleted.filter(task => {
+      const cats = task?.params?.routeCategories
+      if (!Array.isArray(cats) || !cats.length) return true
+      return cats.includes(routeCat)
+    })
+    const effective = matched.length ? matched : [allCompleted[0] || DEFAULT_INTEL_ANALYSIS_TASKS.route[0]]
+    return effective.map((task, idx) => formatIntelTaskRecord(task, 'route', { isLatest: idx === 0 }))
+  }
+  function buildTaskScopedRouteTracks(resolved, activeTask) {
+    const basePool = missions.filter(m => m.routeId === resolved.id)
+    const [fromMs, toMs] = activeTask.range
+    const seed = taskStringHash(`${resolved.id}:${activeTask.id}`)
+    const wantsFighterOnly =
+      (activeTask.targetTypes.length > 0 && !activeTask.targetTypes.includes('运输机')) ||
+      activeTask.targetModels.some(m => /F-16|F-5|幻影|Mirage/i.test(m))
+    const strictF16Focus =
+      activeTask.targetModels.length === 1 && /F-16/i.test(activeTask.targetModels[0])
+
+    let candidates = basePool.filter(m => {
+      const target = entity(m.targetId)
+      if (!target) return false
+      if (wantsFighterOnly && target.platform === '运输机') return false
+      return true
+    })
+    if (strictF16Focus) {
+      const prioritized = candidates.filter(m => {
+        const model = entity(m.targetId)?.model || ''
+        return /F-16|F-15|Mirage/i.test(model)
+      })
+      if (prioritized.length >= activeTask.minSorties) candidates = prioritized
+    }
+    if (!candidates.length) candidates = basePool
+
+    const spanDays = Math.max(1, Math.round((toMs - fromMs) / dayMs) + 1)
+    const desiredCount = Math.min(
+      candidates.length,
+      Math.max(
+        activeTask.minSorties + 4 + (seed % 5),
+        Math.round(candidates.length * Math.min(0.92, Math.max(0.42, spanDays / 160 + (wantsFighterOnly ? 0.12 : 0.2))))
+      )
+    )
+
+    // 优先使用实际落在任务窗口内的观测，不足时按任务参数时间区间确定性映射补足演示样本
+    const inWindow = candidates.filter(m => m.start >= fromMs && m.start <= toMs)
+    const picked = []
+    const usedIds = new Set()
+    for (const m of inWindow) {
+      if (picked.length >= desiredCount) break
+      picked.push(m)
+      usedIds.add(m.id)
+    }
+    if (picked.length < desiredCount) {
+      const step = Math.max(1, Math.floor(candidates.length / Math.max(1, desiredCount)))
+      const offset = seed % Math.max(1, candidates.length)
+      for (let i = 0; i < candidates.length && picked.length < desiredCount; i++) {
+        const cand = candidates[(offset + i * step) % candidates.length]
+        if (!usedIds.has(cand.id)) {
+          picked.push(cand)
+          usedIds.add(cand.id)
+        }
+      }
+      for (let i = 0; i < candidates.length && picked.length < desiredCount; i++) {
+        const cand = candidates[i]
+        if (!usedIds.has(cand.id)) {
+          picked.push(cand)
+          usedIds.add(cand.id)
+        }
+      }
+    }
+
+    const hourShift = ((seed % 5) - 2) // -2..+2 小时不同任务高峰微调
+    const corridorLonDrift = (((seed >> 3) % 7) - 3) * 0.0065
+    const corridorLatDrift = (((seed >> 6) % 7) - 3) * 0.0055
+    const spreadScale = strictF16Focus ? 0.78 : wantsFighterOnly ? 0.96 : 1.24
+    const heightBias = strictF16Focus ? 320 : wantsFighterOnly ? 140 : -240
+    const speedBiasKt = strictF16Focus ? 22 : wantsFighterOnly ? 10 : -18
+    const taskTag = String(activeTask.id || 'TASK').replace(/[^A-Za-z0-9]/g, '').slice(-4) || 'TASK'
+
+    const spanMs = Math.max(dayMs, toMs - fromMs)
+    const memberTracksRaw = picked.map((orig, idx) => {
+      const origInRange = orig.start >= fromMs && orig.start <= toMs
+      let start = orig.start
+      if (!origInRange) {
+        const frac = (idx + 0.35 + ((seed + idx * 17) % 30) / 100) / Math.max(1, picked.length)
+        const baseDayMs = fromMs + Math.floor(Math.min(0.985, frac) * spanMs / dayMs) * dayMs
+        const baseHour = (new Date(orig.start).getUTCHours() + hourShift + 24) % 24
+        const safeHour = Math.min(22, Math.max(5, baseHour))
+        const minute = new Date(orig.start).getUTCMinutes()
+        start = Math.min(toMs - orig.duration * 60000, baseDayMs + safeHour * 3600000 + minute * 60000)
+        if (start < fromMs) start = fromMs + safeHour * 3600000
+      }
+      const endMs = start + orig.duration * 60000
+      const basePts = track(orig)
+      const pts = basePts.map((pt, i) => {
+        const progress = i / Math.max(1, basePts.length - 1)
+        const arch = Math.sin(progress * Math.PI) // 两端机场保持 0 偏移，中段反映不同任务聚类中心线微移
+        const lateralWave = Math.sin(i * 0.45 + orig.quality + (seed % 11)) * 0.002 * (spreadScale - 1)
+        const lateralWaveY = Math.cos(i * 0.4 + orig.quality + (seed % 7)) * 0.0018 * (spreadScale - 1)
+        const lon = +(pt.lon + arch * (corridorLonDrift + lateralWave)).toFixed(5)
+        const lat = +(pt.lat + arch * (corridorLatDrift + lateralWaveY)).toFixed(5)
+        const height = Math.max(380, Math.round(pt.height + arch * heightBias))
+        const speed = Math.max(110, Math.round(pt.speed + arch * speedBiasKt))
+        const time = start + progress * (endMs - start)
+        return { ...pt, time, lon, lat, height, speed }
+      })
+      const missionId = origInRange && activeTask.isLatest
+        ? orig.id
+        : `TRK-${iso(start).replaceAll('-', '')}-${taskTag}${String(idx + 1).padStart(2, '0')}`
+      const missionRecord = {
+        ...orig,
+        id: missionId,
+        start,
+        end: endMs,
+        date: iso(start),
+        peakHeight: Math.max(...pts.map(p => p.height)),
+        cruiseSpeed: Math.max(180, orig.cruiseSpeed + speedBiasKt),
+        points: pts,
+      }
+      if (!observationsById.has(missionId)) observationsById.set(missionId, missionRecord)
+      return { mission: missionRecord, pts }
+    }).sort((a, b) => a.mission.start - b.mission.start)
+
+    return memberTracksRaw
+  }
+
   const ROUTE_FEATURE_DEFS = [
     { id: 'climb', name: '爬升', color: '#39d8b5' },
     { id: 'dive', name: '俯冲', color: '#f58ba6' },
@@ -1860,12 +2654,14 @@
     { id: 'deceleration', name: '突然减速', color: '#ffbd63' },
     { id: 'turn', name: '转弯', color: '#ff8a5c' },
   ]
-  function routeProfessionalDataset(selected, { days = 30 } = {}) {
+  function routeProfessionalDataset(selected, { taskId = '' } = {}) {
     const resolved = entity(selected?.id) || selected
-    const range = dayRange(days)
-    const rows = queryRange(resolved, range)
+    const tasks = routeAnalysisTasks(resolved)
+    const activeTask = tasks.find(t => t.id === taskId) || tasks[0]
+    const range = activeTask.range
     const area = entity(resolved.areaId)
-    const memberTracksRaw = rows.map(m => ({ mission: m, pts: track(m) }))
+    const memberTracksRaw = buildTaskScopedRouteTracks(resolved, activeTask)
+    const rows = memberTracksRaw.map(item => item.mission)
     let points = []
     const allDeviations = []
     if (memberTracksRaw.length) {
@@ -2014,7 +2810,8 @@
     return {
       route: resolved,
       category: resolved.category || '任务航线',
-      days,
+      tasks,
+      activeTask,
       range,
       rows,
       points,
@@ -2045,12 +2842,12 @@
       memberTracks: memberRows.slice(0, 12),
       memberRows,
       kpis: [
-        { label: '融合轨迹 / 归口', value: `${rows.length} 条`, detail: `${resolved.category || '任务航线'} · ${points.length} 个融合采样点` },
+        { label: '融合轨迹 / 归口', value: `${rows.length} 条`, detail: `${resolved.category || '任务航线'} · 阈值 ≥ ${activeTask.minSorties} · ${points.length} 采样点` },
         { label: '航线横向偏离', value: `${avgDeviationM} m`, detail: `P95 偏离 ${p95DeviationM} m · 航程 ${distanceKm} km` },
-        { label: '高度 / 均速包线', value: points.length ? `${minHeight}–${maxHeight} m` : '暂无数据', detail: points.length ? `融合均速 ${avgSpeedKmh} km/h` : '当前窗口无轨迹' },
+        { label: '高度 / 均速包线', value: points.length ? `${minHeight}–${maxHeight} m` : '暂无数据', detail: points.length ? `融合均速 ${avgSpeedKmh} km/h` : '当前任务无轨迹' },
         { label: '关联目标 / 高峰', value: `${seenTargets.length} 个目标`, detail: `启用高峰 ${peakHourText}` },
       ],
     }
   }
-  global.KnowledgeArchiveData = { models, countries, airports, areas, routes, targets, commTargets, commNets, fusedTargets, missions, entity, observation, query, context, yearContext, statusYears, track, hasTargetProfile, hasTargetStatus, targetProfile, fusedProfile, targetStatus, analyzeTrack, communicationHistory, commNetProfessionalDataset, commNetEvents, commTargetByNumber, fusedTargetByCommId, fusedTargetForCommMember, radarProfessionalDataset, commProfessionalDataset, fusedProfessionalDataset, fusedActivitySummary, airportProfessionalDataset, areaProfessionalDataset, routeProfessionalDataset, UNKNOWN_AIRPORT_LABEL, attributes, controls, summary, countBy, sum, histogram, dwell, iso, stamp, aggregateTime, dayRange, statusDims, status, asOf: iso(end), provenance: '业务演示 · 多源训练场景集（非实际活动记录）' }
+  global.KnowledgeArchiveData = { models, countries, airports, areas, routes, targets, commTargets, commNets, fusedTargets, missions, entity, observation, query, context, yearContext, statusYears, track, hasTargetProfile, hasTargetStatus, targetProfile, fusedProfile, targetStatus, analyzeTrack, communicationHistory, commNetProfessionalDataset, commNetEvents, commTargetByNumber, fusedTargetByCommId, fusedTargetForCommMember, radarProfessionalDataset, commProfessionalDataset, fusedProfessionalDataset, fusedActivitySummary, INTEL_REALTIME_ID, INTEL_FOLLOW_TOP_ID, airportAnalysisTasks, airportProfessionalDataset, areaAnalysisTasks, areaTimeAnalysisTasks, areaProfessionalDataset, areaTimeProfessionalDataset, routeAnalysisTasks, routeProfessionalDataset, UNKNOWN_AIRPORT_LABEL, attributes, controls, summary, countBy, sum, histogram, dwell, iso, stamp, aggregateTime, dayRange, statusDims, status, asOf: iso(end), provenance: '业务演示 · 多源训练场景集（非实际活动记录）' }
 })(globalThis)
