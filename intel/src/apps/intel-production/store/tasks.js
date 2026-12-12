@@ -17,6 +17,7 @@ import {
   buildRulesFromLegacyParams,
   extractDerivedFilterFields,
   formatUniversalObjectFilters,
+  stripFieldFromRules,
 } from '../data/taskFilterSchema.js'
 
 const TASK_STORAGE_KEY = 'ew_intel_unified_tasks_v2'
@@ -115,6 +116,7 @@ export const TASK_TYPES = [
 export const TASK_TYPE_MAP = Object.fromEntries(TASK_TYPES.map((t) => [t.key, t]))
 
 export const AIRPORT_BASES = AIRPORT_BASE_LIST
+const AIRPORT_BASE_NAME_SET = new Set(AIRPORT_BASES.map((a) => a.name))
 export const FREQ_BANDS = FREQ_BAND_LIST
 export const COMM_SIGNAL_CATEGORIES = COMM_SIGNAL_CATEGORY_LIST
 export const ALL_MODELS = ALL_TARGET_MODELS
@@ -440,11 +442,27 @@ function normalizeTaskParams(rawParams, type) {
     p.objectKeyword = String(p.objectKeyword || '')
     p.objectRules = p.objectRules || null
   }
+  // 起降分析：空军基地已独立为下拉多选参数，若旧缓存规则树中残留 airportName 条件则迁移并清理
+  let migratedAirports = []
+  if (type === 'airport' && p.objectRules) {
+    migratedAirports = extractDerivedFilterFields('airport', '', p.objectRules).airportNames
+    p.objectRules = stripFieldFromRules(p.objectRules, 'airportName')
+  }
+
   const derived = extractDerivedFilterFields(type, p.objectKeyword, p.objectRules)
   p.targetTypes = derived.targetTypes
   p.targetModels = derived.targetModels
   p.targetCountries = derived.targetCountries
-  p.airportNames = derived.airportNames
+  if (type === 'airport') {
+    const rawAirports = Array.isArray(rawParams?.airportNames)
+      ? [...new Set(rawParams.airportNames.filter((n) => AIRPORT_BASE_NAME_SET.has(n)))]
+      : []
+    p.airportNames = rawAirports.length
+      ? rawAirports
+      : migratedAirports.filter((n) => AIRPORT_BASE_NAME_SET.has(n))
+  } else {
+    p.airportNames = derived.airportNames
+  }
   p.commSignals = derived.commSignals
   p.fixHop = derived.fixHop
   p.netIds = derived.netIds
@@ -521,16 +539,26 @@ export function formatRegionInfo(task) {
   const p = task?.params || {}
   const areas = getTaskAreas(task)
   if (task?.type === 'airport') {
-    const count = p.airportNames?.length || AIRPORT_BASES.length
-    const baseText = p.airportNames?.length === 1 ? p.airportNames[0] : `${count}座基地 · 半径 ${p.radiusKm || 100} km`
+    const selected = Array.isArray(p.airportNames) ? p.airportNames : []
+    const count = selected.length || AIRPORT_BASES.length
+    const rKm = p.radiusKm || 100
+    const baseText = selected.length === 1
+      ? `${selected[0]} · 半径 ${rKm} km`
+      : `${selected.length ? `${count}座基地` : `全部 ${AIRPORT_BASES.length} 座基地`} · 半径 ${rKm} km`
+    const baseTitle = selected.length
+      ? `${selected.join('、')} · 半径 ${rKm} km`
+      : `全部 ${AIRPORT_BASES.length} 座空军基地 · 半径 ${rKm} km`
     if (areas.length) {
+      const areaSuffix = areas.length === 1 ? areas[0].name : `${areas.length}个自定义区`
       return {
-        text: `${baseText} + ${areas.length === 1 ? areas[0].name : `${areas.length}个自定义区`}`,
+        text: `${baseText} + ${areaSuffix}`,
+        title: `${baseTitle} + ${areas.map((a) => a.name).join('、')}`,
         kind: '机场辐射圈 + 区域',
       }
     }
     return {
       text: baseText,
+      title: baseTitle,
       kind: '机场辐射圈',
     }
   }

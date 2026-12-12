@@ -98,6 +98,35 @@
         <template v-else-if="task.type === 'airport'">
           <i class="am-heat-sep" aria-hidden="true"></i>
           <div class="tpw-field">
+            <label>空军基地</label>
+            <el-select
+              v-model="airportNamesModel"
+              size="small"
+              multiple
+              filterable
+              :filter-method="onAirportFilter"
+              collapse-tags
+              collapse-tags-tooltip
+              :max-collapse-tags="1"
+              clearable
+              :placeholder="`全部基地 (${AIRPORT_BASES.length}座)`"
+              class="tpw-airport-select"
+              @visible-change="onAirportDropdownVisible"
+            >
+              <el-option
+                v-for="ap in filteredAirportBases"
+                :key="ap.icao"
+                :label="ap.name"
+                :value="ap.name"
+              >
+                <div class="tpw-airport-opt">
+                  <span>{{ ap.name }}</span>
+                  <small class="mono">{{ ap.icao }}</small>
+                </div>
+              </el-option>
+            </el-select>
+          </div>
+          <div class="tpw-field">
             <label>辐射半径</label>
             <el-input-number
               v-model="draft.params.radiusKm"
@@ -640,10 +669,7 @@ import {
   RADAR_SPATIAL_MODES,
   summarizePolygonRadarSwitch,
 } from '../data/radarSwitchHeatmap.js'
-import {
-  extractDerivedFilterFields,
-  getTaskFilterSchema,
-} from '../data/taskFilterSchema.js'
+import { getTaskFilterSchema } from '../data/taskFilterSchema.js'
 import { countConditions, summarizeRules } from '../utils/conditionQuery.js'
 import { fmtCoord } from '../utils/geo.js'
 import {
@@ -724,15 +750,39 @@ const syncAreaIds = () => {
 
 const hasAreaId = (id) => taskAreas.value.some((a) => a.id === id)
 
-// 起降分析任务在地图叠加通用筛选命中的空军基地标注点，便于直观参考空间范围
+// 起降分析：空军基地独立下拉多选筛选（支持按中文名称或 ICAO 码过滤，空选覆盖全部基地）
+const airportSearchQuery = ref('')
+const filteredAirportBases = computed(() => {
+  const q = airportSearchQuery.value.trim().toLowerCase()
+  if (!q) return AIRPORT_BASES
+  return AIRPORT_BASES.filter(
+    (ap) => ap.name.toLowerCase().includes(q) || ap.icao.toLowerCase().includes(q)
+  )
+})
+const onAirportFilter = (q) => {
+  airportSearchQuery.value = String(q || '')
+}
+const onAirportDropdownVisible = (visible) => {
+  if (!visible) airportSearchQuery.value = ''
+}
+
+const airportNamesModel = computed({
+  get() {
+    return Array.isArray(props.draft?.params?.airportNames) ? props.draft.params.airportNames : []
+  },
+  set(val) {
+    props.draft.params.airportNames = Array.isArray(val) ? [...val] : []
+  },
+})
+
+const selectedAirportNames = computed(() =>
+  props.task?.type === 'airport' ? airportNamesModel.value : []
+)
+
+// 起降分析任务在地图叠加已选空军基地标注点，便于直观参考空间范围
 const airportRefPoints = computed(() => {
   if (props.task?.type !== 'airport') return []
-  const derived = extractDerivedFilterFields(
-    'airport',
-    props.draft?.params?.objectKeyword,
-    props.draft?.params?.objectRules
-  )
-  const names = derived.airportNames || []
+  const names = selectedAirportNames.value
   const list = names.length ? AIRPORT_BASES.filter((ap) => names.includes(ap.name)) : AIRPORT_BASES
   return list.map((ap) => ({
     name: `${ap.name.replace(/空军基地|基地/, '')} (${ap.icao})`,
@@ -780,6 +830,7 @@ const heatResult = computed(() =>
   queryTrajectoryHeatmap({
     keyword: taskKeyword.value,
     rules: taskRules.value,
+    airportNames: selectedAirportNames.value,
     timeRange: effectiveTimeRange.value,
   })
 )
@@ -868,6 +919,7 @@ const previewActiveCount = (draftRules) => {
   return queryTrajectoryHeatmap({
     keyword: taskKeyword.value,
     rules: draftRules,
+    airportNames: selectedAirportNames.value,
     timeRange: effectiveTimeRange.value,
   }).totalPoints
 }
@@ -1005,7 +1057,12 @@ const startNewDraw = () => {
       : '巡逻'
   const [s, e] = effectiveTimeRange.value
   const ruleText = summarizeRules(taskRules.value, filterSchema.value.fields)
-  const filterParts = [taskKeyword.value.trim(), ruleText].filter(Boolean)
+  const baseText = selectedAirportNames.value.length
+    ? (selectedAirportNames.value.length <= 2
+      ? selectedAirportNames.value.join('、')
+      : `${selectedAirportNames.value.slice(0, 2).join('、')}等${selectedAirportNames.value.length}座基地`)
+    : ''
+  const filterParts = [baseText, taskKeyword.value.trim(), ruleText].filter(Boolean)
   const filterDesc = filterParts.length ? filterParts.join(' · ') : (isRadar ? '雷达开关机热力' : '全量目标')
 
   areaForm.isNew = true
@@ -1297,6 +1354,20 @@ defineExpose({
   font-size: 14px;
   color: #6f86a0;
   white-space: nowrap;
+}
+.tpw-airport-select {
+  width: 248px;
+  flex: 0 0 248px;
+}
+.tpw-airport-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.tpw-airport-opt small {
+  color: #7d96ae;
 }
 .tpw-sync-hint {
   font-size: 14px;

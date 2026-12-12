@@ -49,9 +49,8 @@ const AIRPORT_NAMES = AIRPORT_BASE_LIST.map((a) => a.name)
 const COMM_NET_IDS = COMM_NETS.map((n) => n.id)
 const COMM_TARGET_IDS = COMM_TARGETS.map((c) => c.id)
 
-// 起降分析专用字段集
+// 起降分析专用字段集（空军基地已独立为顶部下拉多选筛选，此处聚焦起降对象属性）
 const AIRPORT_SEARCH_FIELDS = [
-  { key: 'airportName', label: '空军基地', type: 'enum', options: AIRPORT_NAMES },
   { key: 'type', label: '起降机型', type: 'enum', options: TARGET_TYPES },
   { key: 'model', label: '目标型号', type: 'enum', options: ALL_TARGET_MODELS },
   { key: 'targetId', label: '目标编号', type: 'text', placeholder: '如 FT-260801' },
@@ -118,11 +117,11 @@ export const TASK_FILTER_SCHEMAS = {
     emptyTone: 'blue',
   },
   airport: {
-    label: '基地与对象',
-    placeholder: '搜索空军基地、起降机型、型号…',
-    dialogTitle: '起降与进近分析 · 通用条件筛选',
+    label: '分析对象',
+    placeholder: '搜索起降机型、目标型号、编号…',
+    dialogTitle: '起降与进近分析 · 分析对象条件筛选',
     fields: AIRPORT_SEARCH_FIELDS,
-    emptyText: `全部 ${AIRPORT_BASE_LIST.length} 座基地 · 全机型`,
+    emptyText: '全机型目标',
     emptyTone: 'blue',
   },
   em: {
@@ -175,7 +174,6 @@ export function buildRulesFromLegacyParams(type, params = {}) {
     push(makeLeaf('type', params.targetTypes))
     push(makeLeaf('model', params.targetModels))
   } else if (type === 'airport') {
-    push(makeLeaf('airportName', params.airportNames))
     push(makeLeaf('type', params.targetTypes))
     push(makeLeaf('model', params.targetModels))
   } else if (type === 'em') {
@@ -193,6 +191,25 @@ export function buildRulesFromLegacyParams(type, params = {}) {
     id: nextNodeId('grp'),
     logic: 'and',
     children,
+  }
+}
+
+// 移除规则树中指定字段的叶子条件并清理空组（用于兼容迁移已独立为下拉参数的字段）
+export function stripFieldFromRules(node, fieldKey) {
+  if (!node || !Array.isArray(node.children)) return null
+  const nextChildren = []
+  for (const child of node.children) {
+    if (Array.isArray(child.children)) {
+      const cleaned = stripFieldFromRules(child, fieldKey)
+      if (cleaned) nextChildren.push(cleaned)
+    } else if (child.field !== fieldKey) {
+      nextChildren.push({ ...child })
+    }
+  }
+  if (!nextChildren.length) return null
+  return {
+    ...node,
+    children: nextChildren,
   }
 }
 

@@ -90,7 +90,7 @@
             <el-table-column label="区域 / 空间范围" min-width="160">
               <template #default="{ row }">
                 <div class="tc-region-cell">
-                  <span class="tc-region-name" :title="formatRegionInfo(row).text">{{ formatRegionInfo(row).text }}</span>
+                  <span class="tc-region-name" :title="formatRegionInfo(row).title || formatRegionInfo(row).text">{{ formatRegionInfo(row).text }}</span>
                   <span v-if="formatRegionInfo(row).kind" class="tc-region-kind">{{ formatRegionInfo(row).kind }}</span>
                 </div>
               </template>
@@ -264,8 +264,8 @@
           </div>
           <i class="ip-param-sep" aria-hidden="true"></i>
           <div class="ip-param-item">
-            <span>分析区域</span>
-            <strong>{{ formatRegionInfo(activeTask).text }}</strong>
+            <span>{{ activeTask.type === 'airport' ? '基地与空域' : '分析区域' }}</span>
+            <strong :title="formatRegionInfo(activeTask).title || formatRegionInfo(activeTask).text">{{ formatRegionInfo(activeTask).text }}</strong>
           </div>
         </div>
 
@@ -373,6 +373,8 @@ const filteredTasks = computed(() => {
       typeMeta(task.type).label,
       formatTimeRange(task.params),
       formatRegionInfo(task).text,
+      formatRegionInfo(task).title || '',
+      ...(task.params?.airportNames || []),
       ...formatObjectFilters(task).map((c) => `${c.label}${c.value}`),
     ]
       .join(' ')

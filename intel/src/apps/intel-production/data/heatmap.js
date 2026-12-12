@@ -348,11 +348,23 @@ const HEATMAP_RULE_FIELDS = [
 ]
 
 /**
- * 通用多条件 + 关键词 + 时间范围查询 GIS 轨迹热力点
- * @param {{ keyword?: string, rules?: object | null, targetTypes?: string[], timeRange?: [string, string] | null }} filter
+ * 通用多条件 + 关键词 + 基地筛选 + 时间范围查询 GIS 轨迹热力点
+ * @param {{ keyword?: string, rules?: object | null, targetTypes?: string[], airportNames?: string[], timeRange?: [string, string] | null }} filter
  */
-export function queryTrajectoryHeatmap({ keyword = '', rules = null, targetTypes = [], timeRange = null } = {}) {
+export function queryTrajectoryHeatmap({
+  keyword = '',
+  rules = null,
+  targetTypes = [],
+  airportNames = [],
+  timeRange = null,
+} = {}) {
   const typeSet = Array.isArray(targetTypes) && targetTypes.length ? new Set(targetTypes) : null
+  const airportSet = Array.isArray(airportNames) && airportNames.length ? new Set(airportNames) : null
+  const matchAirport = (base) => {
+    if (!airportSet) return true
+    const aliases = BASE_NAME_ALIASES[base] || [base]
+    return aliases.some((a) => airportSet.has(a))
+  }
   const start = Array.isArray(timeRange) && timeRange[0] ? timeRange[0] : ''
   const end = Array.isArray(timeRange) && timeRange[1] ? timeRange[1] : ''
   const matchKeyword = compileKeywordMatcher(keyword, HEATMAP_SEARCH_FIELDS)
@@ -362,6 +374,7 @@ export function queryTrajectoryHeatmap({ keyword = '', rules = null, targetTypes
     if (start && s.date < start) return false
     if (end && s.date > end) return false
     if (typeSet && !typeSet.has(s.type)) return false
+    if (!matchAirport(s.base)) return false
     if (!matchKeyword(s)) return false
     if (!matchRules(s)) return false
     return true
@@ -388,6 +401,7 @@ export function queryTrajectoryHeatmap({ keyword = '', rules = null, targetTypes
     if (start && tr.date < start) return false
     if (end && tr.date > end) return false
     if (typeSet && !typeSet.has(tr.type)) return false
+    if (!matchAirport(tr.base)) return false
     if (!matchKeyword(tr)) return false
     if (!matchRules(tr)) return false
     return true
