@@ -100,7 +100,7 @@ assert.equal(workspace.get('archiveStatus.value'), 'error')
 failInitialization = false
 const first = { id: 'FT-260911', name: '多源融合侦察监视机 11', model: '超级空中国王 200T' }
 const second = { id: 'source:TRK-260910', name: '侦察目标 729490', model: '幻影 F1CH' }
-const sourcePage = `${origin}/fusion/#/multi-source-fusion/sources`
+const sourcePage = `${origin}/intel/#/multi-source-fusion/sources`
 const firstUrl = new URL(saveReconnaissanceArchive(first, [['目标编号', '529895']]), sourcePage)
 const secondUrl = new URL(saveReconnaissanceArchive(second, [['目标编号', '729490']]), sourcePage)
 assert.equal(firstUrl.pathname, '/')

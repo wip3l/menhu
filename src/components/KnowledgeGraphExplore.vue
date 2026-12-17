@@ -41,7 +41,7 @@
             <span>已选中 <strong>{{ selectedIds.length }}</strong> 项</span>
             <select v-model="openInAction" class="kge-mini-select" @change="runOpenIn">
               <option value="">打开于 ▾</option>
-              <option value="ontology">知识体系 · 对象本体详情</option>
+              <option value="ontology">电子对抗知识体系 · 对象本体详情</option>
               <option value="graph">图谱视图 · 关系展开</option>
             </select>
             <span v-if="savedSchemes.length" class="kge-scheme-pills">

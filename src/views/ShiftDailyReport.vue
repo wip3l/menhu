@@ -4,7 +4,7 @@
       <div class="dr-top-left">
         <button type="button" class="dr-back" @click="emit('back')">← 返回门户</button>
         <div class="dr-title">
-          <strong>值班日报工作台</strong>
+          <strong>值班日报生成</strong>
           <span>自动汇聚实时风险告警、电子围栏越界、融合目标轨迹与电磁态势</span>
         </div>
       </div>

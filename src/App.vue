@@ -87,11 +87,11 @@ const agentChatId = computed(() => {
   const matched = currentRoute.value.match(/^tools\/intelligent-center\/([A-Za-z]+)$/)
   return matched && portalAgents.some(agent => agent.id === matched[1]) ? matched[1] : ''
 })
-// 门户内的独立视图：数据中心(数据源管理/数据集成)、对象档案兼容视图、开源情报分析系统(本地原型)、智能问答(3.4)、智能中心与问答页、值班日报
+// 门户内的独立视图：数据中心(数据源管理/数据集成)、对象档案兼容视图、情报数据服务(本地原型)、情报智能问答(3.4)、智能中心与问答页、值班日报生成
 const currentView = computed(() => {
   const route = currentRoute.value
   if (route === 'tools/data-center' || route.startsWith('tools/data-center/')) return 'dataCenter'
-  if (route === 'tools/domain-knowledge' || route.startsWith('tools/domain-knowledge/')) return 'knowledge'
+  if (route === 'tools/domain-knowledge' || route.startsWith('tools/domain-knowledge?') || route.startsWith('tools/domain-knowledge/')) return 'knowledge'
   if (route === 'tools/intelligent-qa' || route.startsWith('tools/intelligent-qa?') || route.startsWith('tools/intelligent-qa/')) return 'intelligentQa'
   if (route === 'tools/daily-report' || route.startsWith('tools/daily-report/')) return 'dailyReport'
   if (route === 'systems/osint' || route.startsWith('systems/osint?') || route.startsWith('systems/osint/')) return 'osint'
@@ -248,7 +248,7 @@ onBeforeUnmount(() => { gsapContext?.revert(); window.removeEventListener('scrol
         <span class="dialog-icon"><IconGlyph :path="mdiLanConnect" :size="27" /></span>
         <div style="font-size: 14px; line-height: 1.7; color: #cde0f3">
           <strong>情报分析与智能辅助系统 · 统一融合版 (v2.0.0.1)</strong>
-          <p style="margin: 6px 0 0">全面融合「电子对抗情报分析系统」与「情报分析与智能辅助系统」全部功能：涵盖开源维基与 9 组件模板管理、数据中心（数据源管理与数据集成）、本地全量知识体系（本体建模、情报知识库、代码仓库及 MCP/工作流/Skills）、多源融合目标跟踪、8 大专题分析挖掘、本体绑定智能问答及本地值班日报。</p>
+          <p style="margin: 6px 0 0">全面融合「电子对抗情报分析系统」与「情报分析与智能辅助系统」全部功能：涵盖情报数据服务（开源数据服务与管理）、情报分析挖掘（活动规律、载荷规律、组网规律及目标融合）、电子对抗知识体系（本体建模、情报知识库、代码仓库及 MCP/工作流/Skills）、数据中心（数据源管理与数据集成）、情报智能问答及值班日报生成。</p>
         </div>
       </div>
       <template #footer><ElButton type="primary" @click="infoDialogVisible = false">{{ t.confirm }}</ElButton></template>

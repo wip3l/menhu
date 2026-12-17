@@ -83,6 +83,10 @@ html.dark .el-button--success:not(.is-link):not(.is-text):not(.is-plain) {
 html.dark .el-tag.el-tag--dark {
   --el-tag-text-color: #081525;
 }
+html.dark .el-tag[style*='background-color'],
+html.dark .el-tag[style*='background-color'] .el-tag__content {
+  color: #081525;
+}
 html.dark .el-tag.el-tag--danger:not(.el-tag--dark),
 html.dark .el-tag.el-tag--error:not(.el-tag--dark) {
   --el-tag-text-color: #ef7777;

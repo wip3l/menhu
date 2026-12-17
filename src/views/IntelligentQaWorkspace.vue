@@ -360,7 +360,7 @@ function buildEnemyAnswer(q) {
     : '当前查询条件下未检索到敌情目标，可放宽区域或时间条件重试。'
 
   const sources = [
-    { label: '目标跟踪与分析系统 · 实时融合库', type: 'link', href: './fusion/' },
+    { label: '情报分析挖掘 · 实时融合结果', type: 'link', href: './intel/#/multi-source-fusion/results' },
     ...filtered.slice(0, 2).map((t) => ({
       label: `查看 ${t.id} (${t.model || t.adsbModel}) 详细档案`,
       type: 'detail',
@@ -437,7 +437,7 @@ function buildFriendlyAnswer(q) {
   const text = `我方阿尔及利亚西部防空与电子对抗体系当前共纳管 ${defense.assets.length} 个核心阵地节点，统一执行「高危禁入圈 ${rings.criticalKm} km / 警戒圈 ${rings.alertKm} km / 预警圈 ${rings.warningKm} km」三圈梯次防卫标准。结合实时融合态势，特莱姆森与贝沙尔前沿阵地当前逼近压力最高，已开启全自动预警联动。`
 
   const sources = [
-    { label: '目标跟踪与分析系统 · 实时融合态势', type: 'link', href: './fusion/' },
+    { label: '情报分析挖掘 · 融合地图', type: 'link', href: './intel/#/multi-source-fusion/situation' },
     ...defense.assets.slice(0, 2).map((a) => ({
       label: `${a.name} 部署与性能详情`,
       type: 'detail',
@@ -583,9 +583,9 @@ function buildOsintAnswer(q) {
       yAxis: { type: 'value', axisLabel: { color: '#9bb0ca', fontSize: 14 }, splitLine: { lineStyle: { color: 'rgba(73,139,222,0.14)' } } },
       series: [{ type: 'bar', data: [bases.length, forces.length, aircraftCount, payloadCount], itemStyle: { color: '#17c7bb', borderRadius: [3, 3, 0, 0] }, barMaxWidth: 34 }],
     }
-    text = `开源情报分析系统已完整归集空军基本信息、空军基地(${bases.length})、空军编队(${forces.length})、飞机平台(${aircraftCount})与载荷装备(${payloadCount})五大类成果，支持按七国（地区）口径检索、五类模板手动补录与一键钻取详情。`
+    text = `情报数据服务已完整归集空军基本信息、空军基地(${bases.length})、空军编队(${forces.length})、飞机平台(${aircraftCount})与载荷装备(${payloadCount})五大类成果，支持按七国（地区）口径检索、五类模板手动补录与一键钻取详情。`
     sources = [
-      { label: '进入开源情报分析系统 · 情报总览', type: 'link', href: '#/systems/osint?tab=overview' },
+      { label: '进入情报数据服务 · 情报总览', type: 'link', href: '#/systems/osint?tab=overview' },
       { label: '查看开源装备图鉴', type: 'link', href: '#/systems/osint?tab=equipment' },
       { label: '查看开源空军基地库', type: 'link', href: '#/systems/osint?tab=airbase' },
     ]
@@ -745,7 +745,7 @@ async function sendQuestion(customText, forcedDomain) {
     id: `A-${Date.now() + 1}`,
     role: 'assistant',
     domain: ans.domain,
-    domainName: DOMAINS.find((d) => d.key === ans.domain)?.name || '智能问答',
+    domainName: DOMAINS.find((d) => d.key === ans.domain)?.name || '情报智能问答',
     ontologyName: selectedOntologyName.value,
     thinkingSteps,
     thinkingOpen: true,
@@ -820,7 +820,7 @@ function openExternalLink(url) {
       </button>
       <div class="qa-title">
         <IconGlyph :path="mdiMessageQuestionOutline" :size="20" style="color: #66b7ff" />
-        <strong>智能问答</strong>
+        <strong>情报智能问答</strong>
         <span class="qa-sub">五大业务场景 · 图表文融合 · 实时联动多源融合/开源/我情/敌情底座</span>
       </div>
       <div class="qa-top-actions" style="display: flex; align-items: center; gap: 10px">

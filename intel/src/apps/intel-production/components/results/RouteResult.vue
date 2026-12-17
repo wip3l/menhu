@@ -39,6 +39,17 @@
         <span class="ip-gis-tag">点击右侧航线可高亮查看空间走向</span>
       </div>
       <ChartPanel title="聚类航线清单" note="按入航线 / 任务航线 / 出航线归口，点击行高亮对应航线" :accent="ACCENT">
+        <template v-if="publishedVisibleCount > 0" #extra>
+          <a
+            class="rt-kb-summary-link"
+            href="../#/tools/domain-knowledge?type=main_route"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="前往情报知识库查看已入库主航线"
+          >
+            <i class="rt-pub-dot"></i>已入库 {{ publishedVisibleCount }} 条 ↗
+          </a>
+        </template>
         <el-table
           :data="visibleRoutes"
           height="320"
@@ -46,17 +57,129 @@
           highlight-current-row
           @row-click="(r) => (highlightedId = highlightedId === r.id ? '' : r.id)"
         >
-          <el-table-column prop="id" label="编号" width="90" class-name="mono" />
-          <el-table-column prop="name" label="航线名称" min-width="156" show-overflow-tooltip />
-          <el-table-column label="归口" width="110" align="center">
+          <el-table-column prop="id" label="编号" width="84" class-name="mono" />
+          <el-table-column prop="name" label="航线名称" min-width="150" show-overflow-tooltip />
+          <el-table-column label="归口" width="102" align="center">
             <template #default="{ row }">
               <el-tag size="small" effect="plain" :type="CATEGORY_TAG[row.category]">{{ row.category }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="useCount" label="使用频次" width="102" align="center" class-name="mono" />
+          <el-table-column prop="relatedAreaName" label="关联区域" min-width="114" show-overflow-tooltip />
+          <el-table-column prop="useCount" label="使用频次" width="92" align="center" class-name="mono" />
+          <el-table-column label="操作" width="136" align="center" fixed="right">
+            <template #default="{ row }">
+              <div v-if="publishedByCode[row.id]" class="rt-row-ops">
+                <span
+                  class="rt-pub-state"
+                  :title="`已于 ${publishedByCode[row.id].publishedAt} 发布入情报知识库`"
+                >
+                  <i class="rt-pub-dot"></i>已入库
+                </span>
+                <el-button link type="primary" size="small" @click.stop="openPublishDialog(row)">
+                  更新
+                </el-button>
+              </div>
+              <el-button
+                v-else
+                link
+                type="primary"
+                size="small"
+                @click.stop="openPublishDialog(row)"
+              >
+                发布入知识库
+              </el-button>
+            </template>
+          </el-table-column>
         </el-table>
       </ChartPanel>
     </div>
+
+    <!-- 发布入情报知识库确认弹窗 -->
+    <el-dialog
+      v-model="publishDialogVisible"
+      :title="isUpdatingPublished ? '更新知识库主航线记录' : '发布主航线入知识库'"
+      width="500px"
+      append-to-body
+    >
+      <div v-if="publishingRoute" class="rt-pub-dialog">
+        <div class="rt-pub-head">
+          <div class="rt-pub-head-main">
+            <span class="rt-pub-code mono">{{ publishingRoute.id }}</span>
+            <el-tag size="small" effect="plain" :type="CATEGORY_TAG[publishForm.category]">{{ publishForm.category }}</el-tag>
+            <span class="rt-pub-meta mono">频次 {{ publishingRoute.useCount }} 次</span>
+            <span v-if="publishingRoute.distance" class="rt-pub-meta mono">约 {{ publishingRoute.distance }} km</span>
+          </div>
+          <small class="rt-pub-task">来源任务：{{ task?.name || '主要航线分析' }}</small>
+        </div>
+
+        <div class="rt-pub-hint">
+          确认发布后，该聚类航线将作为<strong>「主航线」</strong>对象写入情报知识库并同步至共享主航线库，支持在知识库中查看专业视图与关联分析任务。
+        </div>
+
+        <div class="rt-pub-form">
+          <label class="span-2">
+            <span>主航线名称</span>
+            <el-input v-model="publishForm.name" size="small" maxlength="60" placeholder="请输入入库主航线名称" />
+          </label>
+          <label>
+            <span>航线归口</span>
+            <el-select v-model="publishForm.category" size="small" style="width: 100%">
+              <el-option v-for="cat in ROUTE_CATEGORIES" :key="cat" :label="cat" :value="cat" />
+            </el-select>
+          </label>
+          <label>
+            <span>关联区域</span>
+            <el-select
+              v-model="publishForm.relatedAreaName"
+              size="small"
+              filterable
+              allow-create
+              default-first-option
+              style="width: 100%"
+              placeholder="请选择或输入关联区域"
+            >
+              <el-option v-for="area in areaSelectOptions" :key="area.id" :label="area.name" :value="area.name" />
+            </el-select>
+          </label>
+          <label class="span-2">
+            <span>入库说明 / 研判备注</span>
+            <el-input
+              v-model="publishForm.note"
+              type="textarea"
+              :rows="3"
+              maxlength="240"
+              placeholder="简述该主航线的空间走向、关联空域与使用规律"
+            />
+          </label>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="rt-pub-footer">
+          <a
+            v-if="isUpdatingPublished"
+            class="rt-kb-link"
+            href="../#/tools/domain-knowledge?type=main_route"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            前往情报知识库查看 ↗
+          </a>
+          <span v-else></span>
+          <div class="rt-pub-footer-btns">
+            <el-button size="small" @click="publishDialogVisible = false">取消</el-button>
+            <el-button
+              size="small"
+              type="primary"
+              :disabled="!publishForm.name.trim()"
+              @click="confirmPublishToKb"
+            >
+              {{ isUpdatingPublished ? '确认更新知识库' : '确认发布入知识库' }}
+            </el-button>
+          </div>
+        </div>
+      </template>
+    </el-dialog>
 
     <!-- 第二行：航线启用频次分布（按时/按天/按周/按月） + 典型航线使用频次对比 -->
     <div class="ip-charts cols-2 ip-result-row">
@@ -92,7 +215,8 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import EChart from '../EChart.vue'
 import ChartPanel from '../ChartPanel.vue'
 import AMapGis from '../AMapGis.vue'
@@ -100,15 +224,23 @@ import { routePatternsData } from '../../data/analyses.js'
 import {
   AIRPORTS,
   ALL_ROUTE_CATEGORIES,
+  AREAS,
   HOURS,
   ROUTES,
   ROUTE_CATEGORIES,
   TASK_AREAS,
+  airportById,
+  areaById,
   mulberry32,
   routeCategory,
 } from '../../data/world.js'
 import { getTaskAreas } from '../../store/tasks.js'
 import { PALETTE, TOOLTIP, GRID, legend, catAxis, valAxis, barSeries } from '../../utils/chart.js'
+import {
+  STORAGE_KEYS,
+  getPublishedKnowledgeRoutes,
+  publishRouteToKnowledgeBase,
+} from '../../../../../../src/shared/ew-knowledge-bridge.js'
 
 const ACCENT = '#7e5cf3'
 const CATEGORY_TAG = { 入航线: 'primary', 任务航线: 'success', 出航线: 'warning' }
@@ -135,12 +267,46 @@ watch(() => props.task?.id, () => {
   usageGranularity.value = 'hour'
 })
 
+const taskAreas = computed(() => {
+  const list = getTaskAreas(props.task)
+  return list.length ? list : TASK_AREAS
+})
+
+const areaSelectOptions = computed(() => {
+  const map = new Map()
+  for (const a of [...taskAreas.value, ...AREAS]) {
+    if (a?.id && !map.has(a.id)) map.set(a.id, { id: a.id, name: a.name })
+  }
+  return [...map.values()]
+})
+
+const resolveRouteArea = (r) => {
+  const candidates = [r.areaId, r.to, r.from].filter(Boolean)
+  for (const id of candidates) {
+    const fromTask = taskAreas.value.find((a) => a.id === id)
+    if (fromTask) return { id: fromTask.id, name: fromTask.name }
+    const fromWorld = areaById(id)
+    if (fromWorld) return { id: fromWorld.id, name: fromWorld.name }
+  }
+  return { id: '', name: '—' }
+}
+
 const taskScopedRoutes = computed(() => {
   const p = props.task?.params || {}
   const allowedCats = p.routeCategories?.length ? new Set(p.routeCategories) : new Set(ROUTE_CATEGORIES)
   const minSorties = Number(p.minSorties || 0)
   const areaIds = p.areaIds || []
-  return ALL_ROUTE_CATEGORIES.map((r) => ({ ...r, category: routeCategory(r.kind) })).filter((r) => {
+  return ALL_ROUTE_CATEGORIES.map((r) => {
+    const area = resolveRouteArea(r)
+    return {
+      ...r,
+      category: routeCategory(r.kind),
+      relatedAreaId: area.id,
+      relatedAreaName: area.name,
+      originName: airportById(r.from)?.name || areaById(r.from)?.name || '',
+      destinationName: airportById(r.to)?.name || areaById(r.to)?.name || '',
+    }
+  }).filter((r) => {
     if (!allowedCats.has(r.category)) return false
     if (minSorties > 0 && r.useCount < minSorties) return false
     if (areaIds.length && r.from && r.to) {
@@ -156,6 +322,104 @@ const taskScopedRoutes = computed(() => {
 const visibleRoutes = computed(() =>
   categoryFilter.value ? taskScopedRoutes.value.filter((r) => r.category === categoryFilter.value) : taskScopedRoutes.value
 )
+
+// ---------- 发布入情报知识库状态与交互 ----------
+const publishedRoutes = ref(getPublishedKnowledgeRoutes())
+const refreshPublishedRoutes = () => {
+  publishedRoutes.value = getPublishedKnowledgeRoutes()
+}
+const onStorageSync = (e) => {
+  if (e.key === null || e.key === STORAGE_KEYS.KB_PUBLISHED_ROUTES) refreshPublishedRoutes()
+}
+onMounted(() => window.addEventListener('storage', onStorageSync))
+onBeforeUnmount(() => window.removeEventListener('storage', onStorageSync))
+
+const publishedByCode = computed(() => {
+  const map = {}
+  for (const item of publishedRoutes.value) {
+    if (item?.routeCode) map[item.routeCode] = item
+  }
+  return map
+})
+
+const publishedVisibleCount = computed(() =>
+  visibleRoutes.value.filter((r) => Boolean(publishedByCode.value[r.id])).length
+)
+
+const publishDialogVisible = ref(false)
+const publishingRoute = ref(null)
+const publishForm = reactive({
+  name: '',
+  category: '入航线',
+  relatedAreaName: '',
+  note: '',
+})
+
+const isUpdatingPublished = computed(() =>
+  Boolean(publishingRoute.value && publishedByCode.value[publishingRoute.value.id])
+)
+
+const openPublishDialog = (row) => {
+  publishingRoute.value = row
+  const existing = publishedByCode.value[row.id]
+  publishForm.name = existing?.name || row.name
+  publishForm.category = existing?.category || row.category
+  publishForm.relatedAreaName =
+    (existing?.relatedAreaName && existing.relatedAreaName !== '—' ? existing.relatedAreaName : '') ||
+    (row.relatedAreaName && row.relatedAreaName !== '—' ? row.relatedAreaName : '')
+  publishForm.note =
+    existing?.note ||
+    `由主要航线分析任务「${props.task?.name || '主要航线分析'}」聚类提取，归口「${row.category}」，关联区域：${row.relatedAreaName}，统计使用频次 ${row.useCount} 次。`
+  publishDialogVisible.value = true
+}
+
+const confirmPublishToKb = () => {
+  const row = publishingRoute.value
+  if (!row) return
+  const cleanName = publishForm.name.trim()
+  if (!cleanName) {
+    ElMessage.warning('请填写主航线名称')
+    return
+  }
+  const selectedAreaName = String(publishForm.relatedAreaName || row.relatedAreaName || '—').trim()
+  const matchedArea = areaSelectOptions.value.find((a) => a.name === selectedAreaName)
+  const targetModels = Array.isArray(props.task?.params?.targetModels) && props.task.params.targetModels.length
+    ? props.task.params.targetModels
+    : Array.isArray(props.task?.params?.targetTypes) && props.task.params.targetTypes.length
+      ? props.task.params.targetTypes
+      : ['F-16V Block 70/72']
+
+  const wasPublished = Boolean(publishedByCode.value[row.id])
+  const record = publishRouteToKnowledgeBase({
+    routeCode: row.id,
+    name: cleanName,
+    category: publishForm.category || row.category,
+    color: CATEGORY_COLOR[publishForm.category || row.category] || row.color,
+    relatedAreaId: matchedArea?.id || row.relatedAreaId || '',
+    relatedAreaName: selectedAreaName || '—',
+    from: row.from,
+    to: row.to,
+    originName: row.originName,
+    destinationName: row.destinationName,
+    coords: row.coords,
+    useCount: row.useCount,
+    sampleCount: row.sampleCount,
+    targetCount: row.targetCount,
+    distance: row.distance,
+    typicalModels: targetModels,
+    sourceTaskId: props.task?.id || '',
+    sourceTaskName: props.task?.name || '主要航线分析',
+    sourceTimeRange: props.task?.params?.timeRange || [],
+    note: publishForm.note.trim(),
+  })
+  refreshPublishedRoutes()
+  publishDialogVisible.value = false
+  ElMessage.success(
+    wasPublished
+      ? `主航线「${record.name}」已在情报知识库更新`
+      : `主航线「${record.name}」已成功发布入情报知识库`
+  )
+}
 
 const categoryCount = computed(() => {
   const acc = {}
@@ -176,10 +440,6 @@ const kpis = computed(() => [
   { label: '累计统计航程', value: data.overview.totalDist, note: `聚类最小航次阈值 ≥ ${props.task?.params?.minSorties || 15}`, color: '#e6b01d' },
 ])
 
-const taskAreas = computed(() => {
-  const list = getTaskAreas(props.task)
-  return list.length ? list : TASK_AREAS
-})
 const airportPoints = AIRPORTS.slice(0, 8).map((a) => ({ name: a.name.replace(/空军基地.*$/, ''), lon: a.lon, lat: a.lat, kind: 'airport' }))
 
 const routeTracks = computed(() =>
@@ -318,10 +578,143 @@ const usageTypeOption = computed(() => {
   height: 8px;
   border-radius: 50%;
 }
-.rt-row--gis {
-  grid-template-columns: 1.55fr 1fr;
+.ip-charts.rt-row--gis {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+@media (max-width: 1200px) {
+  .ip-charts.rt-row--gis {
+    grid-template-columns: 1fr;
+  }
 }
 .rt-gis-box {
   min-height: 365px;
+}
+.rt-row-ops {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.rt-row-ops .el-button {
+  margin-left: 0;
+  padding: 2px 2px;
+}
+.rt-pub-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #4ee396;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.rt-pub-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #44dc8e;
+  box-shadow: 0 0 6px rgba(68, 220, 142, 0.8);
+  flex-shrink: 0;
+}
+.rt-kb-summary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid rgba(68, 220, 142, 0.34);
+  border-radius: 3px;
+  background: rgba(68, 220, 142, 0.1);
+  color: #79edb0;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.rt-kb-summary-link:hover {
+  border-color: rgba(68, 220, 142, 0.65);
+  background: rgba(68, 220, 142, 0.18);
+  color: #b4f7d3;
+}
+.rt-pub-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rt-pub-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #1c3551;
+  border-radius: 5px;
+  background: #0a1728;
+}
+.rt-pub-head-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rt-pub-code {
+  padding: 1px 7px;
+  border: 1px solid rgba(126, 92, 243, 0.45);
+  border-radius: 3px;
+  background: rgba(126, 92, 243, 0.16);
+  color: #d6c8ff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rt-pub-meta {
+  font-size: 14px;
+  color: #9fb4ca;
+}
+.rt-pub-task {
+  font-size: 14px;
+  color: #7d96ae;
+}
+.rt-pub-hint {
+  padding: 9px 12px;
+  border-radius: 4px;
+  background: rgba(100, 184, 255, 0.1);
+  border: 1px solid rgba(100, 184, 255, 0.3);
+  color: #c7e2fc;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.rt-pub-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+.rt-pub-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+  color: #9bb1c7;
+}
+.rt-pub-form label.span-2 {
+  grid-column: 1 / -1;
+}
+.rt-pub-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rt-pub-footer-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.rt-kb-link {
+  color: #64b8ff;
+  font-size: 14px;
+  text-decoration: none;
+}
+.rt-kb-link:hover {
+  color: #93ceff;
+  text-decoration: underline;
 }
 </style>

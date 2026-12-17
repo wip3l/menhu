@@ -138,12 +138,78 @@
   const fusedObservations = new Map(fusedTargets.map(target => [target.id, missions.filter(row => row.targetId === target.sourceId)
     .map(row => ({ ...row, id: `FUS-${target.number}-${row.id}`, targetId: target.id, source: '融合航迹样例' }))]))
   const observationsById = new Map([...missions, ...Array.from(radarObservations.values()).flat(), ...Array.from(fusedObservations.values()).flat()].map(row => [row.id, row]))
+  const KB_PUBLISHED_ROUTES_KEY = 'ew_portal_kb_published_routes_v1'
+  const INTEL_AREA_TO_KNOWLEDGE_ID = {
+    'TA-A1': 'active_area-0001',
+    'TA-B1': 'active_area-0002',
+    'TA-B2': 'active_area-0003',
+    'TA-A2': 'active_area-0004',
+    'NA-S1': 'active_area-0005',
+  }
+  function publishedRouteHash(str) {
+    let h = 2166136261
+    const text = String(str || '')
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i)
+      h = Math.imul(h, 16777619)
+    }
+    return h >>> 0
+  }
+  function listPublishedMainRoutes() {
+    try {
+      const raw = global.localStorage?.getItem(KB_PUBLISHED_ROUTES_KEY)
+      if (!raw) return []
+      const parsed = JSON.parse(raw)
+      if (!Array.isArray(parsed)) return []
+      return parsed
+        .filter(item => item && typeof item.id === 'string' && typeof item.name === 'string')
+        .map((item, idx) => {
+          const seed = publishedRouteHash(item.routeCode || item.id)
+          const areaId = INTEL_AREA_TO_KNOWLEDGE_ID[item.relatedAreaId] || areas[seed % 5].id
+          const origin = airports[seed % 4].id
+          const destination = airports[(seed + 1) % 4].id
+          const templateRoute = routes[seed % routes.length]
+          return {
+            id: item.id,
+            type: 'main_route',
+            publishedFromIntel: true,
+            routeCode: item.routeCode || item.id,
+            name: item.name,
+            category: item.category || '任务航线',
+            areaId,
+            relatedAreaId: item.relatedAreaId || '',
+            relatedAreaName: item.relatedAreaName || '',
+            origin,
+            destination,
+            originName: item.originName || '',
+            destinationName: item.destinationName || '',
+            coords: Array.isArray(item.coords) ? item.coords : [],
+            useCount: Number(item.useCount) || 0,
+            sampleCount: Number(item.sampleCount) || 24,
+            distance: Number(item.distance) || 0,
+            typicalModels: Array.isArray(item.typicalModels) ? item.typicalModels : [],
+            sourceTaskId: item.sourceTaskId || '',
+            sourceTaskName: item.sourceTaskName || '主要航线分析',
+            note: item.note || '',
+            source: item.source || '情报分析 · 主要航线聚类',
+            publishedAt: item.publishedAt || '',
+            savedAt: Number(item.savedAt) || Date.now(),
+            templateRouteId: templateRoute.id,
+            index: routes.length + idx,
+          }
+        })
+    } catch {
+      return []
+    }
+  }
   function entity(id) {
     if (!id) return null
     const known = byId.get(id)
     if (known) return known
     const area = taskAreas.list().find(item => item.id === id || item.target.id === id)
-    return area?.id === id ? area : area?.target || null
+    if (area) return area.id === id ? area : area.target || null
+    const publishedRoute = listPublishedMainRoutes().find(item => item.id === id)
+    return publishedRoute || null
   }
   function observation(id) {
     const known = observationsById.get(id)
@@ -162,7 +228,9 @@
     if (hasTargetProfile(selected.type) || selected.type === 'fused_elec_object') return mission.targetId === selected.id
     if (selected.type === 'airport') return mission.origin === selected.id || mission.destination === selected.id
     if (selected.type === 'active_area') return mission.areaId === selected.id
-    if (selected.type === 'main_route') return mission.routeId === selected.id
+    if (selected.type === 'main_route') {
+      return mission.routeId === selected.id || (selected.templateRouteId && mission.routeId === selected.templateRouteId)
+    }
     return false
   }
   function query(selected, days = 30, month = '') {
@@ -175,7 +243,11 @@
     }
     const rows = selected.type === 'radar_object' ? radarObservations.get(selected.id) || []
       : selected.type === 'fused_elec_object' ? fusedObservations.get(selected.id) || [] : missions
-    return rows.filter(m => m.start >= from && m.start <= to && matches(m, selected))
+    const filtered = rows.filter(m => m.start >= from && m.start <= to && matches(m, selected))
+    if (selected.type === 'main_route' && selected.publishedFromIntel) {
+      return filtered.map(m => ({ ...m, routeId: selected.id, areaId: selected.areaId || m.areaId }))
+    }
+    return filtered
   }
   function track(mission) {
     if (!mission) return []
@@ -765,7 +837,38 @@
         ? `${linkedTasks.length} 项（最新：${latestTask.name} · ${latestTask.timeRangeText}）`
         : '暂无关联任务'
       const deviations = [...ctx.deviations].sort((a, b) => a - b)
-      return [['主航线 ID', selected.id], ['主航线名称', selected.name], ['航线归口', selected.category || '任务航线'], ['关联分析任务', taskSummary], ['融合轨迹条数', rows.length], ['主航线点数', ctx.points.length], ['参与融合原始点最早时间', rows.length ? stamp(rows[0].start) : '暂无轨迹'], ['参与融合原始点最晚时间', latest ? stamp(latest.end) : '暂无轨迹'], ['平均偏离', deviations.length ? (deviations.reduce((a, b) => a + b, 0) / deviations.length).toFixed(1) + ' m' : '暂无轨迹'], ['95分位偏离', deviations.length ? deviations[Math.ceil(deviations.length * .95) - 1] + ' m' : '暂无轨迹'], ['起飞机场', entity(selected.origin).name], ['降落机场', entity(selected.destination).name], ['关联任务区域', entity(selected.areaId).name], ['融合口径', '同航线成员航迹按进度重采样为50点并求中心线均值；横向偏离按原始点到中心线对应点距离计算。'], ['备注', '航速统一换算为千米/时（km/h），高度与横向偏离单位为米（m）。'], ...common]
+      const areaLabel = selected.relatedAreaName && selected.relatedAreaName !== '—'
+        ? selected.relatedAreaName
+        : (entity(selected.areaId)?.name || '—')
+      const originLabel = selected.originName || entity(selected.origin)?.name || '—'
+      const destLabel = selected.destinationName || entity(selected.destination)?.name || '—'
+      const baseAttrs = [
+        ['主航线 ID', selected.id],
+        ...(selected.routeCode ? [['聚类航线编号', selected.routeCode]] : []),
+        ['主航线名称', selected.name],
+        ['航线归口', selected.category || '任务航线'],
+        ['关联区域', areaLabel],
+        ...(selected.useCount ? [['统计使用频次', `${selected.useCount} 次`]] : []),
+        ['关联分析任务', taskSummary],
+        ['融合轨迹条数', selected.publishedFromIntel && selected.sampleCount ? selected.sampleCount : rows.length],
+        ['主航线点数', selected.publishedFromIntel && selected.coords?.length ? selected.coords.length : ctx.points.length],
+        ['参与融合原始点最早时间', rows.length ? stamp(rows[0].start) : '暂无轨迹'],
+        ['参与融合原始点最晚时间', latest ? stamp(latest.end) : '暂无轨迹'],
+        ['平均偏离', deviations.length ? (deviations.reduce((a, b) => a + b, 0) / deviations.length).toFixed(1) + ' m' : '暂无轨迹'],
+        ['95分位偏离', deviations.length ? deviations[Math.ceil(deviations.length * .95) - 1] + ' m' : '暂无轨迹'],
+        ['起飞机场 / 起点', originLabel],
+        ['降落机场 / 终点', destLabel],
+        ['融合口径', '同航线成员航迹按进度重采样为50点并求中心线均值；横向偏离按原始点到中心线对应点距离计算。'],
+        ['备注', selected.note || '航速统一换算为千米/时（km/h），高度与横向偏离单位为米（m）。'],
+      ]
+      if (selected.publishedFromIntel) {
+        return [
+          ...baseAttrs,
+          ['数据来源', selected.source || '情报分析 · 主要航线聚类'],
+          ['发布入库时间', selected.publishedAt || stamp(selected.savedAt)],
+        ]
+      }
+      return [...baseAttrs, ...common]
     }
     return []
   }
@@ -2518,20 +2621,49 @@
     }
   }
 
+  function resampleRoutePolyline(coords, count = 50) {
+    if (!Array.isArray(coords) || coords.length < 2) return null
+    const clean = coords
+      .map(pt => [Number(pt[0]), Number(pt[1])])
+      .filter(pt => Number.isFinite(pt[0]) && Number.isFinite(pt[1]))
+    if (clean.length < 2) return null
+    const segs = [0]
+    let totalLen = 0
+    for (let i = 1; i < clean.length; i++) {
+      totalLen += Math.hypot(clean[i][0] - clean[i - 1][0], clean[i][1] - clean[i - 1][1])
+      segs.push(totalLen)
+    }
+    if (totalLen <= 0) return null
+    return Array.from({ length: count }, (_, idx) => {
+      const target = (idx / Math.max(1, count - 1)) * totalLen
+      let s = 0
+      while (s < segs.length - 2 && segs[s + 1] < target) s += 1
+      const span = segs[s + 1] - segs[s]
+      const f = span > 0 ? (target - segs[s]) / span : 0
+      const a = clean[s], b = clean[s + 1]
+      return [+(a[0] + (b[0] - a[0]) * f).toFixed(5), +(a[1] + (b[1] - a[1]) * f).toFixed(5)]
+    })
+  }
   function routeAnalysisTasks(selected) {
     const resolved = entity(selected?.id) || selected
     const routeCat = resolved?.category || '任务航线'
     const allCompleted = loadCompletedIntelTasks('route')
     const matched = allCompleted.filter(task => {
+      if (resolved?.sourceTaskId && task.id === resolved.sourceTaskId) return true
       const cats = task?.params?.routeCategories
       if (!Array.isArray(cats) || !cats.length) return true
       return cats.includes(routeCat)
     })
-    const effective = matched.length ? matched : [allCompleted[0] || DEFAULT_INTEL_ANALYSIS_TASKS.route[0]]
+    let effective = matched.length ? [...matched] : [allCompleted[0] || DEFAULT_INTEL_ANALYSIS_TASKS.route[0]]
+    if (resolved?.sourceTaskId) {
+      effective.sort((a, b) => Number(b.id === resolved.sourceTaskId) - Number(a.id === resolved.sourceTaskId))
+    }
     return effective.map((task, idx) => formatIntelTaskRecord(task, 'route', { isLatest: idx === 0 }))
   }
   function buildTaskScopedRouteTracks(resolved, activeTask) {
-    const basePool = missions.filter(m => m.routeId === resolved.id)
+    const baseRouteId = resolved.templateRouteId || resolved.id
+    const basePool = missions.filter(m => m.routeId === baseRouteId)
+    const publishedCenterline = resolved.publishedFromIntel ? resampleRoutePolyline(resolved.coords, 50) : null
     const [fromMs, toMs] = activeTask.range
     const seed = taskStringHash(`${resolved.id}:${activeTask.id}`)
     const wantsFighterOnly =
@@ -2620,8 +2752,13 @@
         const arch = Math.sin(progress * Math.PI) // 两端机场保持 0 偏移，中段反映不同任务聚类中心线微移
         const lateralWave = Math.sin(i * 0.45 + orig.quality + (seed % 11)) * 0.002 * (spreadScale - 1)
         const lateralWaveY = Math.cos(i * 0.4 + orig.quality + (seed % 7)) * 0.0018 * (spreadScale - 1)
-        const lon = +(pt.lon + arch * (corridorLonDrift + lateralWave)).toFixed(5)
-        const lat = +(pt.lat + arch * (corridorLatDrift + lateralWaveY)).toFixed(5)
+        const centerPt = publishedCenterline?.[i]
+        const baseLon = centerPt ? centerPt[0] : pt.lon
+        const baseLat = centerPt ? centerPt[1] : pt.lat
+        const memberSpreadLon = centerPt ? Math.sin(i * 0.35 + idx * 1.3 + orig.quality) * 0.008 : 0
+        const memberSpreadLat = centerPt ? Math.cos(i * 0.31 + idx * 1.1 + orig.quality) * 0.007 : 0
+        const lon = +(baseLon + arch * (corridorLonDrift + lateralWave + memberSpreadLon)).toFixed(5)
+        const lat = +(baseLat + arch * (corridorLatDrift + lateralWaveY + memberSpreadLat)).toFixed(5)
         const height = Math.max(380, Math.round(pt.height + arch * heightBias))
         const speed = Math.max(110, Math.round(pt.speed + arch * speedBiasKt))
         const time = start + progress * (endMs - start)
@@ -2849,5 +2986,5 @@
       ],
     }
   }
-  global.KnowledgeArchiveData = { models, countries, airports, areas, routes, targets, commTargets, commNets, fusedTargets, missions, entity, observation, query, context, yearContext, statusYears, track, hasTargetProfile, hasTargetStatus, targetProfile, fusedProfile, targetStatus, analyzeTrack, communicationHistory, commNetProfessionalDataset, commNetEvents, commTargetByNumber, fusedTargetByCommId, fusedTargetForCommMember, radarProfessionalDataset, commProfessionalDataset, fusedProfessionalDataset, fusedActivitySummary, INTEL_REALTIME_ID, INTEL_FOLLOW_TOP_ID, airportAnalysisTasks, airportProfessionalDataset, areaAnalysisTasks, areaTimeAnalysisTasks, areaProfessionalDataset, areaTimeProfessionalDataset, routeAnalysisTasks, routeProfessionalDataset, UNKNOWN_AIRPORT_LABEL, attributes, controls, summary, countBy, sum, histogram, dwell, iso, stamp, aggregateTime, dayRange, statusDims, status, asOf: iso(end), provenance: '业务演示 · 多源训练场景集（非实际活动记录）' }
+  global.KnowledgeArchiveData = { KB_PUBLISHED_ROUTES_KEY, listPublishedMainRoutes, models, countries, airports, areas, routes, targets, commTargets, commNets, fusedTargets, missions, entity, observation, query, context, yearContext, statusYears, track, hasTargetProfile, hasTargetStatus, targetProfile, fusedProfile, targetStatus, analyzeTrack, communicationHistory, commNetProfessionalDataset, commNetEvents, commTargetByNumber, fusedTargetByCommId, fusedTargetForCommMember, radarProfessionalDataset, commProfessionalDataset, fusedProfessionalDataset, fusedActivitySummary, INTEL_REALTIME_ID, INTEL_FOLLOW_TOP_ID, airportAnalysisTasks, airportProfessionalDataset, areaAnalysisTasks, areaTimeAnalysisTasks, areaProfessionalDataset, areaTimeProfessionalDataset, routeAnalysisTasks, routeProfessionalDataset, UNKNOWN_AIRPORT_LABEL, attributes, controls, summary, countBy, sum, histogram, dwell, iso, stamp, aggregateTime, dayRange, statusDims, status, asOf: iso(end), provenance: '业务演示 · 多源训练场景集（非实际活动记录）' }
 })(globalThis)

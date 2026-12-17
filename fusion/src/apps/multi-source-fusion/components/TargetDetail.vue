@@ -62,7 +62,7 @@
           <div v-if="record.inference?.candidates?.length" class="candidate-list">
             <div class="candidate-header">
               <span>开源情报库装备-载荷匹配 Top-3 候选推荐</span>
-              <small v-if="mode !== 'history'">分析员可一键确认候选型号或自行输入目标型号并同步至实时综合态势</small>
+              <small v-if="mode !== 'history'">分析员可一键确认候选型号或自行输入目标型号并同步至融合地图</small>
             </div>
             <div
               v-for="(cand, idx) in record.inference.candidates"
@@ -178,7 +178,7 @@
             {{
               mode === 'history'
                 ? $t('multiSourceFusion.historyReadonlyNote')
-                : '确认或标记失效后将实时同步至「实时综合态势」。'
+                : '确认或标记失效后将实时同步至「融合地图」。'
             }}
           </p>
         </section>
@@ -280,7 +280,7 @@ const adoptModel = async (cand) => {
     })
     record.value = updated
     emit('state-changed', updated)
-    ElMessage.success(`已人工确认型号 ${cand.model} 并同步至实时综合态势`)
+    ElMessage.success(`已人工确认型号 ${cand.model} 并同步至融合地图`)
   } catch (cause) {
     ElMessage.error(cause.message || '型号确认失败')
   } finally {
@@ -303,7 +303,7 @@ const submitCustomModel = async () => {
     record.value = updated
     customModelInput.value = ''
     emit('state-changed', updated)
-    ElMessage.success(`已手动确认型号 ${cleanModel} 并同步至实时综合态势`)
+    ElMessage.success(`已手动确认型号 ${cleanModel} 并同步至融合地图`)
   } catch (cause) {
     ElMessage.error(cause.message || '型号确认失败')
   } finally {

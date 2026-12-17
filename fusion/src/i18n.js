@@ -262,7 +262,7 @@ export const zhCN = {
     },
     sourcesMenu: '实时侦察',
     resultsMenu: '融合目标',
-    situationMenu: '实时态势',
+    situationMenu: '融合地图',
     portal: '统一门户',
     returnPortal: '门户',
     collapseMenu: '收起菜单',
@@ -278,7 +278,7 @@ export const zhCN = {
     collapseTrend: '收起吞吐趋势',
     resultTitle: '融合结果',
     resultDescription: '查看融合目标本体、来源成员关系、融合轨迹状态模型与融合识别状态模型',
-    situationTitle: '实时综合态势',
+    situationTitle: '融合地图',
     sampleData: '示例数据',
     sourceTotal: '来源对象总数',
     targetTotal: '融合目标总数',
@@ -538,7 +538,7 @@ export const zhCN = {
       overview:
         '当前接入 {sources} 个来源对象，其中 {bound} 个已参与融合；\n融合目标共 {targets} 个。\n现有 {anomalyTargets} 个目标存在异常（合计 {anomalyTotal} 起），待处置告警 {alerts} 条。',
       anomaly:
-        '当前共检测到 {total} 起异常，主要集中在：{detail}。\n可在“实时综合态势”页右下角的融合提示浮窗定位对应目标。',
+        '当前共检测到 {total} 起异常，主要集中在：{detail}。\n可在“融合地图”页右下角的融合提示浮窗定位对应目标。',
       anomalyEmpty: '当前未检测到异常，目标状态平稳。',
       channels: '各接入通道情况：\n{detail}\n“多源对象查看”页可直接点击统计卡片筛选对应对象。',
       usage:

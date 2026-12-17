@@ -10,21 +10,39 @@
     </a>
     <div class="side-bar-rule" aria-hidden="true"></div>
 
-    <nav class="side-bar-nav" aria-label="分析任务分类导航">
+    <nav class="side-bar-nav" aria-label="情报分析挖掘与目标融合导航">
+      <div class="nav-group-label" aria-hidden="true">分析挖掘</div>
       <button
         v-for="item in navItems"
         :key="item.key || 'all'"
         type="button"
         class="nav-item"
-        :class="{ 'is-active': activeKey === item.key }"
+        :class="{ 'is-active': !isFusionRoute && activeKey === item.key }"
         :style="{ '--nav-accent': item.color }"
-        :aria-current="activeKey === item.key ? 'page' : undefined"
+        :aria-current="!isFusionRoute && activeKey === item.key ? 'page' : undefined"
         :title="item.tip"
         @click="handleSelectType(item.key)"
       >
         <i class="iconfont" :class="item.icon"></i>
         <span>{{ item.label }}</span>
         <em v-if="item.count > 0" class="nav-badge">{{ item.count }}</em>
+      </button>
+
+      <div class="nav-group-divider" aria-hidden="true"></div>
+      <div class="nav-group-label" aria-hidden="true">目标融合</div>
+      <button
+        v-for="item in fusionItems"
+        :key="item.routeName"
+        type="button"
+        class="nav-item"
+        :class="{ 'is-active': route.name === item.routeName }"
+        :style="{ '--nav-accent': item.color }"
+        :aria-current="route.name === item.routeName ? 'page' : undefined"
+        :title="item.tip"
+        @click="handleSelectFusion(item.routeName)"
+      >
+        <i class="iconfont" :class="item.icon"></i>
+        <span>{{ item.label }}</span>
       </button>
     </nav>
 
@@ -40,12 +58,39 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { appStore } from '@/store'
 import { TASK_TYPES, taskStore } from '@/apps/intel-production/store/tasks.js'
 import systemLogo from '../../../src/static/image/system-logo.png'
 
+const route = useRoute()
 const router = useRouter()
+
+const fusionItems = [
+  {
+    routeName: 'fusionSources',
+    label: '多源对象',
+    tip: '多源对象查看：查看雷达辐射源、通信目标、雷达探测目标等来源对象',
+    icon: 'icon-data-source',
+    color: '#64b8ff',
+  },
+  {
+    routeName: 'fusionResults',
+    label: '融合结果',
+    tip: '融合结果：查看融合目标、来源成员、轨迹与载荷推理型号',
+    icon: 'icon-pipeline',
+    color: '#17c7bb',
+  },
+  {
+    routeName: 'fusionSituation',
+    label: '融合地图',
+    tip: '融合地图：融合目标与未融对象的地图展示与航迹回放',
+    icon: 'icon-gis-service',
+    color: '#7e5cf3',
+  },
+]
+
+const isFusionRoute = computed(() => route.meta?.group === 'fusion')
 
 const countByType = computed(() => {
   const map = {}
@@ -85,10 +130,20 @@ const activeKey = computed(() => {
 const handleSelectType = (typeKey) => {
   taskStore.activeType = typeKey
   taskStore.activeTaskId = ''
-  router.replace({
+  const target = {
     name: 'taskCenter',
     query: typeKey ? { type: typeKey } : {},
-  })
+  }
+  if (isFusionRoute.value) {
+    router.push(target)
+  } else {
+    router.replace(target)
+  }
+}
+
+const handleSelectFusion = (routeName) => {
+  if (route.name === routeName) return
+  router.push({ name: routeName })
 }
 </script>
 
@@ -147,6 +202,26 @@ const handleSelectType = (typeKey) => {
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+.nav-group-label {
+  width: 100%;
+  padding: 2px 0;
+  color: #5f7691;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.nav-group-divider {
+  width: 44px;
+  height: 1px;
+  margin: 6px auto 4px;
+  background: var(--custom-border-color-light);
+  flex-shrink: 0;
 }
 
 .nav-item {
@@ -260,6 +335,14 @@ const handleSelectType = (typeKey) => {
     gap: 6px;
     overflow-x: auto;
     overflow-y: hidden;
+  }
+  .nav-group-label {
+    display: none;
+  }
+  .nav-group-divider {
+    width: 1px;
+    height: 32px;
+    margin: auto 4px;
   }
   .nav-item {
     width: 82px;

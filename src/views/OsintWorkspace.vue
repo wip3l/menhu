@@ -895,7 +895,7 @@ function handleSubmitExport({ mode, tabs, format, count, sizeMb }) {
         <img :src="systemLogo" alt="情报分析与智能辅助系统标志" width="42" height="42" />
       </button>
       <div class="side-rule"></div>
-      <nav class="side-nav" aria-label="开源情报分析系统模块">
+      <nav class="side-nav" aria-label="情报数据服务模块">
         <button
           v-for="item in nav"
           :key="item.key"

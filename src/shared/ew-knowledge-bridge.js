@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
   INTEL_BASELINES: 'ew_portal_shared_intel_baselines_v2',
   INTEL_AREAS: 'ew_portal_shared_intel_areas_v1',
   INTEL_ROUTES: 'ew_portal_shared_intel_routes_v1',
+  KB_PUBLISHED_ROUTES: 'ew_portal_kb_published_routes_v1',
   INTEL_UNIFIED_TASKS: 'ew_intel_unified_tasks_v2',
   FRIENDLY_DEFENSE: 'ew_portal_shared_friendly_defense_v4',
 }
@@ -1599,6 +1600,98 @@ export function saveSharedIntelRoutes(routes) {
   } catch {
     // ignore
   }
+}
+
+function formatNowTimestamp() {
+  const d = new Date()
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+export function getPublishedKnowledgeRoutes() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.KB_PUBLISHED_ROUTES)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) return parsed
+    }
+  } catch {
+    // ignore
+  }
+  return []
+}
+
+export function publishRouteToKnowledgeBase(routePayload) {
+  const list = getPublishedKnowledgeRoutes()
+  const routeCode = String(routePayload.routeCode || routePayload.id || `RT-${Date.now().toString().slice(-4)}`).trim()
+  const kbId = String(routePayload.kbId || `main_route-${routeCode}`)
+  const nowText = routePayload.publishedAt || formatNowTimestamp()
+  const savedAt = Number(routePayload.savedAt) || Date.now()
+  const coords = Array.isArray(routePayload.coords)
+    ? routePayload.coords.map((pt) => [Number(pt[0]), Number(pt[1])]).filter((pt) => Number.isFinite(pt[0]) && Number.isFinite(pt[1]))
+    : []
+
+  const record = {
+    id: kbId,
+    routeCode,
+    name: String(routePayload.name || routeCode).trim(),
+    category: routePayload.category || '任务航线',
+    color: routePayload.color || '#64b8ff',
+    relatedAreaId: routePayload.relatedAreaId || '',
+    relatedAreaName: routePayload.relatedAreaName || '—',
+    from: routePayload.from || '',
+    to: routePayload.to || '',
+    originName: routePayload.originName || '',
+    destinationName: routePayload.destinationName || '',
+    coords,
+    useCount: Number(routePayload.useCount) || 0,
+    sampleCount: Number(routePayload.sampleCount) || Math.max(12, Math.round((Number(routePayload.useCount) || 24) * 0.72)),
+    targetCount: Number(routePayload.targetCount) || 10,
+    distance: Number(routePayload.distance) || 0,
+    typicalModels: Array.isArray(routePayload.typicalModels) ? routePayload.typicalModels.filter(Boolean) : [],
+    sourceTaskId: routePayload.sourceTaskId || '',
+    sourceTaskName: routePayload.sourceTaskName || '主要航线分析',
+    sourceTimeRange: Array.isArray(routePayload.sourceTimeRange) ? routePayload.sourceTimeRange : [],
+    note: String(routePayload.note || '').trim(),
+    source: routePayload.source || '情报分析 · 主要航线聚类',
+    publishedAt: nowText,
+    savedAt,
+  }
+
+  const next = list.filter((item) => item.id !== record.id && item.routeCode !== record.routeCode)
+  next.unshift(record)
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.KB_PUBLISHED_ROUTES, JSON.stringify(next))
+  } catch {
+    // ignore
+  }
+
+  // 同步写入共享主航线列表，支撑跨子系统态势叠加与引用
+  const sharedRoutes = getSharedIntelRoutes()
+  const sharedItem = {
+    id: routeCode,
+    name: record.name,
+    category: record.category,
+    color: record.color,
+    coords: record.coords,
+    useCount: record.useCount,
+    typicalModels: record.typicalModels,
+    targetAreaId: record.relatedAreaId,
+    relatedAreaName: record.relatedAreaName,
+    sourceTaskId: record.sourceTaskId,
+    sourceTaskName: record.sourceTaskName,
+    note: record.note || `已发布入情报知识库（${record.publishedAt}）`,
+    publishedToKb: true,
+    kbId: record.id,
+    publishedAt: record.publishedAt,
+    visible: true,
+  }
+  const sIdx = sharedRoutes.findIndex((item) => item.id === sharedItem.id)
+  if (sIdx >= 0) sharedRoutes[sIdx] = { ...sharedRoutes[sIdx], ...sharedItem }
+  else sharedRoutes.unshift(sharedItem)
+  saveSharedIntelRoutes(sharedRoutes)
+
+  return record
 }
 
 // ---------- 5. qbcl 我情设备部署与威胁评估/意图预测引擎（子系统 4 核心） ----------

@@ -1582,7 +1582,7 @@
       ? `<optgroup label="关联起降分析任务">${taskOpts}</optgroup><optgroup label="实时监测"><option value="${esc(D.INTEL_REALTIME_ID)}"${selectedVal === D.INTEL_REALTIME_ID ? ' selected' : ''}>实时滚动统计（自定义口径）</option></optgroup>`
       : `<option value="${esc(D.INTEL_REALTIME_ID)}" selected>实时滚动统计（自定义口径）</option>`
     const sourceLink = activeTask?.sourceUrl
-      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报综合与分析系统中查看「${esc(activeTask.name)}」起降分析结果">查看源分析任务 ↗</a>`
+      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报分析挖掘中查看「${esc(activeTask.name)}」起降分析结果">查看源分析任务 ↗</a>`
       : ''
     return `<div class="rt-task-controls">
       <label class="rt-task-picker is-ap">
@@ -1841,7 +1841,7 @@
       ? `<optgroup label="关联区域活动分析任务">${taskOpts}</optgroup><optgroup label="实时监测"><option value="${esc(D.INTEL_REALTIME_ID)}"${selectedVal === D.INTEL_REALTIME_ID ? ' selected' : ''}>实时滚动统计（自定义口径）</option></optgroup>`
       : `<option value="${esc(D.INTEL_REALTIME_ID)}" selected>实时滚动统计（自定义口径）</option>`
     const sourceLink = activeTask?.sourceUrl
-      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报综合与分析系统中查看「${esc(activeTask.name)}」分析结果">查看源分析任务 ↗</a>`
+      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报分析挖掘中查看「${esc(activeTask.name)}」分析结果">查看源分析任务 ↗</a>`
       : ''
     return `<div class="rt-task-controls">
       <label class="rt-task-picker is-area">
@@ -1863,7 +1863,7 @@
       ? `<optgroup label="关联时间规律分析任务">${taskOpts}</optgroup><optgroup label="联动口径"><option value="${esc(D.INTEL_FOLLOW_TOP_ID)}"${selectedVal === D.INTEL_FOLLOW_TOP_ID ? ' selected' : ''}>跟随顶部区域口径（同步统计）</option></optgroup>`
       : `<option value="${esc(D.INTEL_FOLLOW_TOP_ID)}" selected>跟随顶部区域口径（同步统计）</option>`
     const sourceLink = activeTask?.sourceUrl
-      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报综合与分析系统中查看「${esc(activeTask.name)}」时间规律分析结果">查看源分析任务 ↗</a>`
+      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报分析挖掘中查看「${esc(activeTask.name)}」时间规律分析结果">查看源分析任务 ↗</a>`
       : ''
     return `<div class="rt-task-controls area-time-controls" data-area-time-controls>
       <label class="rt-task-picker is-time">
@@ -2189,7 +2189,7 @@
       return `<option value="${esc(task.id)}"${task.id === activeTask?.id ? ' selected' : ''}>${esc(label)}</option>`
     }).join('')
     const sourceLink = activeTask?.sourceUrl
-      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报综合与分析系统中查看「${esc(activeTask.name)}」完整聚类分析结果">查看源分析任务 ↗</a>`
+      ? `<a class="ua-quiet rt-task-source-link" href="${esc(activeTask.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="在情报分析挖掘中查看「${esc(activeTask.name)}」完整聚类分析结果">查看源分析任务 ↗</a>`
       : ''
     return `<div class="rt-task-controls">
       <label class="rt-task-picker">

@@ -1,5 +1,6 @@
-// 语言包(与参考系统同构,仅保留本原型使用的命名空间)
+// 语言包(与参考系统同构,合并情报分析挖掘与目标跟踪多源融合命名空间)
 import { createI18n } from 'vue-i18n'
+import { zhCN as fusionZhCN } from '../../fusion/src/i18n.js'
 
 export const zhCN = {
   intelProduction: {
@@ -127,7 +128,7 @@ export const zhCN = {
     },
   },
   info: {
-    appName: '情报综合与分析系统',
+    appName: '情报分析挖掘',
   },
 }
 
@@ -258,7 +259,7 @@ export const enUS = {
     },
   },
   info: {
-    appName: 'Integrated Intelligence Analysis System',
+    appName: 'Intelligence Analysis & Mining',
   },
 }
 
@@ -272,6 +273,11 @@ import { zh as commNetworksZh, en as commNetworksEn } from './apps/intel-product
 import { zh as comprehensiveZh, en as comprehensiveEn } from './apps/intel-production/i18n/messages.comprehensive.js'
 import { zh as facilityZh, en as facilityEn } from './apps/intel-production/i18n/messages.facility.js'
 import { zh as sharedZh, en as sharedEn } from './apps/intel-production/i18n/messages.shared.js'
+
+zhCN.multiSourceFusion = fusionZhCN.multiSourceFusion
+zhCN.message = fusionZhCN.message
+enUS.multiSourceFusion = fusionZhCN.multiSourceFusion
+enUS.message = fusionZhCN.message
 
 zhCN.intelProduction.views = {
   timePatterns: timePatternsZh,

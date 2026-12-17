@@ -24,6 +24,10 @@ const areaType = types.find(type => type.id === 'active_area')
 const baseAreaCount = areaType.count
 let localTaskAreas = []
 
+const routeType = types.find(type => type.id === 'main_route')
+const baseRouteCount = routeType.count
+let localPublishedRoutes = []
+
 function syncTaskAreaCatalog() {
   const updated = globalThis.KnowledgeTaskAreas.list()
   if (JSON.stringify(updated) === JSON.stringify(localTaskAreas)) return false
@@ -34,9 +38,21 @@ function syncTaskAreaCatalog() {
   return true
 }
 
+function syncPublishedRouteCatalog() {
+  const updated = globalThis.KnowledgeArchiveData?.listPublishedMainRoutes?.() || []
+  if (JSON.stringify(updated) === JSON.stringify(localPublishedRoutes)) return false
+  total += updated.length - localPublishedRoutes.length
+  localPublishedRoutes = updated
+  routeType.count = baseRouteCount + updated.length
+  recordCache.delete(routeType.id)
+  return true
+}
+
 function refreshTaskAreaCatalog() {
-  if (!syncTaskAreaCatalog()) return
-  if (state.type.id === areaType.id) render()
+  const areaChanged = syncTaskAreaCatalog()
+  const routeChanged = syncPublishedRouteCatalog()
+  if (!areaChanged && !routeChanged) return
+  if ((areaChanged && state.type.id === areaType.id) || (routeChanged && state.type.id === routeType.id)) render()
   else {
     document.getElementById('catalog-total').textContent = `${types.length} 类 · ${number(total)} 个对象`
     renderTypes()
@@ -53,7 +69,8 @@ function records(t) {
       registration: target.registration, icaoAddress: target.address,
     }))
   }
-  const list = Array.from({ length: t.id === areaType.id ? baseAreaCount : t.count }, (_, i) => {
+  const baseLength = t.id === areaType.id ? baseAreaCount : t.id === routeType.id ? baseRouteCount : t.count
+  const list = Array.from({ length: baseLength }, (_, i) => {
     const r = { id: `${t.id}-${String(i + 1).padStart(4, '0')}`, name: t.id === 'main_route' ? routeNames[i] : i === 0 && firstNames[t.id] ? firstNames[t.id] : `${t.name} · ${String(i + 1).padStart(3, '0')}`, type: t.id, kind: '示例对象', relations: [8, 12, 6, 15, 4, 9, 7][i % 7], status: i % 4 === 2 ? '待核验' : '已校验', source: i % 3 === 1 ? '演示数据集 B' : '演示数据集 A', date: `2026-10-${String(28 - i % 12).padStart(2, '0')}` }
     schemaOf(t).forEach(([, values], index) => { r[`field${index + 1}`] = values[i % values.length] })
     const business = globalThis.KnowledgeArchiveData?.summary(t.id, i)
@@ -63,6 +80,21 @@ function records(t) {
     }
     return r
   })
+  if (t.id === routeType.id) {
+    return [...localPublishedRoutes.map(route => ({
+      id: route.id,
+      name: route.name,
+      type: t.id,
+      kind: '聚类发布主航线',
+      relations: 6,
+      status: '已校验',
+      source: route.source || '情报分析 · 主要航线聚类',
+      date: (route.publishedAt || '').slice(0, 10) || globalThis.KnowledgeArchiveData.iso(route.savedAt),
+      field1: route.category || '任务航线',
+      field2: route.sampleCount || 24,
+      field3: route.coords?.length || 50,
+    })), ...list]
+  }
   if (t.id !== areaType.id) return list
   return [...localTaskAreas.map(area => ({
     id: area.id, name: area.name, type: t.id, kind: '已入库任务区', relations: 1, status: '已校验',
@@ -98,10 +130,14 @@ window.addEventListener('message', event => {
   })
 })
 window.addEventListener('storage', event => {
-  if (event.key === null || event.key.startsWith(globalThis.KnowledgeTaskAreas.storagePrefix)) refreshTaskAreaCatalog()
+  const routeKey = globalThis.KnowledgeArchiveData?.KB_PUBLISHED_ROUTES_KEY
+  if (event.key === null || event.key.startsWith(globalThis.KnowledgeTaskAreas.storagePrefix) || (routeKey && event.key === routeKey)) {
+    refreshTaskAreaCatalog()
+  }
 })
 
 syncTaskAreaCatalog()
+syncPublishedRouteCatalog()
 const params = new URLSearchParams(location.search)
 if (params.get('embedded') === '1') {
   document.documentElement.classList.add('is-embedded')

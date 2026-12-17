@@ -156,10 +156,41 @@ export interface SharedIntelRoute {
   useCount: number
   typicalModels?: string[]
   targetAreaId?: string
+  relatedAreaName?: string
   sourceTaskId?: string
   sourceTaskName?: string
   note?: string
+  publishedToKb?: boolean
+  kbId?: string
+  publishedAt?: string
   visible: boolean
+}
+
+export interface PublishedKnowledgeRoute {
+  id: string
+  routeCode: string
+  name: string
+  category: '入航线' | '任务航线' | '出航线' | string
+  color: string
+  relatedAreaId: string
+  relatedAreaName: string
+  from: string
+  to: string
+  originName: string
+  destinationName: string
+  coords: [number, number][]
+  useCount: number
+  sampleCount: number
+  targetCount: number
+  distance: number
+  typicalModels: string[]
+  sourceTaskId: string
+  sourceTaskName: string
+  sourceTimeRange: string[]
+  note: string
+  source: string
+  publishedAt: string
+  savedAt: number
 }
 
 export interface FriendlyDefenseAsset {
@@ -227,6 +258,7 @@ export declare const STORAGE_KEYS: {
   INTEL_BASELINES: string
   INTEL_AREAS: string
   INTEL_ROUTES: string
+  KB_PUBLISHED_ROUTES: string
   INTEL_UNIFIED_TASKS: string
   FRIENDLY_DEFENSE: string
 }
@@ -253,6 +285,8 @@ export declare function getSharedIntelAreas(): SharedIntelArea[]
 export declare function saveSharedIntelAreas(areas: SharedIntelArea[]): void
 export declare function getSharedIntelRoutes(): SharedIntelRoute[]
 export declare function saveSharedIntelRoutes(routes: SharedIntelRoute[]): void
+export declare function getPublishedKnowledgeRoutes(): PublishedKnowledgeRoute[]
+export declare function publishRouteToKnowledgeBase(routePayload: Partial<PublishedKnowledgeRoute> & { kbId?: string }): PublishedKnowledgeRoute
 export declare function getSharedFriendlyDefense(): FriendlyDefenseConfig
 export declare function saveSharedFriendlyDefense(config: FriendlyDefenseConfig): void
 export declare function getSharedDatasources(): Array<{

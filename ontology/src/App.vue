@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="ont-shell">
     <!-- 最左侧 78px 主导轨（与开源情报 / 目标跟踪 / 情报综合子系统保持完全一致） -->
-    <aside class="ont-rail" aria-label="知识体系主导航">
+    <aside class="ont-rail" aria-label="电子对抗知识体系主导航">
       <a class="ont-rail-brand" href="../" title="返回门户首页" aria-label="返回门户首页">
         <img :src="systemLogo" alt="情报分析与智能辅助系统标志" />
       </a>
@@ -284,7 +284,7 @@ onBeforeUnmount(() => {
     </aside>
 
     <!-- 知识体系二级侧栏（还原 8081 本体领域选择 + 本体信息 + 本体智能体） -->
-    <aside v-if="activeRail === 'knowledge'" class="ont-subside" aria-label="知识体系本体导航">
+    <aside v-if="activeRail === 'knowledge'" class="ont-subside" aria-label="电子对抗知识体系本体导航">
       <div class="ont-domain-box">
         <div class="ont-domain-head">
           <span>本体领域</span>

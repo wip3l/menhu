@@ -16,6 +16,15 @@ let archiveTimer
 let initializationSent = false
 const LIBRARY_HASH = '#/tools/domain-knowledge'
 
+function readInitialType() {
+  const [, query = ''] = window.location.hash.split('?')
+  return new URLSearchParams(query).get('type') || ''
+}
+const initialType = ref(readInitialType())
+const librarySrc = computed(() =>
+  initialType.value ? `${base}knowledge/index.html?type=${encodeURIComponent(initialType.value)}` : `${base}knowledge/index.html`
+)
+
 function failArchive(error) {
   window.clearTimeout(archiveTimer)
   archiveStatus.value = 'error'
@@ -72,7 +81,7 @@ function returnToLibrary() {
 }
 function closeArchive() {
   if (archive.value?.fromReconnaissance) {
-    window.location.replace('./fusion/#/multi-source-fusion/sources')
+    window.location.replace('./intel/#/multi-source-fusion/sources')
     return
   }
   if (window.history.state?.knowledgeArchive) window.history.back()
@@ -83,6 +92,9 @@ function closeArchive() {
 }
 function onHistory() {
   const [path, query] = window.location.hash.split('?')
+  if (path !== KNOWLEDGE_ARCHIVE_HASH) {
+    initialType.value = new URLSearchParams(query).get('type') || ''
+  }
   if (path === KNOWLEDGE_ARCHIVE_HASH) {
     const targetId = new URLSearchParams(query).get('target')
     if (archive.value && (!targetId || archive.value.record.id === targetId)) return
@@ -115,7 +127,7 @@ onBeforeUnmount(() => {
 <template>
   <main class="knowledge-workspace">
     <div v-show="!archive" class="kw-frame-wrap">
-      <iframe ref="libraryFrame" :src="`${base}knowledge/index.html`" title="情报知识库" class="knowledge-frame" />
+      <iframe ref="libraryFrame" :key="librarySrc" :src="librarySrc" title="情报知识库" class="knowledge-frame" />
     </div>
     <section v-if="archive" :key="`${archive.ontology.id}:${archive.record.id}`" class="archive-workspace" aria-label="完整对象档案">
       <iframe ref="archiveFrame" :src="`${base}knowledge/archive.html?design=final`" title="对象档案：属性、影像及专业视图" class="knowledge-frame" @load="initializeArchive" />

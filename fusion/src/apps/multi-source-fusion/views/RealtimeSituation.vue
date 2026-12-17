@@ -17,7 +17,7 @@
 
           <div class="sidebar-filters">
             <div class="sidebar-filter-heading">
-              <strong>态势统计</strong>
+              <strong>目标统计</strong>
               <button
                 class="stats-collapse"
                 type="button"

@@ -1,18 +1,20 @@
-// 情报综合与分析系统 · 应用状态
+// 情报分析挖掘 · 应用状态
 import { reactive, watch } from 'vue'
 import router from '@/router'
 import { i18n, setLocale } from '@/i18n'
 
 export const appStore = reactive({
-  systemName: '情报综合与分析系统',
+  systemName: '情报分析挖掘',
   lang: i18n.global.locale.value,
   isEn: i18n.global.locale.value === 'en-US',
   theme: 'dark',
   isDark: true,
   curModule: null,
-  // 精简左侧导览：分析任务与监测区域已合并，监测区域随任务配置不再单独维护
   navigationList: [
     { key: 'taskCenter', to: '/intel/tasks', icon: 'icon-task-management', title: '分析任务' },
+    { key: 'fusionSources', to: '/multi-source-fusion/sources', icon: 'icon-data-source', title: '多源对象查看' },
+    { key: 'fusionResults', to: '/multi-source-fusion/results', icon: 'icon-pipeline', title: '融合结果' },
+    { key: 'fusionSituation', to: '/multi-source-fusion/situation', icon: 'icon-gis-service', title: '融合地图' },
   ],
   initApp() {
     watch(

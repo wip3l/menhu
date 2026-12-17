@@ -18,9 +18,9 @@ export const messages = {
     enterSystem: '进入系统',
     systems: {
       trackAnalysis: '目标跟踪与分析系统',
-      intelligenceAnalysis: '情报综合与分析系统',
-      osintAnalysis: '开源情报分析系统',
-      knowledgeSystem: '知识体系',
+      intelligenceAnalysis: '情报分析挖掘',
+      osintAnalysis: '情报数据服务',
+      knowledgeSystem: '电子对抗知识体系',
     },
     toolKicker: '辅助工具',
     toolTitle: '让信息获取更直接',
@@ -28,8 +28,8 @@ export const messages = {
     tools: {
       dataCenter: { name: '数据中心', description: '数据源管理（数据库/文件管理）与数据集成（数据管道/集成日志/调度策略）。' },
       intelligentCenter: { name: '智能中心', description: '进入智能中心，调用五大领域专家智能体。' },
-      intelligentQa: { name: '智能问答', description: '本体绑定 + 深度思考 + 五大场景图表文航迹问答。' },
-      shiftDailyReport: { name: '值班日报', description: '自动汇聚实时告警、围栏越界与重点目标，支持审签与导出。' },
+      intelligentQa: { name: '情报智能问答', description: '本体绑定 + 深度思考 + 五大场景图表文航迹问答。' },
+      shiftDailyReport: { name: '值班日报生成', description: '自动汇聚实时告警、围栏越界与重点目标，支持审签与导出。' },
     },
     agentCenter: {
       back: '返回门户',
@@ -170,9 +170,9 @@ export const messages = {
     enterSystem: 'Open System',
     systems: {
       trackAnalysis: 'Target Tracking and Analysis',
-      intelligenceAnalysis: 'Intelligence Integration and Analysis',
-      osintAnalysis: 'Open Source Intelligence Analysis',
-      knowledgeSystem: 'Knowledge System',
+      intelligenceAnalysis: 'Intelligence Analysis & Mining',
+      osintAnalysis: 'Intelligence Data Services',
+      knowledgeSystem: 'Electronic Warfare Knowledge System',
     },
     toolKicker: 'Smart Tools',
     toolTitle: 'Direct Access to Information',
@@ -180,8 +180,8 @@ export const messages = {
     tools: {
       dataCenter: { name: 'Data Center', description: 'Data sources (databases & files) and data integration (pipelines, logs & schedules).' },
       intelligentCenter: { name: 'Intelligent Center', description: 'Open the center and invoke 5 domain agents.' },
-      intelligentQa: { name: 'Intelligent Q&A', description: 'Ontology-bound deep thinking Q&A with charts, tables and tracks.' },
-      shiftDailyReport: { name: 'Shift Daily Report', description: 'Auto-aggregate live alerts, geofence breaches & export duty briefs.' },
+      intelligentQa: { name: 'Intelligence Smart Q&A', description: 'Ontology-bound deep thinking Q&A with charts, tables and tracks.' },
+      shiftDailyReport: { name: 'Shift Daily Report Generation', description: 'Auto-aggregate live alerts, geofence breaches & export duty briefs.' },
     },
     agentCenter: {
       back: 'Back to Portal',
@@ -322,9 +322,9 @@ export const messages = {
     enterSystem: 'Ouvrir',
     systems: {
       trackAnalysis: 'Suivi & Fusion Multi-Sources',
-      intelligenceAnalysis: 'Analyse & Exploration Minière',
-      osintAnalysis: 'Renseignement Open Source (OSINT)',
-      knowledgeSystem: 'Système d’Ontologie',
+      intelligenceAnalysis: 'Analyse et Exploration du Renseignement',
+      osintAnalysis: 'Services de Données de Renseignement',
+      knowledgeSystem: 'Système de Connaissances GE',
     },
     toolKicker: 'Outils & Socle de Connaissances',
     toolTitle: 'Accès direct aux connaissances',
@@ -332,8 +332,8 @@ export const messages = {
     tools: {
       dataCenter: { name: 'Centre de Données', description: 'Sources de données (bases & fichiers) et intégration (pipelines, journaux & planification).' },
       intelligentCenter: { name: 'Centre d’Agents IA', description: 'Invoquer les 5 agents experts du domaine.' },
-      intelligentQa: { name: 'Questions-Réponses IA', description: 'Réflexion approfondie liée à l’ontologie avec graphiques et pistes.' },
-      shiftDailyReport: { name: 'Rapport Quotidien', description: 'Synthèse automatique des alertes, géofences et export de quart.' },
+      intelligentQa: { name: 'Questions-Réponses de Renseignement', description: 'Réflexion approfondie liée à l’ontologie avec graphiques et pistes.' },
+      shiftDailyReport: { name: 'Génération de Rapport Quotidien', description: 'Synthèse automatique des alertes, géofences et export de quart.' },
     },
     agentCenter: {
       back: 'Retour au portail',

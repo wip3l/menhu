@@ -1,11 +1,9 @@
 export const portalSystems = [
-  // 开源情报分析系统:门户内置本地原型(路由 /systems/osint)
+  // 情报数据服务(技术书 3.1):门户内置本地原型(路由 /systems/osint)
   { id: 'osintAnalysis', route: '/systems/osint' },
-  // 目标跟踪与分析系统:已合入门户(多页入口 /fusion/)
-  { id: 'trackAnalysis', page: './fusion/' },
-  // 情报综合与分析系统:已合入门户(多页入口 /intel/)
+  // 情报分析挖掘(技术书 3.3 + 目标融合):已合入门户(多页入口 /intel/)
   { id: 'intelligenceAnalysis', page: './intel/' },
-  // 知识体系:本地完整本体建模、数据工程与智能体底座(多页入口 /ontology/)
+  // 电子对抗知识体系(技术书 3.2):本地完整本体建模、数据工程与智能体底座(多页入口 /ontology/)
   { id: 'knowledgeSystem', page: './ontology/' },
 ]
 
@@ -13,9 +11,9 @@ export const portalTools = [
   // 数据中心:数据源管理（数据库/文件管理）与数据集成（数据管道/集成日志/调度策略）
   { id: 'dataCenter', route: '/tools/data-center' },
   { id: 'intelligentCenter', route: '/tools/intelligent-center' },
-  // 智能问答(技术书 3.4):内置五大场景图表文问答工作台
+  // 情报智能问答(技术书 3.4):内置五大场景图表文问答工作台
   { id: 'intelligentQa', route: '/tools/intelligent-qa' },
-  // 值班日报:本地态势汇聚、值班交接与简报导出工作台
+  // 值班日报生成(技术书 3.5):本地态势汇聚、值班交接与简报导出工作台
   { id: 'shiftDailyReport', route: '/tools/daily-report' },
 ]
 
